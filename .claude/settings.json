@@ -25,6 +25,25 @@
       "Bash(gh run view:*)",
       "mcp__playwright",
       "mcp__context7"
+    ],
+    "deny": [
+      "Read(/.env)",
+      "Read(/.env.local)",
+      "Bash(git * --hard*)",
+      "Bash(git clean *)",
+      "Bash(git checkout -- *)",
+      "Bash(git restore *)",
+      "Bash(git stash drop *)",
+      "Bash(git push --force*)",
+      "Bash(git push * --force*)",
+      "Bash(git push --tags*)",
+      "Bash(git push * --tags*)",
+      "Bash(gh pr merge *)",
+      "Bash(gh api *merge*)",
+      "Bash(eas *)",
+      "Bash(npx eas *)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.claude/settings*.json)"
     ]
   },
   "hooks": {
@@ -46,6 +65,17 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/lint-file.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/on-stop.sh",
+            "timeout": 300
           }
         ]
       }
