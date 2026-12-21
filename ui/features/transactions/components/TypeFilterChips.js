@@ -1,0 +1,83 @@
+import { ScrollView, Text, StyleSheet, Pressable } from 'react-native';
+import { TYPE_FILTERS } from '../utils/buildSections';
+import {
+  COLORS,
+  SPACING,
+  BORDER_RADIUS,
+  FONT_SIZES,
+} from '../../../../shared/styles/global';
+
+const FILTERS = [
+  { key: TYPE_FILTERS.ALL, label: 'Todos' },
+  { key: TYPE_FILTERS.EXPENSES, label: 'Gastos' },
+  { key: TYPE_FILTERS.INCOME, label: 'Ingresos' },
+  { key: TYPE_FILTERS.TRANSFERS, label: 'Transferencias' },
+  { key: TYPE_FILTERS.ADJUSTMENTS, label: 'Ajustes' },
+];
+
+export default function TypeFilterChips({ filter, setFilter }) {
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.scroll}
+      contentContainerStyle={styles.content}
+    >
+      {FILTERS.map(({ key, label }) => (
+        <Pressable
+          key={key}
+          accessibilityRole="button"
+          accessibilityState={{ selected: filter === key }}
+          style={({ pressed }) => [
+            styles.chip,
+            filter === key && styles.chipActive,
+            pressed && styles.pressed,
+          ]}
+          onPress={() => setFilter(key)}
+        >
+          <Text
+            style={[styles.chipText, filter === key && styles.chipTextActive]}
+          >
+            {label}
+          </Text>
+        </Pressable>
+      ))}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  // Sin esto, el ScrollView horizontal ocupa también el alto de la lista
+  scroll: {
+    flexGrow: 0,
+    flexShrink: 0,
+  },
+  content: {
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    gap: SPACING.sm,
+  },
+  chip: {
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.lightGray,
+    borderRadius: BORDER_RADIUS.lg,
+  },
+  chipActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+  chipText: {
+    color: COLORS.black,
+    fontWeight: 'bold',
+    fontSize: FONT_SIZES.sm,
+  },
+  chipTextActive: {
+    color: COLORS.white,
+  },
+  pressed: {
+    opacity: 0.5,
+  },
+});
