@@ -5,7 +5,7 @@ Personal expense/income tracker for mobile (Expo 53 / React Native 0.79, plain J
 ## Commands
 - `npm start` / `npm run android|ios|web` — dev server (`web` serves on `http://localhost:8081`)
 - `npm run check` — **run before declaring any work done**: ESLint (Prettier enforced as an error) + Jest. CI runs the same command.
-- `npm test` — Jest only (`jest-expo`, AsyncStorage mocked in `jest.setup.js`; tests live in `__tests__/`)
+- `npm test` — Jest only (`jest-expo`, AsyncStorage mocked in `jest.setup.js`; tests live in `__tests__/`, in-memory repositories for use-case tests in `__tests__/helpers/`)
 - `npm run lint` / `npm run lint:fix` — ESLint alone
 - No build script. Builds go through EAS (`eas.json`); never run `eas` commands without asking.
 
