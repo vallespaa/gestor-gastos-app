@@ -8,7 +8,7 @@ import TransferRow from './TransferRow';
 import AdjustmentRow from './AdjustmentRow';
 import { COLORS, FONT_SIZES, SPACING } from '../../../../shared/styles/global';
 
-export default function TransactionsList({ sections }) {
+export default function TransactionsList({ sections, emptyMessage }) {
   const { getCategoryById } = useCategories();
   const { getAccountById } = useAccounts();
 
@@ -53,7 +53,7 @@ export default function TransactionsList({ sections }) {
   };
 
   return (
-    <View>
+    <View style={styles.container}>
       <SectionList
         sections={sections}
         keyExtractor={(item) => item.id}
@@ -61,9 +61,7 @@ export default function TransactionsList({ sections }) {
         renderSectionHeader={({ section: { title } }) => (
           <Text style={styles.sectionHeader}>{title}</Text>
         )}
-        ListEmptyComponent={
-          <Text style={styles.empty}>No hay transacciones registradas.</Text>
-        }
+        ListEmptyComponent={<Text style={styles.empty}>{emptyMessage}</Text>}
       />
 
       <TransactionDetailModal
@@ -79,6 +77,9 @@ export default function TransactionsList({ sections }) {
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
   sectionHeader: {
     fontSize: FONT_SIZES.md,
     fontWeight: '600',

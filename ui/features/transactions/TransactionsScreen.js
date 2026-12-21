@@ -1,15 +1,18 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useFinancial } from '../../../shared/context/FinancialContext';
 import { useTransactions } from './hooks/useTransactions';
 import ThemedView from '../../components/ThemedView';
 import TransactionsList from './components/TransactionsList';
+import TypeFilterChips from './components/TypeFilterChips';
+import { TYPE_FILTERS } from './utils/buildSections';
 import FloatingAddButton from '../overview/components/FloatingAddButton';
 import { FONT_SIZES } from '../../../shared/styles/global';
 
 export default function TransactionsScreen({ navigation }) {
   const { totalBalance } = useFinancial();
-  const { sections } = useTransactions();
+  const [filter, setFilter] = useState(TYPE_FILTERS.ALL);
+  const { sections } = useTransactions(filter);
 
   useEffect(() => {
     navigation.setOptions({
@@ -23,7 +26,15 @@ export default function TransactionsScreen({ navigation }) {
 
   return (
     <ThemedView withPadding={false}>
-      <TransactionsList sections={sections} />
+      <TypeFilterChips filter={filter} setFilter={setFilter} />
+      <TransactionsList
+        sections={sections}
+        emptyMessage={
+          filter === TYPE_FILTERS.ALL
+            ? 'No hay transacciones registradas.'
+            : 'No hay movimientos de este tipo'
+        }
+      />
       <FloatingAddButton />
     </ThemedView>
   );
