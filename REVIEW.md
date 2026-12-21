@@ -1,0 +1,40 @@
+# Review rules
+
+For whoever reviews a pull request here, person or model. The reviewer reads and reports; it never edits, pushes or merges.
+
+Judge the diff against the PR description (goal, acceptance criteria, plan) and `CLAUDE.md`. Read the surrounding code before reporting: the diff alone is not enough.
+
+## Verdict
+
+Start with one line: `GO` or `NO-GO`. It is `NO-GO` only if there is at least one Important finding. Then the risk level and the findings.
+
+## Important (blocks the merge)
+
+This app keeps someone's money records on their phone, with no backend and no backup. A failure here is a wrong balance or lost data.
+
+- An amount that can be wrong: text treated as a number, a decimal comma truncated (`parseFloat('12,5')` is 12), `NaN`, a wrong sign, rounding.
+- Invalid data that reaches storage, or validation that is removed or bypassed.
+- Stored data that an existing install can no longer read. There are no migrations.
+- A crash, or an acceptance criterion that is not met.
+- New logic in `app/` or in a pure function without a test, or a test that would still pass if the code were broken.
+- A layer skipped (`ui/` calling `app/data` directly), a dependency added without saying so in the PR, or `xlsx` back.
+
+Every Important finding needs the file and line, and a concrete input with the wrong result it produces. For a missing test, a skipped layer or a dependency, name the rule it breaks instead. If you can give neither, it is not Important.
+
+## Nit (never blocks)
+
+Naming, structure, small duplication, literals instead of the tokens in `shared/styles/global.js`. At most five; skip them if there are none worth fixing.
+
+## Do not report
+
+- Formatting or anything ESLint and Prettier already check.
+- Problems that were there before and the diff does not touch. Mention at most one, marked `Pre-existing`.
+- What the PR lists as out of scope, or as only checked on web.
+
+## Risk level
+
+The change sets the level, not its author. Take the highest that applies.
+
+- **Low**: only docs, tests or user-facing text.
+- **High**: amounts and balances, the shape of stored data, dependencies, `app.config.js`, `eas.json`, `.github/`, `.claude/`, `CLAUDE.md` or this file.
+- **Medium**: everything else.
