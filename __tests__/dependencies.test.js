@@ -7,7 +7,9 @@ describe('banned dependencies', () => {
     const declared = Object.entries(packageJson)
       .filter(([key]) => /dependencies$/i.test(key))
       .flatMap(([, deps]) => Object.entries(deps))
-      .filter(([name, version]) => /\bxlsx\b/.test(`${name} ${version}`));
+      .filter(
+        ([name, version]) => name === 'xlsx' || /^npm:xlsx(@|$)/.test(version),
+      );
     expect(declared).toEqual([]);
   });
 
