@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 import { useAccounts } from '../../../../shared/context/AccountsContext';
 import { useFinancial } from '../../../../shared/context/FinancialContext';
+import { ACCOUNT_USAGE, getAccountUsage } from '../utils/getAccountUsage';
 
 export function useAccountForm(editingAccount, adjustment, navigation) {
   const { addAccount, editAccount, removeAccount } = useAccounts();
@@ -101,11 +102,12 @@ export function useAccountForm(editingAccount, adjustment, navigation) {
   };
 
   const handleDelete = async () => {
-    const isAccountInUse = transactions.some(
-      (tx) => tx.accountId === editingAccount.id,
-    );
+    const usage = getAccountUsage(editingAccount.id, {
+      transactions,
+      transfers,
+    });
 
-    if (isAccountInUse) {
+    if (usage === ACCOUNT_USAGE.TRANSACTIONS) {
       Alert.alert(
         'No se puede eliminar',
         'Esta cuenta tiene transacciones asociadas. Cámbialas de cuenta o elimínalas antes de eliminar esta cuenta.',
@@ -113,13 +115,7 @@ export function useAccountForm(editingAccount, adjustment, navigation) {
       return;
     }
 
-    const hasTransfers = transfers.some(
-      (tr) =>
-        tr.fromAccountId === editingAccount.id ||
-        tr.toAccountId === editingAccount.id,
-    );
-
-    if (hasTransfers) {
+    if (usage === ACCOUNT_USAGE.TRANSFERS) {
       Alert.alert(
         'No se puede eliminar',
         'Esta cuenta tiene transferencias asociadas. Elimina esas transferencias antes de eliminar esta cuenta.',
