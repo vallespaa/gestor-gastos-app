@@ -1,15 +1,8 @@
-import { useState, useCallback } from 'react';
+import { useCallback } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { COLORS, FONT_SIZES, SPACING } from '../../../../shared/styles/global';
 
-export default function BalanceInput({
-  value,
-  onChangeText,
-  onChangeDifference,
-  isEditing,
-}) {
-  const [previousBalance] = useState(value || 0);
-
+export default function BalanceInput({ value, onChangeText, isEditing }) {
   // Validar, limpiar y guardar el input
   const handleChangeText = useCallback(
     (text) => {
@@ -37,25 +30,16 @@ export default function BalanceInput({
       }
 
       onChangeText(formatted || '0');
-
-      // Calculamos diferencia con el anterior
-      const numericValue = parseFloat(formatted);
-      if (!isNaN(numericValue)) {
-        const diff = numericValue - previousBalance;
-        // Guardar
-        onChangeDifference(diff);
-      }
     },
-    [onChangeText, onChangeDifference, previousBalance],
+    [onChangeText],
   );
 
   // Si está vacío al perder el foco, establecer como 0
   const handleBlur = useCallback(() => {
     if (!value || value === '') {
       onChangeText('0');
-      onChangeDifference(0 - previousBalance);
     }
-  }, [value, onChangeText, onChangeDifference, previousBalance]);
+  }, [value, onChangeText]);
 
   return (
     <View style={styles.container}>

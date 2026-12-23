@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 import { useAccounts } from '../../../../shared/context/AccountsContext';
 import { useFinancial } from '../../../../shared/context/FinancialContext';
+import { ValidationError } from '../../../../app/domain/errors/ValidationError';
+import { getBalanceDifference } from '../utils/getBalanceDifference';
 import { ACCOUNT_USAGE, getAccountUsage } from '../utils/getAccountUsage';
 
-export function useAccountForm(editingAccount, adjustment, navigation) {
+export function useAccountForm(editingAccount, navigation) {
   const { addAccount, editAccount, removeAccount } = useAccounts();
   const {
     transactions,
@@ -23,40 +25,28 @@ export function useAccountForm(editingAccount, adjustment, navigation) {
 
   const [isLoading, setIsLoading] = useState(false);
 
-  const isFormValid = accountName.trim().length > 0;
+  const saveAccount = async () => {
+    const name = accountName.trim();
 
-  const createNewAccount = async () => {
-    const newAccount = {
-      id: String(Date.now()),
-      name: accountName.trim(),
-    };
+    if (isEditing) {
+      await editAccount({ ...editingAccount, name });
+      return editingAccount.id;
+    }
 
-    const newAdjustment = {
-      id: String(Date.now()),
-      accountId: newAccount.id,
-      amount: adjustment,
-      date: Date.now(),
-    };
-
-    await addAccount(newAccount);
-    await addAdjustment(newAdjustment);
+    const id = String(Date.now());
+    await addAccount({ id, name });
+    return id;
   };
 
-  const updateExistingAccount = async () => {
-    const updatedAccount = {
-      ...editingAccount,
-      name: accountName.trim(),
-    };
+  const saveAdjustment = async (accountId, amount) => {
+    if (amount === 0) return;
 
-    const newAdjustment = {
+    await addAdjustment({
       id: String(Date.now()),
-      accountId: editingAccount.id,
-      amount: adjustment,
+      accountId,
+      amount,
       date: Date.now(),
-    };
-
-    await editAccount(updatedAccount);
-    await addAdjustment(newAdjustment);
+    });
   };
 
   const deleteAccount = async () => {
@@ -70,32 +60,51 @@ export function useAccountForm(editingAccount, adjustment, navigation) {
   };
 
   const handleSave = async () => {
-    if (!isFormValid) {
-      Alert.alert('Error', 'Por favor ingresa un nombre para la cuenta');
+    const goBackButton = [{ text: 'OK', onPress: () => navigation.goBack() }];
+
+    // Se calcula al guardar para que siempre parta del balance real
+    const difference = getBalanceDifference(
+      balance,
+      isEditing ? getAccountBalance(editingAccount.id) : 0,
+    );
+
+    if (difference === null) {
+      Alert.alert('Error', 'El balance no es un número válido');
       return;
     }
 
     setIsLoading(true);
+    let isAccountSaved = false;
 
     try {
-      if (isEditing) {
-        await updateExistingAccount();
-        Alert.alert('Éxito', 'Cuenta actualizada correctamente', [
-          { text: 'OK', onPress: () => navigation.goBack() },
-        ]);
-      } else {
-        await createNewAccount();
-        Alert.alert('Éxito', 'Cuenta creada correctamente', [
-          { text: 'OK', onPress: () => navigation.goBack() },
-        ]);
-      }
-    } catch (error) {
+      const accountId = await saveAccount();
+      isAccountSaved = true;
+      await saveAdjustment(accountId, difference);
+
       Alert.alert(
-        'Error',
+        'Éxito',
         isEditing
-          ? 'No se pudo actualizar la cuenta'
-          : 'No se pudo crear la cuenta',
+          ? 'Cuenta actualizada correctamente'
+          : 'Cuenta creada correctamente',
+        goBackButton,
       );
+    } catch (error) {
+      if (isAccountSaved) {
+        Alert.alert(
+          'Error',
+          'La cuenta se ha guardado, pero no su saldo. Ábrela de nuevo para corregirlo.',
+          goBackButton,
+        );
+      } else if (error instanceof ValidationError) {
+        Alert.alert('Error', error.message);
+      } else {
+        Alert.alert(
+          'Error',
+          isEditing
+            ? 'No se pudo actualizar la cuenta'
+            : 'No se pudo crear la cuenta',
+        );
+      }
     } finally {
       setIsLoading(false);
     }
@@ -142,7 +151,6 @@ export function useAccountForm(editingAccount, adjustment, navigation) {
     balance,
     isLoading,
     isEditing,
-    isFormValid,
 
     setAccountName,
     setBalance,

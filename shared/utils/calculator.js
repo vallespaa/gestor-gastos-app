@@ -6,7 +6,7 @@ export const isOperator = (char) => OPERATORS.includes(char);
 const toNumber = (str) =>
   NUMBER_PATTERN.test(str) ? Number(str.replace(',', '.')) : null;
 
-const roundToCents = (value) =>
+export const roundToCents = (value) =>
   Math.round((value + Number.EPSILON) * 100) / 100;
 
 // Evalúa una expresión del teclado (p. ej. "12,5+3*2") respetando la
