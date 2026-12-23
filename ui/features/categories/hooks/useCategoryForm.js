@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
+import { ValidationError } from '../../../../app/domain/errors/ValidationError';
 import { useCategories } from '../../../../shared/context/CategoriesContext';
 import { useFinancial } from '../../../../shared/context/FinancialContext';
 import {
@@ -21,8 +22,6 @@ export function useCategoryForm(editingCategory, navigation) {
 
   const { addCategory, editCategory, removeCategory } = useCategories();
   const { transactions } = useFinancial();
-
-  const isFormValid = categoryName.trim().length > 0;
 
   const createNewCategory = async () => {
     const newCategory = {
@@ -50,11 +49,6 @@ export function useCategoryForm(editingCategory, navigation) {
   };
 
   const handleSave = async () => {
-    if (!isFormValid) {
-      Alert.alert('Error', 'Por favor ingresa un nombre para la categoría');
-      return;
-    }
-
     setIsLoading(true);
 
     try {
@@ -70,6 +64,11 @@ export function useCategoryForm(editingCategory, navigation) {
         ]);
       }
     } catch (error) {
+      if (error instanceof ValidationError) {
+        Alert.alert('Error', error.message);
+        return;
+      }
+
       Alert.alert(
         'Error',
         isEditing
@@ -116,7 +115,6 @@ export function useCategoryForm(editingCategory, navigation) {
     selectedIcon,
     isLoading,
     isEditing,
-    isFormValid,
 
     setTab,
     setCategoryName,

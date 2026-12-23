@@ -58,12 +58,13 @@ describe('Adjustment use cases', () => {
     expect(await repo.getAll()).toEqual([increase, decrease]);
   });
 
-  // Known bug: Adjustment has no isValid(), so the use case accepts anything.
-  // See docs/KNOWN_ISSUES.md; enable this when it is fixed.
-  it.skip.each([
+  it.each([
     ['a string amount', { amount: '12,5' }],
     ['a NaN amount', { amount: NaN }],
+    ['an infinite amount', { amount: Infinity }],
+    ['a zero amount', { amount: 0 }],
     ['no account', { accountId: undefined }],
+    ['no date', { date: undefined }],
   ])('rejects creating an adjustment with %s', async (_, change) => {
     const repo = new InMemoryAdjustmentRepository();
     await expect(

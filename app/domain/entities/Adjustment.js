@@ -6,6 +6,15 @@ export default class Adjustment {
     this.date = date;
   }
 
+  isValid() {
+    return Boolean(
+      Number.isFinite(this.amount) &&
+        this.amount !== 0 &&
+        this.accountId &&
+        this.date,
+    );
+  }
+
   static fromPlainObject(obj) {
     return new Adjustment(obj);
   }

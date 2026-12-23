@@ -1,3 +1,5 @@
+import { hasName } from '../validation/names';
+
 export default class Category {
   constructor({ id, name, color, icon, type }) {
     this.id = id;
@@ -19,6 +21,10 @@ export default class Category {
       icon: this.icon,
       type: this.type,
     };
+  }
+
+  isValid() {
+    return hasName(this) && ['INGRESOS', 'GASTOS'].includes(this.type);
   }
 
   isIncomeCategory() {

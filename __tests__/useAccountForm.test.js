@@ -60,7 +60,7 @@ const deleteCard = async ({ transactions = [], transfers = [] }) => {
   });
 
   // eslint-disable-next-line react-hooks/rules-of-hooks -- see the useState stub
-  await useAccountForm(card, 0, { goBack: () => {} }).handleDelete();
+  await useAccountForm(card, { goBack: () => {} }).handleDelete();
   return removed;
 };
 

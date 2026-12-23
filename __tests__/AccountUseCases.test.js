@@ -1,4 +1,5 @@
 import Account from '../app/domain/entities/Account';
+import { ValidationError } from '../app/domain/errors/ValidationError';
 import { createAccount } from '../app/application/createAccount';
 import { deleteAccount } from '../app/application/deleteAccount';
 import { getAllAccounts } from '../app/application/getAllAccounts';
@@ -50,17 +51,81 @@ describe('Account use cases', () => {
     expect(await repo.getAll()).toEqual([card, cash]);
   });
 
-  // Known bug: Account has no isValid(), so the use cases accept anything.
-  // See docs/KNOWN_ISSUES.md; enable these when it is fixed.
-  it.skip('rejects creating an account with an empty name', async () => {
+  it('rejects creating an account with an empty name', async () => {
     const repo = new InMemoryAccountRepository();
     await expect(createAccount(repo, { ...card, name: '' })).rejects.toThrow();
     expect(await repo.getAll()).toEqual([]);
   });
 
-  it.skip('rejects updating an account to an empty name', async () => {
+  it('rejects updating an account to an empty name', async () => {
     const repo = seeded();
     await expect(updateAccount(repo, { ...card, name: '' })).rejects.toThrow();
     expect(await repo.getAll()).toEqual([card, cash]);
+  });
+
+  it('rejects a name with only spaces and says the name is missing', async () => {
+    const repo = seeded();
+    const message = 'Por favor ingresa un nombre para la cuenta';
+    await expect(createAccount(repo, { id: 'a3', name: '  ' })).rejects.toThrow(
+      message,
+    );
+    await expect(updateAccount(repo, { ...card, name: '  ' })).rejects.toThrow(
+      message,
+    );
+    expect(await repo.getAll()).toEqual([card, cash]);
+  });
+
+  it.each(['Tarjeta', 'tarJETA', '  Tarjeta '])(
+    'rejects the repeated name "%s"',
+    async (name) => {
+      const repo = seeded();
+      await expect(createAccount(repo, { id: 'a3', name })).rejects.toThrow(
+        'Ya existe una cuenta con ese nombre',
+      );
+      await expect(updateAccount(repo, { ...cash, name })).rejects.toThrow(
+        'Ya existe una cuenta con ese nombre',
+      );
+      expect(await repo.getAll()).toEqual([card, cash]);
+    },
+  );
+
+  it('compares with stored names that have other case or spaces', async () => {
+    const stored = new Account({ id: 'a1', name: ' TARJETA ' });
+    const repo = new InMemoryAccountRepository([stored]);
+    await expect(
+      createAccount(repo, { id: 'a3', name: 'Tarjeta' }),
+    ).rejects.toThrow(ValidationError);
+    expect(await repo.getAll()).toEqual([stored]);
+  });
+
+  it('treats names that differ in accents as different', async () => {
+    const repo = new InMemoryAccountRepository([
+      new Account({ id: 'a1', name: 'Nómina' }),
+    ]);
+    await createAccount(repo, { id: 'a2', name: 'Nomina' });
+    expect(await repo.getAll()).toHaveLength(2);
+  });
+
+  it('does not clash with itself when only the case changes', async () => {
+    const repo = seeded();
+    await updateAccount(repo, { ...card, name: 'TARJETA' });
+    expect(await repo.getAll()).toEqual([{ ...card, name: 'TARJETA' }, cash]);
+  });
+
+  it('can save an account whose name was already repeated', async () => {
+    const twin = { id: 'a3', name: 'tarjeta ' };
+    const repo = new InMemoryAccountRepository([
+      new Account(card),
+      new Account(twin),
+    ]);
+    await updateAccount(repo, { ...twin, name: 'tarjeta' });
+    expect(await repo.getAll()).toEqual([card, { ...twin, name: 'tarjeta' }]);
+  });
+
+  it('works next to a stored account without name', async () => {
+    const nameless = new Account({ id: 'a0' });
+    const repo = new InMemoryAccountRepository([nameless]);
+    await createAccount(repo, card);
+    expect(await repo.getAll()).toEqual([nameless, card]);
   });
 });

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import ThemedView from '../../components/ThemedView';
 import AccountCard from './components/AccountCard';
@@ -10,24 +9,21 @@ import { COLORS, FONT_SIZES, SPACING } from '../../../shared/styles/global';
 
 export default function AccountFormScreen({ navigation, route }) {
   const editingAccount = route?.params?.account;
-  const [adjustment, setAdjustment] = useState(0);
 
   const {
     accountName,
     balance,
     isLoading,
     isEditing,
-    isFormValid,
     setAccountName,
     setBalance,
     handleSave,
     handleDelete,
-  } = useAccountForm(editingAccount, adjustment, navigation);
+  } = useAccountForm(editingAccount, navigation);
 
   useAccountFormHeader({
     navigation,
     isEditing,
-    isFormValid,
     isLoading,
     onSave: handleSave,
     onDelete: handleDelete,
@@ -54,7 +50,6 @@ export default function AccountFormScreen({ navigation, route }) {
           <BalanceInput
             value={balance}
             onChangeText={setBalance}
-            onChangeDifference={setAdjustment}
             isEditing={isEditing}
           />
         </View>
