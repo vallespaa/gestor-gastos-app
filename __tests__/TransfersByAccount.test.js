@@ -12,6 +12,7 @@ jest.mock('react', () => ({
   ...jest.requireActual('react'),
   useState: (initial) => [initial, () => {}],
   useEffect: () => {},
+  useRef: (current) => ({ current }),
 }));
 
 const transfers = [

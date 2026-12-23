@@ -2,22 +2,28 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 import { useAccounts } from '../../../../shared/context/AccountsContext';
 import { useFinancial } from '../../../../shared/context/FinancialContext';
+import { LOAD_STATUS } from '../../../../shared/context/useStoredList';
 import { DeletionBlockedError } from '../../../../app/domain/errors/DeletionBlockedError';
 import { ValidationError } from '../../../../app/domain/errors/ValidationError';
 import { getBalanceDifference } from '../utils/getBalanceDifference';
 
 export function useAccountForm(editingAccount, navigation) {
   const { addAccount, editAccount, removeAccount } = useAccounts();
-  const { addAdjustment, getAccountBalance } = useFinancial();
+  const { addAdjustment, getAccountBalance, status, retry } = useFinancial();
 
   const isEditing = !!editingAccount;
   const [accountName, setAccountName] = useState(editingAccount?.name || '');
 
   // null hasta que el usuario escribe un balance. Mientras tanto se muestra el
-  // real, que puede cargarse después de abrir el formulario.
+  // real, que también es null, y no se puede editar, hasta que carga.
   const [typedBalance, setTypedBalance] = useState(null);
   const currentBalance = isEditing ? getAccountBalance(editingAccount.id) : 0;
-  const balance = typedBalance ?? currentBalance;
+  const balance =
+    currentBalance === null ? null : (typedBalance ?? currentBalance);
+  const balanceLoad = {
+    status: isEditing ? status : LOAD_STATUS.READY,
+    retry,
+  };
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -50,7 +56,7 @@ export function useAccountForm(editingAccount, navigation) {
 
     // Se calcula al guardar para que siempre parta del balance real
     const difference =
-      typedBalance === null
+      typedBalance === null || currentBalance === null
         ? 0
         : getBalanceDifference(typedBalance, currentBalance);
 
@@ -118,6 +124,7 @@ export function useAccountForm(editingAccount, navigation) {
   return {
     accountName,
     balance,
+    balanceLoad,
     isLoading,
     isEditing,
 

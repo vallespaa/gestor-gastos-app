@@ -87,9 +87,12 @@ export const openScreen = async (Screen, params, ...others) => {
     renderer.root.findAll(
       ({ props }) => props.accessibilityLabel === label && props.onPress,
     )[0];
-  const input = (placeholder) =>
+  // By placeholder or accessibility label
+  const input = (name) =>
     renderer.root.findAll(
-      ({ props }) => props.placeholder === placeholder && props.onChangeText,
+      ({ props }) =>
+        [props.placeholder, props.accessibilityLabel].includes(name) &&
+        props.onChangeText,
     )[0];
 
   return {
@@ -97,8 +100,7 @@ export const openScreen = async (Screen, params, ...others) => {
     texts: () => textsIn(renderer.toJSON()),
     input,
     has: (label) => Boolean(find(label)),
-    type: (placeholder, text) =>
-      act(async () => input(placeholder).props.onChangeText(text)),
+    type: (name, text) => act(async () => input(name).props.onChangeText(text)),
     press: async (label) => {
       const button = find(label);
       if (!button) throw new Error(`No button "${label}"`);

@@ -1,7 +1,9 @@
 import { useState, useLayoutEffect } from 'react';
 import { useCategories } from '../../../shared/context/CategoriesContext';
+import { LOAD_STATUS } from '../../../shared/context/useStoredList';
 import { Text, FlatList, StyleSheet, Pressable } from 'react-native';
 import ThemedView from '../../components/ThemedView';
+import LoadNotice from '../../components/LoadNotice';
 import TabSelector from '../../components/TabSelector';
 import CategoryCard from './components/CategoryCard';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,9 +11,9 @@ import { COLORS, FONT_SIZES, SPACING } from '../../../shared/styles/global';
 
 export default function CategoriesScreen({ navigation }) {
   const [tab, setTab] = useState('GASTOS');
-  const { getCategories } = useCategories();
+  const load = useCategories();
 
-  const categories = getCategories(tab);
+  const categories = load.getCategories(tab);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -34,24 +36,30 @@ export default function CategoriesScreen({ navigation }) {
   return (
     <ThemedView>
       <TabSelector tab={tab} setTab={setTab} />
-      <FlatList
-        data={categories}
-        keyExtractor={(item) => item.id}
-        numColumns={3}
-        contentContainerStyle={styles.list}
-        renderItem={({ item }) => (
-          <CategoryCard
-            category={item}
-            onPress={() =>
-              navigation.navigate('CategoryForm', { category: item })
-            }
-          />
-        )}
-        ListEmptyComponent={<Text>No hay categorías</Text>}
-        ListFooterComponent={
-          <Text style={styles.footer}>{`${categories.length} CATEGORÍAS`}</Text>
-        }
-      />
+      {load.status === LOAD_STATUS.READY ? (
+        <FlatList
+          data={categories}
+          keyExtractor={(item) => item.id}
+          numColumns={3}
+          contentContainerStyle={styles.list}
+          renderItem={({ item }) => (
+            <CategoryCard
+              category={item}
+              onPress={() =>
+                navigation.navigate('CategoryForm', { category: item })
+              }
+            />
+          )}
+          ListEmptyComponent={<Text>No hay categorías</Text>}
+          ListFooterComponent={
+            <Text
+              style={styles.footer}
+            >{`${categories.length} CATEGORÍAS`}</Text>
+          }
+        />
+      ) : (
+        <LoadNotice load={load} />
+      )}
     </ThemedView>
   );
 }

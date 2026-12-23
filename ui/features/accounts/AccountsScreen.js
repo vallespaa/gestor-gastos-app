@@ -1,15 +1,23 @@
 import { useLayoutEffect } from 'react';
 import { useFinancial } from '../../../shared/context/FinancialContext';
 import { useAccounts } from '../../../shared/context/AccountsContext';
+import {
+  LOAD_STATUS,
+  combineLoads,
+} from '../../../shared/context/useStoredList';
 import { View, Text, FlatList, StyleSheet, Pressable } from 'react-native';
 import ThemedView from '../../components/ThemedView';
+import LoadNotice from '../../components/LoadNotice';
 import AccountCard from './components/AccountCard';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONT_SIZES, SPACING } from '../../../shared/styles/global';
 
 export default function AccountsScreen({ navigation }) {
-  const { accounts } = useAccounts();
-  const { getAccountBalance } = useFinancial();
+  const accountsLoad = useAccounts();
+  const financial = useFinancial();
+  const { accounts } = accountsLoad;
+  const { getAccountBalance } = financial;
+  const load = combineLoads(accountsLoad, financial);
 
   const totalBalance = accounts.reduce(
     (acc, account) => acc + getAccountBalance(account.id),
@@ -52,8 +60,13 @@ export default function AccountsScreen({ navigation }) {
     <ThemedView>
       <View style={styles.totalContainer}>
         <Text style={styles.totalLabel}>TOTAL:</Text>
-        <Text style={styles.totalValue}>{totalBalance.toFixed(2)} €</Text>
+        <Text style={styles.totalValue}>
+          {load.status === LOAD_STATUS.READY
+            ? `${totalBalance.toFixed(2)} €`
+            : '—'}
+        </Text>
       </View>
+      <LoadNotice load={load} />
       <FlatList
         data={accounts}
         keyExtractor={(item) => item.id}

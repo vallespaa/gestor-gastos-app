@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext } from 'react';
 import AccountAsyncStorageRepository from '../../app/data/accounts/AccountAsyncStorageRepository';
 import TransactionAsyncStorageRepository from '../../app/data/transactions/TransactionAsyncStorageRepository';
 import TransferAsyncStorageRepository from '../../app/data/transfers/TransferAsyncStorageRepository';
@@ -7,6 +7,7 @@ import { createAccount } from '../../app/application/createAccount';
 import { deleteAccount } from '../../app/application/deleteAccount';
 import { updateAccount } from '../../app/application/updateAccount';
 import { useFinancial } from './FinancialContext';
+import { useStoredList } from './useStoredList';
 
 const AccountsContext = createContext();
 
@@ -15,12 +16,13 @@ const txRepo = new TransactionAsyncStorageRepository();
 const tfRepo = new TransferAsyncStorageRepository();
 
 export const AccountsProvider = ({ children }) => {
-  const [accounts, setAccounts] = useState([]);
+  const {
+    items: accounts,
+    status,
+    retry,
+    reload: loadAccounts,
+  } = useStoredList(() => getAllAccounts(repository));
   const { reloadAdjustments } = useFinancial();
-
-  useEffect(() => {
-    loadAccounts();
-  }, []);
 
   function getAccountById(id) {
     if (!id) {
@@ -28,12 +30,6 @@ export const AccountsProvider = ({ children }) => {
     }
     return accounts.find((c) => c.id === id) || null;
   }
-
-  // Cargar las cuentas desde AsyncStorage
-  const loadAccounts = async () => {
-    const all = await getAllAccounts(repository);
-    setAccounts(all);
-  };
 
   // Agregar una nueva cuenta
   const addAccount = async (account) => {
@@ -66,6 +62,8 @@ export const AccountsProvider = ({ children }) => {
     <AccountsContext.Provider
       value={{
         accounts,
+        status,
+        retry,
         getAccountById,
         addAccount,
         removeAccount,

@@ -195,7 +195,7 @@ describe('loaded and empty', () => {
 });
 
 describe('editing the balance', () => {
-  const BALANCE = '0.00';
+  const BALANCE = 'Balance';
   const openForm = (account = card) =>
     openScreen(AccountFormScreen, { account });
   const total = async () =>
@@ -206,6 +206,7 @@ describe('editing the balance', () => {
     const screen = await openForm();
     expect(screen.input(BALANCE).props.editable).toBe(false);
     expect(screen.input(BALANCE).props.value).toBe('');
+    expect(screen.input(BALANCE).props.placeholder).toBe('—');
     expectNothingEmpty(screen);
 
     await settle(release);

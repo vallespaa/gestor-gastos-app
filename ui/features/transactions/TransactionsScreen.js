@@ -1,34 +1,31 @@
-import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { useState } from 'react';
 import { useFinancial } from '../../../shared/context/FinancialContext';
+import { useAccounts } from '../../../shared/context/AccountsContext';
+import { useCategories } from '../../../shared/context/CategoriesContext';
+import { combineLoads } from '../../../shared/context/useStoredList';
 import { useTransactions } from './hooks/useTransactions';
 import ThemedView from '../../components/ThemedView';
 import TransactionsList from './components/TransactionsList';
 import TypeFilterChips from './components/TypeFilterChips';
 import { TYPE_FILTERS } from './utils/buildSections';
 import FloatingAddButton from '../overview/components/FloatingAddButton';
+import { useBalanceHeader } from '../../hooks/useBalanceHeader';
 import { FONT_SIZES } from '../../../shared/styles/global';
 
 export default function TransactionsScreen({ navigation }) {
-  const { totalBalance } = useFinancial();
+  // Las filas necesitan la cuenta y la categoría de cada movimiento
+  const load = combineLoads(useFinancial(), useAccounts(), useCategories());
   const [filter, setFilter] = useState(TYPE_FILTERS.ALL);
   const { sections } = useTransactions(filter);
 
-  useEffect(() => {
-    navigation.setOptions({
-      headerTitle: () => (
-        <View>
-          <Text style={styles.headerTitle}>{totalBalance.toFixed(2)}€</Text>
-        </View>
-      ),
-    });
-  }, [totalBalance, navigation]);
+  useBalanceHeader(navigation, FONT_SIZES.lg);
 
   return (
     <ThemedView withPadding={false}>
       <TypeFilterChips filter={filter} setFilter={setFilter} />
       <TransactionsList
         sections={sections}
+        load={load}
         emptyMessage={
           filter === TYPE_FILTERS.ALL
             ? 'No hay transacciones registradas.'
@@ -39,10 +36,3 @@ export default function TransactionsScreen({ navigation }) {
     </ThemedView>
   );
 }
-
-const styles = StyleSheet.create({
-  headerTitle: {
-    fontSize: FONT_SIZES.lg,
-    fontWeight: 'bold',
-  },
-});

@@ -1,8 +1,12 @@
 import { useCallback } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
+import LoadNotice from '../../../components/LoadNotice';
 import { COLORS, FONT_SIZES, SPACING } from '../../../../shared/styles/global';
 
-export default function BalanceInput({ value, onChangeText, isEditing }) {
+// `value` es null, y no se puede editar, mientras no se conoce el balance real.
+export default function BalanceInput({ value, onChangeText, isEditing, load }) {
+  const isAvailable = value !== null;
+
   // Validar, limpiar y guardar el input
   const handleChangeText = useCallback(
     (text) => {
@@ -51,20 +55,30 @@ export default function BalanceInput({ value, onChangeText, isEditing }) {
         <Text style={styles.currencySymbol}>€</Text>
         <TextInput
           style={styles.input}
+          accessibilityLabel="Balance"
+          editable={isAvailable}
           value={value?.toString() || ''}
           onChangeText={handleChangeText}
           onBlur={handleBlur}
           keyboardType="numeric"
-          placeholder="0.00"
+          placeholder={isAvailable ? '0.00' : '—'}
           placeholderTextColor={COLORS.gray}
           maxLength={15}
         />
       </View>
-      <Text style={styles.helperText}>
-        {isEditing
-          ? 'Actualiza el balance actual de tu cuenta'
-          : 'Ingresa el balance inicial (opcional)'}
-      </Text>
+      {isAvailable ? (
+        <Text style={styles.helperText}>
+          {isEditing
+            ? 'Actualiza el balance actual de tu cuenta'
+            : 'Ingresa el balance inicial (opcional)'}
+        </Text>
+      ) : (
+        <LoadNotice
+          load={load}
+          loadingText="Cargando el balance…"
+          errorText="No se ha podido cargar el balance, así que no se puede editar."
+        />
+      )}
     </View>
   );
 }

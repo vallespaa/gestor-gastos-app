@@ -6,9 +6,12 @@ import {
   BORDER_RADIUS,
 } from '../../../../shared/styles/global';
 
+// Sin balance (null) mientras faltan datos para calcularlo
 export default function AccountCard({ account, balance, onPress }) {
   const { name } = account;
-  const balanceColor = balance >= 0 ? COLORS.success : COLORS.error;
+  const hasBalance = balance !== null;
+  const signColor = balance >= 0 ? COLORS.success : COLORS.error;
+  const balanceColor = hasBalance ? signColor : COLORS.gray;
 
   return (
     <Pressable
@@ -23,7 +26,7 @@ export default function AccountCard({ account, balance, onPress }) {
           testID={`saldo-${name}`}
           style={[styles.balance, { color: balanceColor }]}
         >
-          {Number(balance).toFixed(2)} €
+          {hasBalance ? `${Number(balance).toFixed(2)} €` : '—'}
         </Text>
       </View>
     </Pressable>
