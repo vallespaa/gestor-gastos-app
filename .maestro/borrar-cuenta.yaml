@@ -13,7 +13,9 @@ name: Borrar cuentas
 - assertVisible: 'Esta cuenta tiene transacciones asociadas.*'
 - takeScreenshot: cuenta-en-uso
 - tapOn: 'OK'
-- back
+# Con `back`, la pulsación se pierde si el aviso aún se está cerrando.
+- tapOn: 'Navigate up'
+- assertVisible: 'TOTAL:'
 - assertVisible:
     id: 'saldo-Tarjeta'
     text: '-12\.50 €'
