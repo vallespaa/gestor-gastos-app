@@ -31,6 +31,7 @@ const initial = { id: 'j1', accountId: 'a1', amount: 100, date: 1 };
 
 let accounts;
 let adjustments;
+let isLoaded;
 let goBack;
 let render;
 
@@ -58,14 +59,13 @@ const blurBalance = () => {
   ).props.onBlur();
 };
 
-// Opens the form while the balance still reads 0, then loads the real one.
+// Opens the form while the balance is not known, then loads it.
 const openBeforeLoading = (editingAccount, whileLoading = () => {}) => {
-  const stored = adjustments.items;
-  adjustments.items = [];
+  isLoaded = false;
   open(editingAccount);
-  render();
+  expect(render().balance).toBeNull();
   whileLoading();
-  adjustments.items = stored;
+  isLoaded = true;
 };
 
 const newAdjustments = () => adjustments.items.slice(1);
@@ -73,6 +73,7 @@ const newAdjustments = () => adjustments.items.slice(1);
 beforeEach(() => {
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   goBack = jest.fn();
+  isLoaded = true;
   accounts = new InMemoryAccountRepository([
     new Account(card),
     new Account(cash),
@@ -83,13 +84,13 @@ beforeEach(() => {
     editAccount: (data) => updateAccount(accounts, data),
   });
   useFinancial.mockReturnValue({
-    transactions: [],
-    transfers: [],
     addAdjustment: (data) => createAdjustment(adjustments, data),
     getAccountBalance: (id) =>
-      adjustments.items
-        .filter((a) => a.accountId === id)
-        .reduce((sum, a) => sum + a.amount, 0),
+      isLoaded
+        ? adjustments.items
+            .filter((a) => a.accountId === id)
+            .reduce((sum, a) => sum + a.amount, 0)
+        : null,
   });
 });
 
@@ -153,13 +154,6 @@ describe('useAccountForm handleSave: balance', () => {
     await save({ name: 'Banco' });
 
     expect(newAdjustments()).toEqual([]);
-  });
-
-  it('compares a typed balance with the one loaded later', async () => {
-    openBeforeLoading(card, () => render().setBalance('150'));
-    await save();
-
-    expect(newAdjustments()).toEqual([expect.objectContaining({ amount: 50 })]);
   });
 
   it('counts a field left empty after deleting its text as 0', async () => {

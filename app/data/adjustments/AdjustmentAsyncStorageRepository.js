@@ -1,7 +1,7 @@
 import AdjustmentRepository from '../../domain/repositories/AdjustmentRepository';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const STORAGE_KEY = 'adjustments';
+export const STORAGE_KEY = 'adjustments';
 
 export default class AdjustmentAsyncStorageRepository extends AdjustmentRepository {
   async getAll() {

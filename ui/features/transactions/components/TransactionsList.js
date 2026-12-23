@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { View, Text, SectionList, StyleSheet } from 'react-native';
 import { useCategories } from '../../../../shared/context/CategoriesContext';
 import { useAccounts } from '../../../../shared/context/AccountsContext';
+import { LOAD_STATUS } from '../../../../shared/context/useStoredList';
+import LoadNotice from '../../../components/LoadNotice';
 import TransactionDetailModal from './TransactionDetailModal';
 import TransactionRow from './TransactionRow';
 import TransferRow from './TransferRow';
 import AdjustmentRow from './AdjustmentRow';
 import { COLORS, FONT_SIZES, SPACING } from '../../../../shared/styles/global';
 
-export default function TransactionsList({ sections, emptyMessage }) {
+export default function TransactionsList({ sections, load, emptyMessage }) {
   const { getCategoryById } = useCategories();
   const { getAccountById } = useAccounts();
 
@@ -54,16 +56,22 @@ export default function TransactionsList({ sections, emptyMessage }) {
 
   return (
     <View style={styles.container}>
-      <SectionList
-        sections={sections}
-        keyExtractor={(item) => item.id}
-        renderItem={renderItem}
-        renderSectionHeader={({ section: { title } }) => (
-          <Text style={styles.sectionHeader}>{title}</Text>
-        )}
-        ListEmptyComponent={<Text style={styles.empty}>{emptyMessage}</Text>}
-      />
+      {load.status === LOAD_STATUS.READY ? (
+        <SectionList
+          sections={sections}
+          keyExtractor={(item) => item.id}
+          renderItem={renderItem}
+          renderSectionHeader={({ section: { title } }) => (
+            <Text style={styles.sectionHeader}>{title}</Text>
+          )}
+          ListEmptyComponent={<Text style={styles.empty}>{emptyMessage}</Text>}
+        />
+      ) : (
+        <LoadNotice load={load} />
+      )}
 
+      {/* Siempre montado: react-native-modal 13 falla al desmontarse en Android
+          (docs/KNOWN_ISSUES.md) */}
       <TransactionDetailModal
         isVisible={modalVisible}
         onClose={() => {

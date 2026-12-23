@@ -3,7 +3,7 @@ import Transfer from '../app/domain/entities/Transfer';
 import {
   ACCOUNT_USAGE,
   getAccountUsage,
-} from '../ui/features/accounts/utils/getAccountUsage';
+} from '../app/domain/validation/getAccountUsage';
 
 const transaction = new Transaction({ id: 'tx1', account: 'a1' });
 const transfer = new Transfer({

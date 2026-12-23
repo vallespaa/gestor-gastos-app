@@ -1,4 +1,5 @@
-# Una cuenta con movimientos no se borra; una vacía sí, tras confirmar.
+# Una cuenta con movimientos no se borra. Una que solo tiene saldo sí, tras
+# confirmar, y su saldo no vuelve al reabrir la app.
 appId: host.exp.exponent
 name: Borrar cuentas
 ---
@@ -12,10 +13,24 @@ name: Borrar cuentas
 - assertVisible: 'Esta cuenta tiene transacciones asociadas.*'
 - takeScreenshot: cuenta-en-uso
 - tapOn: 'OK'
-- back
+# Con `back`, la pulsación se pierde si el aviso aún se está cerrando.
+- tapOn: 'Navigate up'
+- assertVisible: 'TOTAL:'
 - assertVisible:
     id: 'saldo-Tarjeta'
     text: '-12\.50 €'
+- tapOn: 'Efectivo'
+- tapOn: 'Balance'
+- eraseText
+- inputText: '100'
+- hideKeyboard
+- tapOn: 'Guardar cuenta'
+- assertVisible: 'Cuenta actualizada correctamente'
+- tapOn: 'OK'
+- assertVisible:
+    id: 'saldo-Efectivo'
+    text: '100\.00 €'
+- assertVisible: '87\.50 €'
 - tapOn: 'Efectivo'
 - tapOn: 'Eliminar cuenta'
 - assertVisible: '¿Estás seguro que deseas eliminar esta cuenta.*'
@@ -25,3 +40,11 @@ name: Borrar cuentas
 - assertVisible: 'TOTAL:'
 - assertNotVisible: 'Efectivo'
 - assertVisible: 'Tarjeta'
+- assertNotVisible: '87\.50 €'
+- runFlow: comun/reabrir.yaml
+- assertVisible: '-12\.50€'
+- tapOn: 'Show navigation menu'
+- tapOn: 'Lista'
+- assertVisible: 'Alimentación'
+- assertNotVisible: '100\.00€'
+- takeScreenshot: cuenta-borrada

@@ -4,7 +4,11 @@ import { createCategory } from '../app/application/createCategory';
 import { deleteCategory } from '../app/application/deleteCategory';
 import { getAllCategories } from '../app/application/getAllCategories';
 import { updateCategory } from '../app/application/updateCategory';
-import { InMemoryCategoryRepository } from './helpers/inMemoryRepositories';
+import { DeletionBlockedError } from '../app/domain/errors/DeletionBlockedError';
+import {
+  InMemoryCategoryRepository,
+  InMemoryTransactionRepository,
+} from './helpers/inMemoryRepositories';
 
 const food = {
   id: 'c1',
@@ -23,6 +27,11 @@ const salary = {
 
 const seeded = () =>
   new InMemoryCategoryRepository([new Category(food), new Category(salary)]);
+
+const withTransactions = (categories, items) => ({
+  categories,
+  transactions: new InMemoryTransactionRepository(items),
+});
 
 const invalidCases = [
   ['an empty name', { name: '' }],
@@ -61,14 +70,34 @@ describe('Category use cases', () => {
 
   it('deletes only the category with the given id', async () => {
     const repo = seeded();
-    await deleteCategory(repo, food.id);
+    const other = { id: 't1', category: salary.id };
+    await deleteCategory(withTransactions(repo, [other]), food.id);
     expect(await repo.getAll()).toEqual([salary]);
+  });
+
+  it('refuses to delete a category with transactions', async () => {
+    const repo = seeded();
+    const own = { id: 't1', category: food.id };
+    await expect(
+      deleteCategory(withTransactions(repo, [own]), food.id),
+    ).rejects.toThrow(DeletionBlockedError);
+    expect(await repo.getAll()).toEqual([food, salary]);
+  });
+
+  it('deletes nothing when the transactions cannot be read', async () => {
+    const repositories = withTransactions(seeded());
+    repositories.transactions.getAll = () =>
+      Promise.reject(new Error('disk error'));
+    await expect(deleteCategory(repositories, food.id)).rejects.toThrow(
+      DeletionBlockedError,
+    );
+    expect(await repositories.categories.getAll()).toEqual([food, salary]);
   });
 
   it('changes nothing when the id is unknown', async () => {
     const repo = seeded();
     await updateCategory(repo, { ...food, id: 'missing' });
-    await deleteCategory(repo, 'missing');
+    await deleteCategory(withTransactions(repo), 'missing');
     expect(await repo.getAll()).toEqual([food, salary]);
   });
 

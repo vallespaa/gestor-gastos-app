@@ -7,8 +7,9 @@ export default class AccountRepository {
     throw new Error('create() not implemented');
   }
 
-  async delete(id) {
-    throw new Error('delete() not implemented');
+  // Borra la cuenta y todos sus ajustes, o nada si falla.
+  async deleteWithAdjustments(id) {
+    throw new Error('deleteWithAdjustments() not implemented');
   }
 
   async update(updatedAccount) {

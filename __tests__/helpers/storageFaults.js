@@ -1,0 +1,68 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+// Makes the mocked AsyncStorage slow or broken, one key at a time.
+const readItem = AsyncStorage.getItem.getMockImplementation();
+const writeItems = AsyncStorage.multiSet.getMockImplementation();
+
+let nextReads = {};
+let brokenKeys = new Set();
+let failingWrite = 0;
+let writes = 0;
+
+const diskError = () => new Error('disk error');
+
+export const resetStorage = async (data = {}) => {
+  nextReads = {};
+  brokenKeys = new Set();
+  failingWrite = 0;
+  writes = 0;
+
+  AsyncStorage.getItem.mockImplementation(async (key) => {
+    const onRead = nextReads[key]?.shift();
+    const value = await readItem(key);
+    if (onRead) await onRead();
+    if (brokenKeys.has(key)) throw diskError();
+    return value;
+  });
+  // The mock's setItem goes through multiSet, so this sees every write.
+  AsyncStorage.multiSet.mockImplementation(async (pairs) => {
+    writes += 1;
+    if (writes === failingWrite) throw diskError();
+    return await writeItems(pairs);
+  });
+
+  await AsyncStorage.clear();
+  await writeItems(
+    Object.entries(data).map(([key, value]) => [key, JSON.stringify(value)]),
+  );
+};
+
+// 1 is the next read of that key. The others work as usual.
+const onReadNumber = (key, number, onRead) => {
+  nextReads[key] = [...Array(number - 1).fill(undefined), onRead];
+};
+
+// That read gets the value of when it started, but only when released.
+export const holdReadNumber = (key, number) => {
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  onReadNumber(key, number, () => gate);
+  return release;
+};
+export const holdNextRead = (key) => holdReadNumber(key, 1);
+
+export const failReadNumber = (key, number) =>
+  onReadNumber(key, number, () => Promise.reject(diskError()));
+export const failNextRead = (key) => failReadNumber(key, 1);
+
+export const breakReads = (key) => brokenKeys.add(key);
+export const repairReads = () => brokenKeys.clear();
+
+// Counts from the next write: 1 is the first one.
+export const failWriteNumber = (number) => {
+  writes = 0;
+  failingWrite = number;
+};
+export const countWrites = () => writes;
+
+export const stored = async (key) => JSON.parse(await readItem(key));

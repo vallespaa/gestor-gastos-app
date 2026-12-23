@@ -1,25 +1,24 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext } from 'react';
 import CategoryAsyncStorageRepository from '../../app/data/categories/CategoryAsyncStorageRepository';
+import TransactionAsyncStorageRepository from '../../app/data/transactions/TransactionAsyncStorageRepository';
 import { getAllCategories } from '../../app/application/getAllCategories';
 import { createCategory } from '../../app/application/createCategory';
 import { deleteCategory } from '../../app/application/deleteCategory';
 import { updateCategory } from '../../app/application/updateCategory';
+import { useStoredList } from './useStoredList';
 
 const CategoriesContext = createContext();
 
 const repository = new CategoryAsyncStorageRepository();
+const txRepo = new TransactionAsyncStorageRepository();
 
 export const CategoriesProvider = ({ children }) => {
-  const [categories, setCategories] = useState([]);
-
-  useEffect(() => {
-    loadCategories();
-  }, []);
-
-  const loadCategories = async () => {
-    const all = await getAllCategories(repository);
-    setCategories(all);
-  };
+  const {
+    items: categories,
+    status,
+    retry,
+    reload: loadCategories,
+  } = useStoredList(() => getAllCategories(repository));
 
   function getCategories(type) {
     if (!type) {
@@ -43,7 +42,7 @@ export const CategoriesProvider = ({ children }) => {
 
   // Eliminar una categoría
   const removeCategory = async (id) => {
-    await deleteCategory(repository, id);
+    await deleteCategory({ categories: repository, transactions: txRepo }, id);
     await loadCategories();
   };
 
@@ -57,6 +56,8 @@ export const CategoriesProvider = ({ children }) => {
     <CategoriesContext.Provider
       value={{
         categories,
+        status,
+        retry,
         getCategories,
         getCategoryById,
         addCategory,

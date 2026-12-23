@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext } from 'react';
 import TransactionAsyncStorageRepository from '../../app/data/transactions/TransactionAsyncStorageRepository';
 import TransferAsyncStorageRepository from '../../app/data/transfers/TransferAsyncStorageRepository';
 import AdjustmentAsyncStorageRepository from '../../app/data/adjustments/AdjustmentAsyncStorageRepository';
@@ -15,6 +15,7 @@ import {
 import { getAllAdjustments } from '../../app/application/getAllAdjustments';
 import { createAdjustment } from '../../app/application/createAdjustment';
 import { deleteAdjustment } from '../../app/application/deleteAdjustment';
+import { LOAD_STATUS, combineLoads, useStoredList } from './useStoredList';
 
 const FinancialContext = createContext();
 
@@ -23,37 +24,21 @@ const tfRepo = new TransferAsyncStorageRepository();
 const adjRepo = new AdjustmentAsyncStorageRepository();
 
 export const FinancialProvider = ({ children }) => {
-  const [transactions, setTransactions] = useState([]);
-  const [transfers, setTransfers] = useState([]);
-  const [adjustments, setAdjustments] = useState([]);
+  const transactionList = useStoredList(() => getAllTransactions(txRepo));
+  const transferList = useStoredList(() => getAllTransfers(tfRepo));
+  const adjustmentList = useStoredList(() => getAllAdjustments(adjRepo));
 
-  useEffect(() => {
-    loadAll();
-  }, []);
+  const { items: transactions, reload: loadTransactions } = transactionList;
+  const { items: transfers, reload: loadTransfers } = transferList;
+  const { items: adjustments, reload: loadAdjustments } = adjustmentList;
 
-  // LOADERS
-
-  // Cargar las transacciones desde AsyncStorage
-  const loadTransactions = async () => {
-    const all = await getAllTransactions(txRepo);
-    setTransactions(all);
-  };
-
-  // Cargar la transferencias desde AsyncStorage
-  const loadTransfers = async () => {
-    const all = await getAllTransfers(tfRepo);
-    setTransfers(all);
-  };
-
-  // Cargar los ajustes desde AsyncStorage
-  const loadAdjustments = async () => {
-    const all = await getAllAdjustments(adjRepo);
-    setAdjustments(all);
-  };
-
-  const loadAll = async () => {
-    await Promise.all([loadTransactions(), loadTransfers(), loadAdjustments()]);
-  };
+  // Los balances salen de las tres listas: con una sin cargar serían parciales.
+  const { status, retry } = combineLoads(
+    transactionList,
+    transferList,
+    adjustmentList,
+  );
+  const isReady = status === LOAD_STATUS.READY;
 
   // TRANSACTIONS
 
@@ -121,8 +106,10 @@ export const FinancialProvider = ({ children }) => {
 
   // BALANCE
 
-  // Obtener balance de una cuenta
+  // Obtener balance de una cuenta, o null si faltan datos por cargar
   const getAccountBalance = (accountId) => {
+    if (!isReady) return null;
+
     const transTotal = transactions
       .filter((t) => t.account === accountId)
       .reduce(
@@ -148,16 +135,19 @@ export const FinancialProvider = ({ children }) => {
     return transTotal + adjTotal + transferTotal;
   };
 
-  // Obtener el balance total
-  const totalBalance =
-    transactions.reduce(
-      (acc, t) => (t.type === 'INGRESOS' ? acc + t.amount : acc - t.amount),
-      0,
-    ) + adjustments.reduce((acc, a) => acc + a.amount, 0);
+  // Obtener el balance total, o null si faltan datos por cargar
+  const totalBalance = isReady
+    ? transactions.reduce(
+        (acc, t) => (t.type === 'INGRESOS' ? acc + t.amount : acc - t.amount),
+        0,
+      ) + adjustments.reduce((acc, a) => acc + a.amount, 0)
+    : null;
 
   return (
     <FinancialContext.Provider
       value={{
+        status,
+        retry,
         transactions,
         transfers,
         adjustments,
@@ -170,6 +160,7 @@ export const FinancialProvider = ({ children }) => {
         getTransfersByAccount,
         addAdjustment,
         removeAdjustment,
+        reloadAdjustments: loadAdjustments,
         getAdjustmentsByAccount,
         getAccountBalance,
       }}
