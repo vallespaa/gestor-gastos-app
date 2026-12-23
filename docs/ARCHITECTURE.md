@@ -21,6 +21,7 @@ ui/ (screens, components, hooks)
 - `ui/navigation/` — `RootNavigator` (native stack) containing `DrawerNavigator` (initial route `Mes`, settings at the bottom).
 - `ui/features/<feature>/` — screens plus their own `components/`, `hooks/`, `utils/`.
 - `ui/components/`, `ui/hooks/` — shared UI pieces.
+- `.maestro/`, `scripts/e2e.sh` — end-to-end flows on Android and the script that runs them (`npm run e2e`).
 
 ## Data flow of a mutation
 1. A screen calls a context function, e.g. `addTransaction(data)`.

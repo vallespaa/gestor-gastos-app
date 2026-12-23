@@ -1,0 +1,26 @@
+# Una transferencia con coma decimal mueve el dinero sin cambiar el total.
+appId: host.exp.exponent
+name: Transferir con decimales
+---
+- runFlow: comun/abrir-limpia.yaml
+- runFlow: comun/ir-a-cuentas.yaml
+- tapOn: 'Nueva transferencia'
+- tapOn: 'Cantidad \(€\)'
+- inputText: '10,25'
+- hideKeyboard
+- tapOn:
+    id: 'cuenta-origen'
+- tapOn: 'Tarjeta'
+- tapOn:
+    id: 'cuenta-destino'
+- tapOn: 'Efectivo'
+- tapOn: '(?i)agregar'
+- assertVisible: 'TOTAL:'
+- assertVisible:
+    id: 'saldo-Tarjeta'
+    text: '-10\.25 €'
+- assertVisible:
+    id: 'saldo-Efectivo'
+    text: '10\.25 €'
+- assertVisible: '0\.00 €'
+- takeScreenshot: transferencia

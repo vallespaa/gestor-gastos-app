@@ -6,13 +6,14 @@ Personal expense/income tracker for mobile (Expo 53 / React Native 0.79, plain J
 - `npm start` / `npm run android|ios|web` — dev server (`web` serves on `http://localhost:8081`)
 - `npm run check` — **run before declaring any work done**: ESLint (Prettier enforced as an error) + Jest. CI runs the same command.
 - `npm test` — Jest only (`jest-expo`, AsyncStorage mocked in `jest.setup.js`; tests live in `__tests__/`, in-memory repositories for use-case tests in `__tests__/helpers/`)
+- `npm run e2e` — Maestro flows (`.maestro/`) in Expo Go on the Android emulator; about 10 minutes, not in CI. Use the `probar-app` skill.
 - `npm run lint` / `npm run lint:fix` — ESLint alone
 - No build script. Builds go through EAS (`eas.json`); never run `eas` commands without asking.
 
 ## Workflow
 - Work on a branch (`feature/…`, `enhancement/…`, `refactor/…`, `chore/…`), commit as you go, and open a PR instead of committing to `master`. Don't push or open PRs without asking.
 - For logic in `app/` (entities, use cases, repositories) write or update a Jest test; reproduce a bug with a failing test before fixing it.
-- For UI changes, run `npm run web` and check the flow in the browser (Playwright MCP, Firefox). Web is not native: the date picker (`@react-native-community/datetimepicker`), document picker, sharing, file system, gestures and safe areas can differ or not work. State in the PR what was only checked on web and needs a device/beta check.
+- For UI changes, run `npm run web` and check the flow in the browser (Playwright MCP, Firefox). Web is not native: the date picker (`@react-native-community/datetimepicker`), document picker, sharing, file system, gestures and safe areas can differ or not work. Check native behavior with `npm run e2e` (skill `probar-app`), and state in the PR what still needs a device/beta check.
 - Ask before changing the shape of stored data (there are no migrations), adding a dependency, or touching `eas.json`/`app.config.js`.
 - When you finish a feature or fix, re-read this file and `docs/ARCHITECTURE.md`; correct anything that became stale or add what a newcomer would trip over. Keep this file short.
 

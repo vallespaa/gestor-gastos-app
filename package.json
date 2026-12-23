@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "jest",
+    "e2e": "scripts/e2e.sh",
     "check": "eslint . && jest"
   },
   "dependencies": {

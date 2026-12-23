@@ -1,0 +1,30 @@
+# Deslizar los chips no abre el menú lateral, y el filtro no se recuerda.
+appId: host.exp.exponent
+name: Filtrar movimientos por tipo
+---
+- runFlow: comun/abrir-limpia.yaml
+- runFlow: comun/anadir-gasto.yaml
+- tapOn: 'Show navigation menu'
+- tapOn: 'Lista'
+- assertVisible: 'Alimentación'
+- swipe:
+    from:
+      text: 'Ingresos'
+    direction: LEFT
+- assertNotVisible: 'Gestor de Gastos'
+- tapOn: 'Ajustes'
+- assertVisible: 'No hay movimientos de este tipo'
+- takeScreenshot: filtro
+- swipe:
+    from:
+      text: 'Transferencias'
+    direction: RIGHT
+- assertNotVisible: 'Gestor de Gastos'
+- tapOn: 'Gastos'
+- assertVisible: 'Alimentación'
+- tapOn: 'Ingresos'
+- assertVisible: 'No hay movimientos de este tipo'
+- runFlow: comun/reabrir.yaml
+- tapOn: 'Show navigation menu'
+- tapOn: 'Lista'
+- assertVisible: 'Alimentación'

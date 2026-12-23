@@ -1,0 +1,18 @@
+# Un gasto con coma decimal llega bien al saldo, a la lista y a la cuenta,
+# y sigue ahí al reabrir la app.
+appId: host.exp.exponent
+name: Añadir un gasto con decimales
+---
+- runFlow: comun/abrir-limpia.yaml
+- runFlow: comun/anadir-gasto.yaml
+- assertVisible: 'Alimentación'
+- runFlow: comun/reabrir.yaml
+- assertVisible: '-12\.50€'
+- runFlow: comun/ir-a-cuentas.yaml
+- assertVisible:
+    id: 'saldo-Tarjeta'
+    text: '-12\.50 €'
+- assertVisible:
+    id: 'saldo-Efectivo'
+    text: '0\.00 €'
+- takeScreenshot: gasto

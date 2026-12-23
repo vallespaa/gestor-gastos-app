@@ -42,3 +42,6 @@ yarn-error.*
 
 # Claude Code worktrees
 .claude/worktrees/
+
+# Maestro results (npm run e2e)
+e2e-results/

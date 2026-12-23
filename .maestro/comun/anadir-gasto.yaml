@@ -1,0 +1,22 @@
+# Gasto de 12,50 € en Alimentación con la cuenta Tarjeta. Empieza en «Mes».
+appId: host.exp.exponent
+---
+- tapOn: 'Añadir movimiento'
+- tapOn:
+    id: 'tecla-1'
+- tapOn:
+    id: 'tecla-2'
+- tapOn:
+    id: 'tecla-,'
+- tapOn:
+    id: 'tecla-5'
+- tapOn:
+    id: 'tecla-0'
+- assertVisible: '12,5 €'
+- tapOn: 'Alimentación'
+- tapOn: 'Selecciona cuenta'
+- tapOn: 'Tarjeta'
+- tapOn: 'Guardar'
+- extendedWaitUntil:
+    visible: '-12\.50€'
+    timeout: 15000
