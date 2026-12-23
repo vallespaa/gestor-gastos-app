@@ -6,7 +6,6 @@ import { COLORS, SPACING } from '../../../../shared/styles/global';
 export function useCategoryFormHeader({
   navigation,
   isEditing,
-  isFormValid,
   isLoading,
   onSave,
   onDelete,
@@ -16,7 +15,7 @@ export function useCategoryFormHeader({
       headerTitle: isEditing ? 'Editar Categoría' : 'Nueva Categoría',
       headerRight: renderHeaderRight,
     });
-  }, [navigation, isEditing, isFormValid, isLoading, onSave]);
+  }, [navigation, isEditing, isLoading, onSave]);
 
   const handleDelete = () => {
     Alert.alert(
@@ -38,12 +37,12 @@ export function useCategoryFormHeader({
       accessibilityRole="button"
       accessibilityLabel="Guardar categoría"
       onPress={onSave}
-      disabled={!isFormValid || isLoading}
+      disabled={isLoading}
     >
       <Ionicons
         name="checkmark-outline"
         size={22}
-        color={!isFormValid || isLoading ? COLORS.gray : COLORS.black}
+        color={isLoading ? COLORS.gray : COLORS.black}
       />
     </Pressable>
   );

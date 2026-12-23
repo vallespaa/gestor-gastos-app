@@ -23,7 +23,6 @@ export default function CategoryFormScreen({ navigation, route }) {
     selectedIcon,
     isLoading,
     isEditing,
-    isFormValid,
     setTab,
     setCategoryName,
     setSelectedColor,
@@ -35,7 +34,6 @@ export default function CategoryFormScreen({ navigation, route }) {
   useCategoryFormHeader({
     navigation,
     isEditing,
-    isFormValid,
     isLoading,
     onSave: handleSave,
     onDelete: handleDelete,

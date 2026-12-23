@@ -6,7 +6,6 @@ import { COLORS, SPACING } from '../../../../shared/styles/global';
 export function useAccountFormHeader({
   navigation,
   isEditing,
-  isFormValid,
   isLoading,
   onSave,
   onDelete,
@@ -16,7 +15,7 @@ export function useAccountFormHeader({
       headerTitle: isEditing ? 'Editar Cuenta' : 'Nueva Cuenta',
       headerRight: renderHeaderRight,
     });
-  }, [navigation, isEditing, isFormValid, isLoading, onSave]);
+  }, [navigation, isEditing, isLoading, onSave]);
 
   const handleDelete = () => {
     Alert.alert(
@@ -38,12 +37,12 @@ export function useAccountFormHeader({
       accessibilityRole="button"
       accessibilityLabel="Guardar cuenta"
       onPress={onSave}
-      disabled={!isFormValid || isLoading}
+      disabled={isLoading}
     >
       <Ionicons
         name="checkmark-outline"
         size={22}
-        color={!isFormValid || isLoading ? COLORS.gray : COLORS.black}
+        color={isLoading ? COLORS.gray : COLORS.black}
       />
     </Pressable>
   );
