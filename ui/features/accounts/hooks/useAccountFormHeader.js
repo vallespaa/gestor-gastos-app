@@ -35,6 +35,8 @@ export function useAccountFormHeader({
         styles.headerButton,
         { opacity: pressed ? 0.5 : 1 },
       ]}
+      accessibilityRole="button"
+      accessibilityLabel="Guardar cuenta"
       onPress={onSave}
       disabled={!isFormValid || isLoading}
     >
@@ -55,6 +57,8 @@ export function useAccountFormHeader({
               styles.headerButton,
               { opacity: pressed ? 0.5 : 1 },
             ]}
+            accessibilityRole="button"
+            accessibilityLabel="Eliminar cuenta"
             onPress={handleDelete}
             disabled={isLoading}
           >

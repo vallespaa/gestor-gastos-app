@@ -21,6 +21,8 @@ export default function NoteInput({ note, onChangeNote }) {
   return (
     <>
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Añadir nota"
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}
         onPress={() => setShowModal(true)}
       >

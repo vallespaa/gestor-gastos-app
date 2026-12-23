@@ -139,7 +139,12 @@ export default function TransactionDetailModal({
             <Text style={styles.updateText}>ACTUALIZAR TRANSACCIÓN</Text>
           </Pressable>
 
-          <Pressable style={styles.deleteButton} onPress={handleDelete}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Eliminar transacción"
+            style={styles.deleteButton}
+            onPress={handleDelete}
+          >
             <MaterialIcons name="delete" size={24} color={COLORS.white} />
           </Pressable>
         </View>

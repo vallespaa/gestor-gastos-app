@@ -35,6 +35,8 @@ export function useCategoryFormHeader({
         styles.headerButton,
         { opacity: pressed ? 0.5 : 1 },
       ]}
+      accessibilityRole="button"
+      accessibilityLabel="Guardar categoría"
       onPress={onSave}
       disabled={!isFormValid || isLoading}
     >
@@ -55,6 +57,8 @@ export function useCategoryFormHeader({
               styles.headerButton,
               { opacity: pressed ? 0.5 : 1 },
             ]}
+            accessibilityRole="button"
+            accessibilityLabel="Eliminar categoría"
             onPress={handleDelete}
             disabled={isLoading}
           >

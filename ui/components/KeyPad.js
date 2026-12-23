@@ -6,6 +6,16 @@ import {
   BORDER_RADIUS,
 } from '../../shared/styles/global';
 
+// Nombres para el lector de pantalla de las teclas que son símbolos
+const KEY_LABELS = {
+  '/': 'Dividir',
+  '*': 'Multiplicar',
+  '-': 'Restar',
+  '+': 'Sumar',
+  ',': 'Coma',
+  '⌫': 'Borrar',
+};
+
 export default function KeyPad({ onKeyPress }) {
   const keys = [
     ['7', '8', '9', '/'],
@@ -22,6 +32,9 @@ export default function KeyPad({ onKeyPress }) {
             {row.map((key) => (
               <Pressable
                 key={key}
+                testID={`tecla-${key}`}
+                accessibilityRole="button"
+                accessibilityLabel={KEY_LABELS[key] ?? key}
                 style={({ pressed }) => [
                   styles.key,
                   pressed && { opacity: 0.5 },
