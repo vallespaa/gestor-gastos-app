@@ -2,20 +2,13 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 import { useAccounts } from '../../../../shared/context/AccountsContext';
 import { useFinancial } from '../../../../shared/context/FinancialContext';
+import { DeletionBlockedError } from '../../../../app/domain/errors/DeletionBlockedError';
 import { ValidationError } from '../../../../app/domain/errors/ValidationError';
 import { getBalanceDifference } from '../utils/getBalanceDifference';
-import { ACCOUNT_USAGE, getAccountUsage } from '../utils/getAccountUsage';
 
 export function useAccountForm(editingAccount, navigation) {
   const { addAccount, editAccount, removeAccount } = useAccounts();
-  const {
-    transactions,
-    transfers,
-    addAdjustment,
-    removeAdjustment,
-    getAdjustmentsByAccount,
-    getAccountBalance,
-  } = useFinancial();
+  const { addAdjustment, getAccountBalance } = useFinancial();
 
   const isEditing = !!editingAccount;
   const [accountName, setAccountName] = useState(editingAccount?.name || '');
@@ -50,16 +43,6 @@ export function useAccountForm(editingAccount, navigation) {
       amount,
       date: Date.now(),
     });
-  };
-
-  const deleteAccount = async () => {
-    const adjustments = getAdjustmentsByAccount(editingAccount.id);
-
-    for (const adjustment of adjustments) {
-      await removeAdjustment(adjustment.id);
-    }
-
-    await removeAccount(editingAccount.id);
   };
 
   const handleSave = async () => {
@@ -114,36 +97,19 @@ export function useAccountForm(editingAccount, navigation) {
   };
 
   const handleDelete = async () => {
-    const usage = getAccountUsage(editingAccount.id, {
-      transactions,
-      transfers,
-    });
-
-    if (usage === ACCOUNT_USAGE.TRANSACTIONS) {
-      Alert.alert(
-        'No se puede eliminar',
-        'Esta cuenta tiene transacciones asociadas. Cámbialas de cuenta o elimínalas antes de eliminar esta cuenta.',
-      );
-      return;
-    }
-
-    if (usage === ACCOUNT_USAGE.TRANSFERS) {
-      Alert.alert(
-        'No se puede eliminar',
-        'Esta cuenta tiene transferencias asociadas. Elimina esas transferencias antes de eliminar esta cuenta.',
-      );
-      return;
-    }
-
     setIsLoading(true);
 
     try {
-      await deleteAccount();
+      await removeAccount(editingAccount.id);
       Alert.alert('Éxito', 'Cuenta eliminada correctamente', [
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch (error) {
-      Alert.alert('Error', 'No se pudo eliminar la cuenta');
+      if (error instanceof DeletionBlockedError) {
+        Alert.alert('No se puede eliminar', error.message);
+      } else {
+        Alert.alert('Error', 'No se pudo eliminar la cuenta');
+      }
     } finally {
       setIsLoading(false);
     }

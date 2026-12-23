@@ -2,6 +2,7 @@ import AccountRepository from '../../app/domain/repositories/AccountRepository';
 import AdjustmentRepository from '../../app/domain/repositories/AdjustmentRepository';
 import CategoryRepository from '../../app/domain/repositories/CategoryRepository';
 import TransactionRepository from '../../app/domain/repositories/TransactionRepository';
+import TransferRepository from '../../app/domain/repositories/TransferRepository';
 
 // Same contract as the AsyncStorage repositories, minus the default seed data:
 // updating or deleting an unknown id is a no-op.
@@ -31,9 +32,22 @@ const inMemory = (Base) =>
     }
   };
 
-export const InMemoryAccountRepository = inMemory(AccountRepository);
+export class InMemoryAccountRepository extends inMemory(AccountRepository) {
+  constructor(items, adjustments = new InMemoryAdjustmentRepository()) {
+    super(items);
+    this.adjustments = adjustments;
+  }
+
+  async deleteWithAdjustments(id) {
+    await super.delete(id);
+    this.adjustments.items = this.adjustments.items.filter(
+      (item) => item.accountId !== id,
+    );
+  }
+}
 export const InMemoryCategoryRepository = inMemory(CategoryRepository);
 export const InMemoryTransactionRepository = inMemory(TransactionRepository);
+export const InMemoryTransferRepository = inMemory(TransferRepository);
 
 export class InMemoryAdjustmentRepository extends inMemory(
   AdjustmentRepository,

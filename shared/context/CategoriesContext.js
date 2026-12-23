@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import CategoryAsyncStorageRepository from '../../app/data/categories/CategoryAsyncStorageRepository';
+import TransactionAsyncStorageRepository from '../../app/data/transactions/TransactionAsyncStorageRepository';
 import { getAllCategories } from '../../app/application/getAllCategories';
 import { createCategory } from '../../app/application/createCategory';
 import { deleteCategory } from '../../app/application/deleteCategory';
@@ -8,6 +9,7 @@ import { updateCategory } from '../../app/application/updateCategory';
 const CategoriesContext = createContext();
 
 const repository = new CategoryAsyncStorageRepository();
+const txRepo = new TransactionAsyncStorageRepository();
 
 export const CategoriesProvider = ({ children }) => {
   const [categories, setCategories] = useState([]);
@@ -43,7 +45,7 @@ export const CategoriesProvider = ({ children }) => {
 
   // Eliminar una categoría
   const removeCategory = async (id) => {
-    await deleteCategory(repository, id);
+    await deleteCategory({ categories: repository, transactions: txRepo }, id);
     await loadCategories();
   };
 

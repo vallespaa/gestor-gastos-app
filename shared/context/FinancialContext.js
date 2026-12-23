@@ -170,6 +170,7 @@ export const FinancialProvider = ({ children }) => {
         getTransfersByAccount,
         addAdjustment,
         removeAdjustment,
+        reloadAdjustments: loadAdjustments,
         getAdjustmentsByAccount,
         getAccountBalance,
       }}

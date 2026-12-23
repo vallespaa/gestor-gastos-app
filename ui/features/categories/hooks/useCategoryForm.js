@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
+import { DeletionBlockedError } from '../../../../app/domain/errors/DeletionBlockedError';
 import { ValidationError } from '../../../../app/domain/errors/ValidationError';
 import { useCategories } from '../../../../shared/context/CategoriesContext';
-import { useFinancial } from '../../../../shared/context/FinancialContext';
 import {
   CATEGORY_ICONS,
   CATEGORY_COLORS,
@@ -21,7 +21,6 @@ export function useCategoryForm(editingCategory, navigation) {
   const [isLoading, setIsLoading] = useState(false);
 
   const { addCategory, editCategory, removeCategory } = useCategories();
-  const { transactions } = useFinancial();
 
   const createNewCategory = async () => {
     const newCategory = {
@@ -81,18 +80,6 @@ export function useCategoryForm(editingCategory, navigation) {
   };
 
   const handleDelete = async () => {
-    const isCategoryInUse = transactions.some(
-      (tx) => tx.category === editingCategory.id,
-    );
-
-    if (isCategoryInUse) {
-      Alert.alert(
-        'No se puede eliminar',
-        'Esta categoría tiene transacciones asociadas. Cámbialas de categoría o elimínalas antes de eliminar esta categoría.',
-      );
-      return;
-    }
-
     setIsLoading(true);
 
     try {
@@ -102,7 +89,11 @@ export function useCategoryForm(editingCategory, navigation) {
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch (error) {
-      Alert.alert('Error', 'No se pudo eliminar la categoría');
+      if (error instanceof DeletionBlockedError) {
+        Alert.alert('No se puede eliminar', error.message);
+      } else {
+        Alert.alert('Error', 'No se pudo eliminar la categoría');
+      }
     } finally {
       setIsLoading(false);
     }

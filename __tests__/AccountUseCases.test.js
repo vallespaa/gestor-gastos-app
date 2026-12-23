@@ -4,13 +4,25 @@ import { createAccount } from '../app/application/createAccount';
 import { deleteAccount } from '../app/application/deleteAccount';
 import { getAllAccounts } from '../app/application/getAllAccounts';
 import { updateAccount } from '../app/application/updateAccount';
-import { InMemoryAccountRepository } from './helpers/inMemoryRepositories';
+import { DeletionBlockedError } from '../app/domain/errors/DeletionBlockedError';
+import {
+  InMemoryAccountRepository,
+  InMemoryAdjustmentRepository,
+  InMemoryTransactionRepository,
+  InMemoryTransferRepository,
+} from './helpers/inMemoryRepositories';
 
 const card = { id: 'a1', name: 'Tarjeta' };
 const cash = { id: 'a2', name: 'Efectivo' };
 
 const seeded = () =>
   new InMemoryAccountRepository([new Account(card), new Account(cash)]);
+
+const withMovements = (accounts, { transactions, transfers } = {}) => ({
+  accounts,
+  transactions: new InMemoryTransactionRepository(transactions),
+  transfers: new InMemoryTransferRepository(transfers),
+});
 
 describe('Account use cases', () => {
   it('lists no accounts when the repository is empty', async () => {
@@ -40,14 +52,63 @@ describe('Account use cases', () => {
 
   it('deletes only the account with the given id', async () => {
     const repo = seeded();
-    await deleteAccount(repo, card.id);
+    await deleteAccount(withMovements(repo), card.id);
     expect(await repo.getAll()).toEqual([cash]);
   });
+
+  it('deletes the adjustments of the account and no others', async () => {
+    const own = { id: 'j1', accountId: card.id, amount: 5 };
+    const other = { id: 'j2', accountId: cash.id, amount: 7 };
+    const adjustments = new InMemoryAdjustmentRepository([own, other]);
+    const repo = new InMemoryAccountRepository(
+      [new Account(card), new Account(cash)],
+      adjustments,
+    );
+    await deleteAccount(withMovements(repo), card.id);
+    expect(adjustments.items).toEqual([other]);
+  });
+
+  it.each([
+    ['transactions', { transactions: [{ id: 't1', account: card.id }] }],
+    [
+      'transfers from it',
+      { transfers: [{ fromAccountId: card.id, toAccountId: cash.id }] },
+    ],
+    [
+      'transfers to it',
+      { transfers: [{ fromAccountId: cash.id, toAccountId: card.id }] },
+    ],
+  ])('refuses to delete an account with %s', async (_, movements) => {
+    const repo = seeded();
+    await expect(
+      deleteAccount(withMovements(repo, movements), card.id),
+    ).rejects.toThrow(DeletionBlockedError);
+    expect(await repo.getAll()).toEqual([card, cash]);
+  });
+
+  it('is not stopped by transactions without an account', async () => {
+    const repo = seeded();
+    const movements = { transactions: [{ id: 't1', amount: 5 }] };
+    await deleteAccount(withMovements(repo, movements), card.id);
+    expect(await repo.getAll()).toEqual([cash]);
+  });
+
+  it.each(['transactions', 'transfers'])(
+    'deletes nothing when the %s cannot be read',
+    async (key) => {
+      const repositories = withMovements(seeded());
+      repositories[key].getAll = () => Promise.reject(new Error('disk error'));
+      await expect(deleteAccount(repositories, card.id)).rejects.toThrow(
+        DeletionBlockedError,
+      );
+      expect(await repositories.accounts.getAll()).toEqual([card, cash]);
+    },
+  );
 
   it('changes nothing when the id is unknown', async () => {
     const repo = seeded();
     await updateAccount(repo, { id: 'missing', name: 'Otra' });
-    await deleteAccount(repo, 'missing');
+    await deleteAccount(withMovements(repo), 'missing');
     expect(await repo.getAll()).toEqual([card, cash]);
   });
 

@@ -3,7 +3,6 @@ import { createCategory } from '../app/application/createCategory';
 import { updateCategory } from '../app/application/updateCategory';
 import Category from '../app/domain/entities/Category';
 import { useCategories } from '../shared/context/CategoriesContext';
-import { useFinancial } from '../shared/context/FinancialContext';
 import { useCategoryForm } from '../ui/features/categories/hooks/useCategoryForm';
 import { mountHook } from './helpers/hookState';
 import { InMemoryCategoryRepository } from './helpers/inMemoryRepositories';
@@ -14,9 +13,6 @@ jest.mock('react', () => ({
 }));
 jest.mock('../shared/context/CategoriesContext', () => ({
   useCategories: jest.fn(),
-}));
-jest.mock('../shared/context/FinancialContext', () => ({
-  useFinancial: jest.fn(),
 }));
 
 const category = (id, name, type) => ({
@@ -46,7 +42,6 @@ beforeEach(() => {
     addCategory: (data) => createCategory(repo, data),
     editCategory: (data) => updateCategory(repo, data),
   });
-  useFinancial.mockReturnValue({ transactions: [] });
 });
 
 afterEach(() => jest.restoreAllMocks());
