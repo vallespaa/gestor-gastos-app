@@ -9,6 +9,7 @@ import {
   failNextRead,
   failWriteNumber,
   holdNextRead,
+  holdReadNumber,
   resetStorage,
   stored,
 } from './helpers/storageFaults';
@@ -236,8 +237,13 @@ it('does not break the movements list when an account is deleted', async () => {
     TransactionsScreen,
   );
   expect(screen.texts()).toContain('60.00€');
+
+  // Deleting reads the adjustments once; the second read refreshes the screen.
+  const release = holdReadNumber('adjustments', 2);
   await screen.press('Eliminar cuenta');
   await confirmDelete();
+  expect(await stored('accounts')).toEqual([cash]);
+  await settle(release);
 
   expect(screen.texts()).toContain('7.00€');
   expect(screen.texts()).not.toContain('60.00€');

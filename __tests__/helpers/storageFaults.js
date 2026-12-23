@@ -37,19 +37,22 @@ export const resetStorage = async (data = {}) => {
   );
 };
 
-// The next read of the key gets today's value, but only when released.
-export const holdNextRead = (key) => {
-  let release;
-  const gate = new Promise((resolve) => (release = resolve));
-  nextReads[key] = [() => gate];
-  return release;
+// 1 is the next read of that key. The others work as usual.
+const onReadNumber = (key, number, onRead) => {
+  nextReads[key] = [...Array(number - 1).fill(undefined), onRead];
 };
 
-// 1 is the next read of that key. The others work.
-export const failReadNumber = (key, number) => {
-  nextReads[key] = Array(number - 1).fill(undefined);
-  nextReads[key].push(() => Promise.reject(diskError()));
+// That read gets the value of when it started, but only when released.
+export const holdReadNumber = (key, number) => {
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  onReadNumber(key, number, () => gate);
+  return release;
 };
+export const holdNextRead = (key) => holdReadNumber(key, 1);
+
+export const failReadNumber = (key, number) =>
+  onReadNumber(key, number, () => Promise.reject(diskError()));
 export const failNextRead = (key) => failReadNumber(key, 1);
 
 export const breakReads = (key) => brokenKeys.add(key);

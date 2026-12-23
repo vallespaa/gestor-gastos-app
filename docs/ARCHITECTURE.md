@@ -13,11 +13,12 @@ ui/ (screens, components, hooks)
 ## Directory map
 - `App.js`, `index.js` — entry; providers nest `FinancialProvider` → `AccountsProvider` → `CategoriesProvider` → `NavigationContainer`.
 - `app/domain/entities/` — `Account`, `Adjustment`, `Category`, `Transaction`, `Transfer` (classes with `isValid()` for what each one knows by itself, and `isIncome()`/`isExpense()` on transactions).
-- `app/domain/validation/` — rules for accounts and categories, including the unique name, which needs the stored list. They throw `ValidationError` (`app/domain/errors/`), whose Spanish message the forms show as is; any other error gets a generic warning.
+- `app/domain/validation/` — rules for accounts and categories, including the unique name, which needs the stored list, and which movements stop an account from being deleted (`getAccountUsage`).
+- `app/domain/errors/` — `ValidationError` and `DeletionBlockedError`, whose Spanish message the forms show as is; any other error gets a generic warning.
 - `app/domain/repositories/` — abstract classes that throw "not implemented".
 - `app/data/<entity>/` — `*AsyncStorageRepository.js`; accounts and categories also have `Default*`/`Static*` seed data.
 - `app/application/` — `createX`, `getAllX`, `updateX`, `deleteX`, one per file. Transfers are grouped in `TransferUseCases.js`.
-- `shared/context/` — `FinancialContext` (transactions, transfers, adjustments, balances), `AccountsContext`, `CategoriesContext`.
+- `shared/context/` — `FinancialContext` (transactions, transfers, adjustments, balances), `AccountsContext`, `CategoriesContext`. `useStoredList` is the list and load status they share.
 - `shared/styles/global.js` — design tokens. `shared/constants/constants.js` — category icons (Ionicons) and color palette.
 - `ui/navigation/` — `RootNavigator` (native stack) containing `DrawerNavigator` (initial route `Mes`, settings at the bottom).
 - `ui/features/<feature>/` — screens plus their own `components/`, `hooks/`, `utils/`.
@@ -30,6 +31,13 @@ ui/ (screens, components, hooks)
 3. The use case builds the entity, validates it (`isValid()`, or `validateX` for accounts and categories, which also reads the stored list), then calls the repository.
 4. The repository reads the JSON array from its AsyncStorage key, modifies it and writes it back.
 5. The context reloads the full list and updates state.
+
+## Load status
+Lists start empty and load later, and a load can fail. An empty list does not mean there is no data:
+- Each context exposes `status` (`LOAD_STATUS`: loading, ready, error) and `retry`. Join the contexts a screen needs with `combineLoads(...)` and show `LoadNotice` until it is ready.
+- `totalBalance` and `getAccountBalance()` are `null` until transactions, transfers and adjustments have all loaded.
+- Never decide a write on a context list. `deleteAccount` and `deleteCategory` get the repositories they must check and read them at that moment.
+- `deleteWithAdjustments` removes an account and its adjustments in a single write, so a failure cannot leave the account without its balance.
 
 Storage keys are one per entity, such as `'transactions'`, `'transfers'` and `'categories'`.
 

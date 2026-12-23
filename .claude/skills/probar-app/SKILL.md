@@ -22,7 +22,7 @@ Run it in the background: it takes longer than a normal command timeout. Exit co
 | `gasto` | An expense of 12,50 reaches the balance and the account, and survives a restart |
 | `gasto-invalido` | Saving with no amount shows the native alert and stores nothing |
 | `transferencia` | A transfer of 10,25 moves money and keeps the total |
-| `borrar-cuenta` | An account in use is not deleted; an empty one is, after confirming |
+| `borrar-cuenta` | An account in use is not deleted; one with only a balance is, after confirming, and its balance does not come back |
 | `filtro` | Swiping the chips does not open the drawer; the filter resets on restart |
 
 ## After a UI change
