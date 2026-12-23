@@ -54,12 +54,27 @@ curl -s -m 2 "http://127.0.0.1:$PORT/status" >/dev/null &&
 mkdir -p "$OUT"
 started_emulator=0
 metro_pid=''
+saved_settings=()
+set_setting() { # set_setting <name> <value>: remembers the previous value
+  saved_settings+=("$1=$(adb shell settings get global "$1" | tr -d '\r')")
+  adb shell settings put global "$1" "$2"
+}
+restore_settings() {
+  local s
+  for s in "${saved_settings[@]}"; do
+    case "${s#*=}" in
+      null | '') timeout 10 adb shell settings delete global "${s%%=*}" ;;
+      *) timeout 10 adb shell settings put global "${s%%=*}" "${s#*=}" ;;
+    esac >/dev/null 2>&1
+  done
+}
 cleanup() {
   if [ "$keep" = 1 ]; then
     echo "e2e: siguen abiertos el dispositivo $ANDROID_SERIAL y Metro (grupo de procesos ${metro_pid:-ninguno})."
     return
   fi
   [ -n "$metro_pid" ] && kill -- "-$metro_pid" 2>/dev/null
+  restore_settings
   if [ "$started_emulator" = 1 ]; then
     adb -s "$ANDROID_SERIAL" emu kill >/dev/null 2>&1
     # It takes a few seconds: wait, or the next run would find it half closed.
@@ -81,9 +96,15 @@ on_screen() { timeout 20 adb shell 'rm -f /sdcard/e2e.xml; uiautomator dump /sdc
 
 # 1. Device: ANDROID_SERIAL, a running emulator, or a new one.
 if [ -z "${ANDROID_SERIAL:-}" ]; then
-  ANDROID_SERIAL=$(adb devices | awk '/^emulator-.*device$/ { print $1; exit }')
+  # Only the test emulator: the flows wipe data, so never pick another one.
+  for serial in $(adb devices | awk '/^emulator-/ { print $1 }'); do
+    name=$(timeout 5 adb -s "$serial" emu avd name 2>/dev/null | head -1 | tr -d '\r')
+    [ "$name" = "$AVD" ] ||
+      die "hay otro emulador abierto ($serial, ${name:-sin nombre}): ciérralo o elígelo con ANDROID_SERIAL"
+    ANDROID_SERIAL=$serial
+  done
 fi
-if [ -z "$ANDROID_SERIAL" ]; then
+if [ -z "${ANDROID_SERIAL:-}" ]; then
   ANDROID_SERIAL=emulator-5554
   echo "e2e: arrancando el emulador $AVD…"
   setsid emulator -avd "$AVD" -no-window -no-snapshot -port 5554 \
@@ -112,9 +133,9 @@ adb root >/dev/null 2>&1
 wait_for 30 booted
 [ "$(adb shell id -u | tr -d '\r')" = 0 ] ||
   die "$ANDROID_SERIAL no permite root: de momento solo funciona en el emulador"
-adb shell settings put global hide_error_dialogs 1
+set_setting hide_error_dialogs 1
 for k in window_animation_scale transition_animation_scale animator_duration_scale; do
-  adb shell settings put global $k 0
+  set_setting "$k" 0
 done
 adb shell am force-stop host.exp.exponent
 # Without developer mode, Expo Go keeps the first bundle it downloads and never

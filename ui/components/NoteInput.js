@@ -22,7 +22,7 @@ export default function NoteInput({ note, onChangeNote }) {
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Añadir nota"
+        accessibilityLabel={note.trim() ? 'Editar nota' : 'Añadir nota'}
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}
         onPress={() => setShowModal(true)}
       >

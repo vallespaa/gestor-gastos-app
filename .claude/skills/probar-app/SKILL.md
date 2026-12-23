@@ -51,4 +51,4 @@ Run it in the background: it takes longer than a normal command timeout. Exit co
 - Emptying the data needs root, so for now it only works on the `gestor` emulator, not on a phone.
 - Without developer mode, Expo Go caches the app code. The script clears that cache once per run, so run it again after every code change; with `--keep`, the app that stays open does not pick up edits.
 - One run at a time per machine, and memory is tight: do not start a second emulator.
-- Animations are off in the emulator, so it does not check them.
+- During a run, animations and system error dialogs are off, so the flows do not check them. They are restored at the end, except with `--keep`.
