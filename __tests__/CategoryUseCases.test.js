@@ -1,4 +1,5 @@
 import Category from '../app/domain/entities/Category';
+import { ValidationError } from '../app/domain/errors/ValidationError';
 import { createCategory } from '../app/application/createCategory';
 import { deleteCategory } from '../app/application/deleteCategory';
 import { getAllCategories } from '../app/application/getAllCategories';
@@ -25,7 +26,9 @@ const seeded = () =>
 
 const invalidCases = [
   ['an empty name', { name: '' }],
+  ['a name with only spaces', { name: '  ' }],
   ['an unknown type', { type: 'OTRO' }],
+  ['no type', { type: undefined }],
 ];
 
 describe('Category use cases', () => {
@@ -69,9 +72,7 @@ describe('Category use cases', () => {
     expect(await repo.getAll()).toEqual([food, salary]);
   });
 
-  // Known bug: Category has no isValid(), so the use cases accept anything.
-  // See docs/KNOWN_ISSUES.md; enable these when it is fixed.
-  it.skip.each(invalidCases)(
+  it.each(invalidCases)(
     'rejects creating a category with %s',
     async (_, change) => {
       const repo = new InMemoryCategoryRepository();
@@ -82,7 +83,7 @@ describe('Category use cases', () => {
     },
   );
 
-  it.skip.each(invalidCases)(
+  it.each(invalidCases)(
     'rejects updating a category with %s',
     async (_, change) => {
       const repo = seeded();
@@ -92,4 +93,68 @@ describe('Category use cases', () => {
       expect(await repo.getAll()).toEqual([food, salary]);
     },
   );
+
+  it.each([
+    [{ name: ' ' }, 'Por favor ingresa un nombre para la categoría'],
+    [{ type: 'OTRO' }, 'El tipo de la categoría no es válido'],
+    [{ id: 'c3' }, 'Ya existe una categoría de gastos con ese nombre'],
+    [
+      { ...salary, id: 'c3' },
+      'Ya existe una categoría de ingresos con ese nombre',
+    ],
+  ])('says what is wrong with %j', async (change, message) => {
+    const repo = seeded();
+    const error = await createCategory(repo, { ...food, ...change }).catch(
+      (e) => e,
+    );
+    expect(error).toBeInstanceOf(ValidationError);
+    expect(error.message).toBe(message);
+    expect(await repo.getAll()).toEqual([food, salary]);
+  });
+
+  it('rejects a name repeated in the same type, ignoring case and spaces', async () => {
+    const other = { ...food, id: 'c3', name: 'Otros' };
+    const repo = new InMemoryCategoryRepository([
+      new Category(food),
+      new Category(other),
+    ]);
+    const name = ' alimentaCIÓN ';
+    await expect(
+      createCategory(repo, { ...food, id: 'c4', name }),
+    ).rejects.toThrow(ValidationError);
+    await expect(updateCategory(repo, { ...other, name })).rejects.toThrow(
+      ValidationError,
+    );
+    expect(await repo.getAll()).toEqual([food, other]);
+  });
+
+  it('allows the same name in the other type', async () => {
+    const repo = seeded();
+    const income = { ...food, id: 'c3', type: 'INGRESOS' };
+    await createCategory(repo, income);
+    expect(await repo.getAll()).toEqual([food, salary, income]);
+  });
+
+  it('can save a category whose name was already repeated', async () => {
+    const twin = { ...food, id: 'c3' };
+    const repo = new InMemoryCategoryRepository([
+      new Category(food),
+      new Category(twin),
+    ]);
+    const edited = { ...twin, color: '#0000ff' };
+    await updateCategory(repo, edited);
+    expect(await repo.getAll()).toEqual([food, edited]);
+  });
+
+  it('rejects moving a category to a type where its name is taken', async () => {
+    const income = { ...food, id: 'c3', type: 'INGRESOS' };
+    const repo = new InMemoryCategoryRepository([
+      new Category(food),
+      new Category(income),
+    ]);
+    await expect(
+      updateCategory(repo, { ...income, type: 'GASTOS' }),
+    ).rejects.toThrow(ValidationError);
+    expect(await repo.getAll()).toEqual([food, income]);
+  });
 });
