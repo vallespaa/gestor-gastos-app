@@ -6,10 +6,14 @@ export default function AccountPicker({
   accounts,
   selectedAccount,
   onAccountChange,
+  accessibilityLabel,
+  testID,
 }) {
   return (
     <View style={styles.pickerContainer}>
       <Picker
+        testID={testID}
+        accessibilityLabel={accessibilityLabel}
         selectedValue={selectedAccount}
         onValueChange={(itemValue) => onAccountChange(itemValue)}
         style={styles.picker}

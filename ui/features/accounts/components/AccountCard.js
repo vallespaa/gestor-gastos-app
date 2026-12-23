@@ -19,7 +19,10 @@ export default function AccountCard({ account, balance, onPress }) {
         <Text style={styles.name} numberOfLines={1} ellipsizeMode="tail">
           {name}
         </Text>
-        <Text style={[styles.balance, { color: balanceColor }]}>
+        <Text
+          testID={`saldo-${name}`}
+          style={[styles.balance, { color: balanceColor }]}
+        >
           {Number(balance).toFixed(2)} €
         </Text>
       </View>

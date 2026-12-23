@@ -1,0 +1,54 @@
+---
+name: probar-app
+description: Test the app on a real Android (emulator + Expo Go) with Maestro - run the existing flows, write new ones and read their results. Use after changing anything in ui/, when a change depends on native behavior (Alert, gestures, native pickers), or when asked to test the app, run the e2e tests or check something on a device.
+---
+
+# Probar la app en Android
+
+`npm run e2e` runs the flows in `.maestro/` against this checkout. It starts the emulator and Metro if needed, empties the app's data before each flow, and at the end stops only what it started.
+
+```bash
+npm run e2e                    # all flows, about 10 minutes
+npm run e2e -- gasto filtro    # only these
+npm run e2e -- --keep gasto    # leave the emulator and Metro running, to explore
+```
+
+Run it in the background: it takes longer than a normal command timeout. Exit code 0 means everything passed, 1 that a flow failed, 2 that the setup failed (the message says why).
+
+## Flows
+
+| Flow | Checks |
+|---|---|
+| `gasto` | An expense of 12,50 reaches the balance and the account, and survives a restart |
+| `gasto-invalido` | Saving with no amount shows the native alert and stores nothing |
+| `transferencia` | A transfer of 10,25 moves money and keeps the total |
+| `borrar-cuenta` | An account in use is not deleted; an empty one is, after confirming |
+| `filtro` | Swiping the chips does not open the drawer; the filter resets on restart |
+
+## After a UI change
+
+1. Run the flows that touch the changed screens; run all of them before opening the PR.
+2. If the change adds behavior a user can see, add or extend a flow.
+3. In the PR, say which flows ran and their result. Tick "Dispositivo / build de prueba" only for what a flow really checked, and list what is still unchecked.
+
+## When a flow fails
+
+1. Read `e2e-results/<flow>/salida.txt`, then **look at the screenshot** of the failed step in the same folder. The accessibility tree can say something is visible while another layer covers it.
+2. Decide which it is: a bug in the app, a flow that is out of date, or the environment (slow machine, Expo Go).
+3. Fix the cause. Do not delete an assertion, make it `optional` or raise a timeout just to get a pass. If the app is wrong, report it as a bug.
+
+## Writing a flow
+
+- Copy a short one, such as `gasto-invalido.yaml`. Start with `runFlow: comun/abrir-limpia.yaml` and reuse the rest of `comun/`.
+- Find elements by visible text or `accessibilityLabel`. Use `testID` only when the text is repeated or changes. Never use coordinates: if a button has no name, give it one in Spanish.
+- Texts are regular expressions that must match the whole text: escape `.`, `(` and `)`. Amounts use a dot in balances (`-12\.50€`) and a comma in the keypad.
+- Check the result (balance, list, stored data after `comun/reabrir.yaml`), not only that a screen opened.
+- Prove that a new flow can fail: break the code on purpose, see it fail, and restore it.
+
+## Limits
+
+- It runs in Expo Go without developer mode, not in the APK that is released. Icon, splash, permissions and the real build still need a device.
+- Emptying the data needs root, so for now it only works on the `gestor` emulator, not on a phone.
+- Without developer mode, Expo Go caches the app code. The script clears that cache once per run, so run it again after every code change; with `--keep`, the app that stays open does not pick up edits.
+- One run at a time per machine, and memory is tight: do not start a second emulator.
+- During a run, animations and system error dialogs are off, so the flows do not check them. They are restored at the end, except with `--keep`.

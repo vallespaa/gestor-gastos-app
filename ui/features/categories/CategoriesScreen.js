@@ -21,6 +21,8 @@ export default function CategoriesScreen({ navigation }) {
             padding: 12,
             opacity: pressed ? 0.5 : 1,
           })}
+          accessibilityRole="button"
+          accessibilityLabel="Nueva categoría"
           onPress={() => navigation.navigate('CategoryForm')}
         >
           <Ionicons name="add" size={24} color={COLORS.black} />

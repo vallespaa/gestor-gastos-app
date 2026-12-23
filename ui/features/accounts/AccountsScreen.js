@@ -25,6 +25,8 @@ export default function AccountsScreen({ navigation }) {
               styles.headerButton,
               { opacity: pressed ? 0.5 : 1 },
             ]}
+            accessibilityRole="button"
+            accessibilityLabel="Nueva transferencia"
             onPress={() => navigation.navigate('TransferForm')}
           >
             <Ionicons name="swap-horizontal" size={22} color={COLORS.black} />
@@ -35,6 +37,8 @@ export default function AccountsScreen({ navigation }) {
               styles.headerButton,
               { opacity: pressed ? 0.5 : 1 },
             ]}
+            accessibilityRole="button"
+            accessibilityLabel="Nueva cuenta"
             onPress={() => navigation.navigate('AccountForm')}
           >
             <Ionicons name="add" size={22} color={COLORS.black} />

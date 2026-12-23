@@ -56,11 +56,21 @@ export default function CategorySummary({ transactions, tab, period }) {
   return (
     <View style={styles.container}>
       <View style={styles.periodRow}>
-        <Pressable onPress={handlePrev} style={styles.arrowBtn}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Periodo anterior"
+          onPress={handlePrev}
+          style={styles.arrowBtn}
+        >
           <Text style={styles.arrowText}>{'<'}</Text>
         </Pressable>
         <PeriodTitle period={period} date={selectedDate} />
-        <Pressable onPress={handleNext} style={styles.arrowBtn}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Periodo siguiente"
+          onPress={handleNext}
+          style={styles.arrowBtn}
+        >
           <Text style={styles.arrowText}>{'>'}</Text>
         </Pressable>
       </View>

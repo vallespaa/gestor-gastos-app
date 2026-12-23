@@ -1,0 +1,27 @@
+# Una cuenta con movimientos no se borra; una vacía sí, tras confirmar.
+appId: host.exp.exponent
+name: Borrar cuentas
+---
+- runFlow: comun/abrir-limpia.yaml
+- runFlow: comun/anadir-gasto.yaml
+- runFlow: comun/ir-a-cuentas.yaml
+- tapOn: 'Tarjeta'
+- tapOn: 'Eliminar cuenta'
+- tapOn: '(?i)eliminar'
+- assertVisible: 'No se puede eliminar'
+- assertVisible: 'Esta cuenta tiene transacciones asociadas.*'
+- takeScreenshot: cuenta-en-uso
+- tapOn: 'OK'
+- back
+- assertVisible:
+    id: 'saldo-Tarjeta'
+    text: '-12\.50 €'
+- tapOn: 'Efectivo'
+- tapOn: 'Eliminar cuenta'
+- assertVisible: '¿Estás seguro que deseas eliminar esta cuenta.*'
+- tapOn: '(?i)eliminar'
+- assertVisible: 'Cuenta eliminada correctamente'
+- tapOn: 'OK'
+- assertVisible: 'TOTAL:'
+- assertNotVisible: 'Efectivo'
+- assertVisible: 'Tarjeta'
