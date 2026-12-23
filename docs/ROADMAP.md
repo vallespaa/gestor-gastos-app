@@ -28,6 +28,7 @@ Este roadmap detalla las tareas pendientes y planeadas para el desarrollo de la 
 - Guardado local con SQLite (`expo-sqlite`):
   - Solo cambia `app/data`, gracias a los repositorios abstractos
   - Migración de los datos existentes en AsyncStorage
+  - Limpieza de los ajustes de 0 € que creaban las versiones anteriores al guardar una cuenta
 - Migración gradual a TypeScript (dominio y aplicación primero, después contextos y UI)
 - Internacionalización (español e inglés)
 

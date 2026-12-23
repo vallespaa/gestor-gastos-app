@@ -12,7 +12,8 @@ ui/ (screens, components, hooks)
 
 ## Directory map
 - `App.js`, `index.js` — entry; providers nest `FinancialProvider` → `AccountsProvider` → `CategoriesProvider` → `NavigationContainer`.
-- `app/domain/entities/` — `Account`, `Adjustment`, `Category`, `Transaction`, `Transfer` (classes with `isValid()`, and `isIncome()`/`isExpense()` on transactions).
+- `app/domain/entities/` — `Account`, `Adjustment`, `Category`, `Transaction`, `Transfer` (classes with `isValid()` for what each one knows by itself, and `isIncome()`/`isExpense()` on transactions).
+- `app/domain/validation/` — rules for accounts and categories, including the unique name, which needs the stored list. They throw `ValidationError` (`app/domain/errors/`), whose Spanish message the forms show as is; any other error gets a generic warning.
 - `app/domain/repositories/` — abstract classes that throw "not implemented".
 - `app/data/<entity>/` — `*AsyncStorageRepository.js`; accounts and categories also have `Default*`/`Static*` seed data.
 - `app/application/` — `createX`, `getAllX`, `updateX`, `deleteX`, one per file. Transfers are grouped in `TransferUseCases.js`.
@@ -25,7 +26,7 @@ ui/ (screens, components, hooks)
 ## Data flow of a mutation
 1. A screen calls a context function, e.g. `addTransaction(data)`.
 2. The context calls the use case with its repository singleton: `createTransaction(repo, data)`.
-3. The use case builds the entity, validates it with `isValid()`, then calls the repository.
+3. The use case builds the entity, validates it (`isValid()`, or `validateX` for accounts and categories, which also reads the stored list), then calls the repository.
 4. The repository reads the JSON array from its AsyncStorage key, modifies it and writes it back.
 5. The context reloads the full list and updates state.
 
