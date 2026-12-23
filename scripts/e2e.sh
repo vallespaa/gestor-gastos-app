@@ -35,7 +35,7 @@ for arg in "$@"; do
 done
 [ ${#flows[@]} -eq 0 ] && flows=(.maestro/*.yaml)
 
-for c in adb maestro curl flock npx; do
+for c in adb maestro curl flock jq npx; do
   command -v "$c" >/dev/null || die "falta '$c'"
 done
 [ -d node_modules ] || die "faltan las dependencias: ejecuta npm ci"
@@ -43,6 +43,9 @@ done
 # One run at a time: every flow wipes the app on the shared device.
 exec 9>"${TMPDIR:-/tmp}/gestor-e2e.lock"
 flock -n 9 || die "ya hay otra ejecución en marcha"
+# The adb server outlives this script: start it without the lock (fd 9), or it
+# would keep it forever.
+adb start-server >/dev/null 2>&1 9>&-
 
 # Another Metro here would be serving a different checkout.
 curl -s -m 2 "http://127.0.0.1:$PORT/status" >/dev/null &&
@@ -57,7 +60,14 @@ cleanup() {
     return
   fi
   [ -n "$metro_pid" ] && kill -- "-$metro_pid" 2>/dev/null
-  [ "$started_emulator" = 1 ] && adb -s "$ANDROID_SERIAL" emu kill >/dev/null 2>&1
+  if [ "$started_emulator" = 1 ]; then
+    adb -s "$ANDROID_SERIAL" emu kill >/dev/null 2>&1
+    # It takes a few seconds: wait, or the next run would find it half closed.
+    for _ in $(seq 30); do
+      kill -0 "$emulator_pid" 2>/dev/null || break
+      sleep 1
+    done
+  fi
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
@@ -67,7 +77,7 @@ wait_for() { # wait_for <seconds> <command...>
   until "$@"; do [ $SECONDS -ge $end ] && return 1; sleep 2; done
 }
 booted() { [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
-on_screen() { timeout 20 adb shell 'uiautomator dump /sdcard/e2e.xml >/dev/null 2>&1; cat /sdcard/e2e.xml' 2>/dev/null | grep -q "$1"; }
+on_screen() { timeout 20 adb shell 'rm -f /sdcard/e2e.xml; uiautomator dump /sdcard/e2e.xml >/dev/null 2>&1; cat /sdcard/e2e.xml' 2>/dev/null | grep -q "$1"; }
 
 # 1. Device: ANDROID_SERIAL, a running emulator, or a new one.
 if [ -z "${ANDROID_SERIAL:-}" ]; then
@@ -78,6 +88,7 @@ if [ -z "$ANDROID_SERIAL" ]; then
   echo "e2e: arrancando el emulador $AVD…"
   setsid emulator -avd "$AVD" -no-window -no-snapshot -port 5554 \
     >"$OUT/emulator.log" 2>&1 </dev/null 9>&- &
+  emulator_pid=$!
   started_emulator=1
 fi
 export ANDROID_SERIAL
@@ -106,6 +117,9 @@ for k in window_animation_scale transition_animation_scale animator_duration_sca
   adb shell settings put global $k 0
 done
 adb shell am force-stop host.exp.exponent
+# Without developer mode, Expo Go keeps the first bundle it downloads and never
+# asks for a newer one: delete it, or the flows would test old code.
+adb shell 'cd /data/data/host.exp.exponent && rm -rf files/.expo-internal databases/updates.db*'
 adb shell sh -s <<'EOF'
 data=/data/data/host.exp.exponent
 prefs=$data/shared_prefs/host.exp.exponent.SharedPreferences.xml
@@ -126,15 +140,29 @@ reset_app() {
   adb shell 'rm -f /data/data/host.exp.exponent/databases/RKStorage-scoped-experience-*gestor-gastos-app*'
 }
 
-# 4. The first launch builds the bundle, which can take minutes. Do it before
-#    the flows, so their timeouts only measure the app.
-echo "e2e: abriendo la app por primera vez…"
-reset_app
-adb shell "am start -a android.intent.action.VIEW -d '$APP_URL' host.exp.exponent" >/dev/null
-wait_for 300 on_screen 'No hay datos para mostrar' || {
+# 4. Build the bundle before opening the app: Expo Go gives up if it takes long.
+echo "e2e: preparando el código de la app…"
+bundle_url=$(curl -sf -m 60 -H 'expo-platform: android' -H 'accept: application/expo+json' \
+  "http://127.0.0.1:$PORT/" | jq -r '.launchAsset.url // empty')
+[ -n "$bundle_url" ] || die "Metro no da el manifiesto (mira $OUT/metro.log)"
+curl -sf -m 400 -o "$OUT/bundle" "$bundle_url" ||
+  die "el código no compila (mira $OUT/metro.log)"
+expected=$(sha256sum <"$OUT/bundle")
+rm -f "$OUT/bundle"
+
+echo "e2e: abriendo la app…"
+opened=0
+for _ in 1 2 3; do
+  reset_app
+  adb shell "am start -a android.intent.action.VIEW -d '$APP_URL' host.exp.exponent" >/dev/null
+  wait_for 90 on_screen 'No hay datos para mostrar' && { opened=1; break; }
+done
+if [ "$opened" = 0 ]; then
   adb exec-out screencap -p >"$OUT/no-abre.png"
   die "la app no abre (mira $OUT/no-abre.png y $OUT/metro.log)"
-}
+fi
+[ "$(adb exec-out cat /data/data/host.exp.exponent/files/.expo-internal/bundle | sha256sum)" = "$expected" ] ||
+  die "el dispositivo no ejecuta el código de este checkout"
 
 # 5. Flows, one by one because the reset between them needs adb.
 status=0

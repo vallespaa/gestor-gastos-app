@@ -49,5 +49,6 @@ Run it in the background: it takes longer than a normal command timeout. Exit co
 
 - It runs in Expo Go without developer mode, not in the APK that is released. Icon, splash, permissions and the real build still need a device.
 - Emptying the data needs root, so for now it only works on the `gestor` emulator, not on a phone.
+- Without developer mode, Expo Go caches the app code. The script clears that cache once per run, so run it again after every code change; with `--keep`, the app that stays open does not pick up edits.
 - One run at a time per machine, and memory is tight: do not start a second emulator.
 - Animations are off in the emulator, so it does not check them.
