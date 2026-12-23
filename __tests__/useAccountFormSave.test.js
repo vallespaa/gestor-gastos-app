@@ -1,10 +1,11 @@
-import { Alert } from 'react-native';
+import { Alert, TextInput } from 'react-native';
 import { createAccount } from '../app/application/createAccount';
 import { createAdjustment } from '../app/application/createAdjustment';
 import { updateAccount } from '../app/application/updateAccount';
 import Account from '../app/domain/entities/Account';
 import { useAccounts } from '../shared/context/AccountsContext';
 import { useFinancial } from '../shared/context/FinancialContext';
+import BalanceInput from '../ui/features/accounts/components/BalanceInput';
 import { useAccountForm } from '../ui/features/accounts/hooks/useAccountForm';
 import { mountHook } from './helpers/hookState';
 import {
@@ -15,6 +16,7 @@ import {
 jest.mock('react', () => ({
   ...jest.requireActual('react'),
   useState: (initial) => require('./helpers/hookState').useState(initial),
+  useCallback: (callback) => callback,
 }));
 jest.mock('../shared/context/AccountsContext', () => ({
   useAccounts: jest.fn(),
@@ -40,6 +42,30 @@ const save = async ({ name, balance } = {}) => {
   if (name !== undefined) render().setAccountName(name);
   if (balance !== undefined) render().setBalance(balance);
   await render().handleSave();
+};
+
+// Focuses the balance field and leaves it, without typing.
+const blurBalance = () => {
+  const { balance, setBalance } = render();
+  const findInput = (element) => {
+    if (!element?.props) return undefined;
+    if (element.type === TextInput) return element;
+    return [element.props.children].flat().map(findInput).find(Boolean);
+  };
+
+  findInput(
+    BalanceInput({ value: balance, onChangeText: setBalance }),
+  ).props.onBlur();
+};
+
+// Opens the form while the balance still reads 0, then loads the real one.
+const openBeforeLoading = (editingAccount, whileLoading = () => {}) => {
+  const stored = adjustments.items;
+  adjustments.items = [];
+  open(editingAccount);
+  render();
+  whileLoading();
+  adjustments.items = stored;
 };
 
 const newAdjustments = () => adjustments.items.slice(1);
@@ -110,6 +136,42 @@ describe('useAccountForm handleSave: balance', () => {
     await save();
 
     expect(newAdjustments()).toHaveLength(1);
+  });
+
+  it('keeps the balance when the data loads after opening the form', async () => {
+    openBeforeLoading(card);
+    expect(render().balance).toBe(100);
+    await save({ name: 'Banco' });
+
+    expect(accounts.items[0].name).toBe('Banco');
+    expect(newAdjustments()).toEqual([]);
+  });
+
+  it('does not count entering and leaving the field as a change', async () => {
+    openBeforeLoading(card, blurBalance);
+    blurBalance();
+    await save({ name: 'Banco' });
+
+    expect(newAdjustments()).toEqual([]);
+  });
+
+  it('compares a typed balance with the one loaded later', async () => {
+    openBeforeLoading(card, () => render().setBalance('150'));
+    await save();
+
+    expect(newAdjustments()).toEqual([expect.objectContaining({ amount: 50 })]);
+  });
+
+  it('counts a field left empty after deleting its text as 0', async () => {
+    open(card);
+    render().setBalance('');
+    blurBalance();
+    expect(render().balance).toBe('0');
+    await save();
+
+    expect(newAdjustments()).toEqual([
+      expect.objectContaining({ amount: -100 }),
+    ]);
   });
 
   it('creates an account with its initial balance', async () => {
