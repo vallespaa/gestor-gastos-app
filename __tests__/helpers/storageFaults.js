@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const readItem = AsyncStorage.getItem.getMockImplementation();
 const writeItems = AsyncStorage.multiSet.getMockImplementation();
 
-let nextRead = {};
+let nextReads = {};
 let brokenKeys = new Set();
 let failingWrite = 0;
 let writes = 0;
@@ -12,14 +12,13 @@ let writes = 0;
 const diskError = () => new Error('disk error');
 
 export const resetStorage = async (data = {}) => {
-  nextRead = {};
+  nextReads = {};
   brokenKeys = new Set();
   failingWrite = 0;
   writes = 0;
 
   AsyncStorage.getItem.mockImplementation(async (key) => {
-    const onRead = nextRead[key];
-    delete nextRead[key];
+    const onRead = nextReads[key]?.shift();
     const value = await readItem(key);
     if (onRead) await onRead();
     if (brokenKeys.has(key)) throw diskError();
@@ -42,13 +41,16 @@ export const resetStorage = async (data = {}) => {
 export const holdNextRead = (key) => {
   let release;
   const gate = new Promise((resolve) => (release = resolve));
-  nextRead[key] = () => gate;
+  nextReads[key] = [() => gate];
   return release;
 };
 
-export const failNextRead = (key) => {
-  nextRead[key] = () => Promise.reject(diskError());
+// 1 is the next read of that key. The others work.
+export const failReadNumber = (key, number) => {
+  nextReads[key] = Array(number - 1).fill(undefined);
+  nextReads[key].push(() => Promise.reject(diskError()));
 };
+export const failNextRead = (key) => failReadNumber(key, 1);
 
 export const breakReads = (key) => brokenKeys.add(key);
 export const repairReads = () => brokenKeys.clear();
