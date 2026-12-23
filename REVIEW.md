@@ -15,6 +15,7 @@ This app keeps someone's money records on their phone, with no backend and no ba
 - An amount that can be wrong: text treated as a number, a decimal comma truncated (`parseFloat('12,5')` is 12), `NaN`, a wrong sign, rounding.
 - Invalid data that reaches storage, or validation that is removed or bypassed.
 - Stored data that an existing install can no longer read. There are no migrations.
+- A save or delete decided on data that is not there yet. Lists start empty and load later, and a load can fail. For each write, check what happens if the screen opened before the data loaded, if it loads while the screen is open, and if it never does.
 - A crash, or an acceptance criterion that is not met.
 - New logic in `app/` or in a pure function without a test, or a test that would still pass if the code were broken.
 - A layer skipped (`ui/` calling `app/data` directly), a dependency added without saying so in the PR, or `xlsx` back.
