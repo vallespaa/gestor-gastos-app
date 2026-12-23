@@ -1,4 +1,5 @@
 import { Alert } from 'react-native';
+import { useFinancial } from '../shared/context/FinancialContext';
 import AccountFormScreen from '../ui/features/accounts/AccountFormScreen';
 import AccountsScreen from '../ui/features/accounts/AccountsScreen';
 import CategoriesScreen from '../ui/features/categories/CategoriesScreen';
@@ -243,6 +244,29 @@ describe('editing the balance', () => {
       { ...card, name: 'Banco' },
       cash,
     ]);
+    expect(await total()).toEqual([120]);
+  });
+
+  it('drops a typed balance if the data is no longer available', async () => {
+    let financial;
+    const OtherScreen = () => {
+      financial = useFinancial();
+      return null;
+    };
+    const screen = await openScreen(
+      AccountFormScreen,
+      { account: card },
+      OtherScreen,
+    );
+    expect(screen.input(BALANCE).props.value).toBe('100');
+    await screen.type(BALANCE, '150');
+
+    failNextRead('adjustments');
+    await settle(() => financial.reloadAdjustments().catch(() => {}));
+    expect(screen.input(BALANCE).props.editable).toBe(false);
+    await screen.press('Guardar cuenta');
+
+    expect(alerts()).toEqual([['Éxito', 'Cuenta actualizada correctamente']]);
     expect(await total()).toEqual([120]);
   });
 
