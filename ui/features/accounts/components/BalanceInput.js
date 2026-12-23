@@ -34,9 +34,10 @@ export default function BalanceInput({ value, onChangeText, isEditing }) {
     [onChangeText],
   );
 
-  // Si está vacío al perder el foco, establecer como 0
+  // Si está vacío al perder el foco, establecer como 0. Un 0 sin tocar no está
+  // vacío: avisar de él contaría como un cambio del usuario.
   const handleBlur = useCallback(() => {
-    if (!value || value === '') {
+    if (value === '') {
       onChangeText('0');
     }
   }, [value, onChangeText]);

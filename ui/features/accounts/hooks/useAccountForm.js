@@ -19,9 +19,12 @@ export function useAccountForm(editingAccount, navigation) {
 
   const isEditing = !!editingAccount;
   const [accountName, setAccountName] = useState(editingAccount?.name || '');
-  const [balance, setBalance] = useState(
-    getAccountBalance(editingAccount?.id) || 0,
-  );
+
+  // null hasta que el usuario escribe un balance. Mientras tanto se muestra el
+  // real, que puede cargarse después de abrir el formulario.
+  const [typedBalance, setTypedBalance] = useState(null);
+  const currentBalance = isEditing ? getAccountBalance(editingAccount.id) : 0;
+  const balance = typedBalance ?? currentBalance;
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -63,10 +66,10 @@ export function useAccountForm(editingAccount, navigation) {
     const goBackButton = [{ text: 'OK', onPress: () => navigation.goBack() }];
 
     // Se calcula al guardar para que siempre parta del balance real
-    const difference = getBalanceDifference(
-      balance,
-      isEditing ? getAccountBalance(editingAccount.id) : 0,
-    );
+    const difference =
+      typedBalance === null
+        ? 0
+        : getBalanceDifference(typedBalance, currentBalance);
 
     if (difference === null) {
       Alert.alert('Error', 'El balance no es un número válido');
@@ -153,7 +156,7 @@ export function useAccountForm(editingAccount, navigation) {
     isEditing,
 
     setAccountName,
-    setBalance,
+    setBalance: setTypedBalance,
     handleSave,
     handleDelete,
   };
