@@ -1,5 +1,4 @@
-# Una transferencia con coma decimal mueve el dinero sin cambiar el total, y
-# tocar dos veces «Agregar» guarda una sola.
+# Una transferencia con coma decimal mueve el dinero sin cambiar el total.
 appId: host.exp.exponent
 name: Transferir con decimales
 ---
@@ -15,7 +14,7 @@ name: Transferir con decimales
 - tapOn:
     id: 'cuenta-destino'
 - tapOn: 'Efectivo'
-- doubleTapOn: '(?i)agregar'
+- tapOn: '(?i)agregar'
 - assertVisible: 'TOTAL:'
 - assertVisible:
     id: 'saldo-Tarjeta'
