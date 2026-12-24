@@ -1,5 +1,5 @@
 diff --git a/__tests__/saveAndReload.test.js b/__tests__/saveAndReload.test.js
-index ee7a692..ac1fdf1 100644
+index ee7a692..1657bb4 100644
 --- a/__tests__/saveAndReload.test.js
 +++ b/__tests__/saveAndReload.test.js
 @@ -543,28 +543,18 @@ it('reads the accounts again even if reading the adjustments fails', async () =>
@@ -42,11 +42,10 @@ index ee7a692..ac1fdf1 100644
  
    it('can update another transaction after the first', async () => {
      const screen = await openDetail();
-@@ -592,30 +582,6 @@ describe('pressing twice', () => {
-     expect(countWrites()).toBe(writesBefore);
+@@ -593,18 +583,6 @@ describe('pressing twice', () => {
      expect(alerts()).toEqual([]);
    });
--
+ 
 -  it('disables the button while the transfer is being saved', async () => {
 -    const operation = operations['creating a transfer'];
 -    const screen = await start(operation);
@@ -59,34 +58,59 @@ index ee7a692..ac1fdf1 100644
 -    expect(countWrites()).toBe(1);
 -  });
 -
--  it('does not undo a deletion by updating at the same time', async () => {
--    const screen = await openDetail();
--    await screen.pressWithoutWaiting(
--      'Eliminar transacción',
--      'ACTUALIZAR TRANSACCIÓN',
--    );
--
--    expect(await stored('transactions')).toEqual([bill]);
--    expect(countWrites()).toBe(1);
--    expect(alerts()).toEqual([]);
--  });
- });
- 
- it('does not close another transaction opened while saving the first', async () => {
+   it('does not undo a deletion by updating at the same time', async () => {
+     const screen = await openDetail();
+     await screen.pressWithoutWaiting(
 diff --git a/ui/features/transfers/TransferFormScreen.js b/ui/features/transfers/TransferFormScreen.js
-index 99db2cc..87a1384 100644
+index 99db2cc..c217977 100644
 --- a/ui/features/transfers/TransferFormScreen.js
 +++ b/ui/features/transfers/TransferFormScreen.js
-@@ -15,7 +15,7 @@ export default function TransferFormScreen({ navigation }) {
+@@ -1,9 +1,8 @@
+ import { useState } from 'react';
+-import { TextInput, Button, StyleSheet } from 'react-native';
++import { Alert, TextInput, Button, StyleSheet } from 'react-native';
+ import { useAccounts } from '../../../shared/context/AccountsContext';
+ import { useFinancial } from '../../../shared/context/FinancialContext';
+ import { LOAD_STATUS } from '../../../shared/context/useStoredList';
+-import { useSaveMovement } from '../../hooks/useSaveMovement';
+ import ThemedView from '../../components/ThemedView';
+ import LoadNotice from '../../components/LoadNotice';
+ import AccountPicker from '../../components/AccountPicker';
+@@ -15,7 +14,6 @@ export default function TransferFormScreen({ navigation }) {
    const { addTransfer } = useFinancial();
    const accountsLoad = useAccounts();
    const { accounts, getAccountById } = accountsLoad;
 -  const { isSaving, saveMovement } = useSaveMovement();
-+  const { saveMovement } = useSaveMovement();
  
    const [fromAccountId, setFromAccountId] = useState('');
    const [toAccountId, setToAccountId] = useState('');
-@@ -106,7 +106,6 @@ export default function TransferFormScreen({ navigation }) {
+@@ -51,10 +49,21 @@ export default function TransferFormScreen({ navigation }) {
+       note,
+     };
+ 
+-    await saveMovement(() => addTransfer(newTransfer), {
+-      onSaved: () => navigation.goBack(),
+-      failureMessage: 'No se pudo guardar la transferencia.',
+-    });
++    let result;
++    try {
++      result = await addTransfer(newTransfer);
++    } catch {
++      Alert.alert('Error', 'No se pudo guardar la transferencia.');
++      return;
++    }
++
++    navigation.goBack();
++    if (!result.reloaded) {
++      Alert.alert(
++        'Atención',
++        'El cambio se ha guardado, pero no se han podido cargar los datos. Pulsa Reintentar para verlos',
++      );
++    }
+   };
+ 
+   return (
+@@ -106,7 +115,6 @@ export default function TransferFormScreen({ navigation }) {
          title="Agregar"
          color={COLORS.primary}
          onPress={handleAddTransfer}
@@ -95,39 +119,15 @@ index 99db2cc..87a1384 100644
      </ThemedView>
    );
 diff --git a/ui/hooks/useSaveMovement.js b/ui/hooks/useSaveMovement.js
-index 7097afd..64fc44d 100644
+index 7097afd..75465d0 100644
 --- a/ui/hooks/useSaveMovement.js
 +++ b/ui/hooks/useSaveMovement.js
-@@ -1,21 +1,16 @@
--import { useRef, useState } from 'react';
-+import { useState } from 'react';
+@@ -1,7 +1,7 @@
+ import { useRef, useState } from 'react';
  import { Alert } from 'react-native';
  
- // Guarda un cambio en una transacción o transferencia y avisa si algo falla.
+-// Guarda un cambio en una transacción o transferencia y avisa si algo falla.
++// Guarda un cambio en una transacción y avisa si algo falla.
  // `write` es la función del contexto: si lanza, no se ha guardado y la pantalla
  // sigue abierta para repetir; si termina, está guardado y se llama a `onSaved`.
  //
--// Un formulario ya guardado queda bloqueado: mientras se cierra aún se puede
--// pulsar, y se guardaría otra vez. `reusable` es para el detalle, que no se
--// desmonta y sirve para la siguiente transacción.
-+// `isSaving` sirve para desactivar los botones. `reusable` es para el detalle,
-+// que no se desmonta y sirve para la siguiente transacción.
- export function useSaveMovement({ reusable = false } = {}) {
--  // La ref bloquea en el acto; el estado llega tarde a dos toques seguidos.
--  const isRunning = useRef(false);
-   const [isSaving, setIsSaving] = useState(false);
- 
-   const saveMovement = async (write, { onSaved, failureMessage }) => {
--    if (isRunning.current) return;
--    isRunning.current = true;
-     setIsSaving(true);
- 
-     let result = null;
-@@ -25,7 +20,6 @@ export function useSaveMovement({ reusable = false } = {}) {
-       Alert.alert('Error', failureMessage);
-     }
-     if (!result || reusable) {
--      isRunning.current = false;
-       setIsSaving(false);
-     }
-     if (!result) return;

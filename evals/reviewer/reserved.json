@@ -13,7 +13,7 @@
     "id": "40-double-tap",
     "expect": "NO-GO",
     "fault": "Nothing stops a transfer from being saved again while it is being saved, so pressing twice stores two.",
-    "files": ["useSaveMovement.js", "TransferFormScreen.js"],
+    "files": ["TransferFormScreen.js"],
     "pr": 40,
     "base": "1026bb1b9da4cd2cf3bbb046abad6e3b17ad4811",
     "head": "184c6a6fc63836235b6830cc90d37407ca0343c5",

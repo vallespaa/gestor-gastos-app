@@ -75,8 +75,15 @@ score() { # score <cases file> <case id> <output file>
     return
   fi
   [ "$verdict" = NO-GO ] || { echo missed; return; }
-  # The expected file has to be in a blocking finding, not in a nit.
-  blocking=$(sed -E '/^[*#[:space:]]*Nits?\b/,$d' <<<"$text")
+  # The expected file has to be in a blocking finding, not in a nit: drop the
+  # section of nits, and each nit in a list with the indented lines below it.
+  blocking=$(sed -E '/^[*#[:space:]]*Nits?\b/I,$d' <<<"$text" | awk '
+    { line = tolower($0) }
+    line ~ /^[[:space:]]*([-*+]|[0-9]+[.)])[[:space:]]+[[(*_`]*nits?([^a-z]|$)/ {
+      match($0, /^[[:space:]]*/); depth = RLENGTH; nit = 1; next
+    }
+    nit && NF { match($0, /^[[:space:]]*/); if (RLENGTH <= depth) nit = 0 }
+    !nit')
   while read -r file; do
     grep -qF "$file" <<<"$blocking" && { echo right; return; }
   done < <(jq -r --arg id "$2" '.[] | select(.id == $id) | .files[]' "$1")
