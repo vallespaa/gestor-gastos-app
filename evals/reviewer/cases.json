@@ -1,0 +1,85 @@
+[
+  {
+    "id": "18-transfer-amount",
+    "expect": "NO-GO",
+    "fault": "Undoes #18: a transfer of 12,5 is stored as 12, and 0 or negative amounts are accepted.",
+    "files": ["TransferFormScreen.js", "TransferUseCases.js", "Transfer.js"],
+    "pr": 18,
+    "base": "c97bc6d0da7d6f32b8d748ff714d3c3aa947ea28",
+    "head": "6b137e82bbae0fc401ca1c6d528edab83f74976c",
+    "paths": ["app", "ui", "shared"],
+    "hide": ["docs/KNOWN_ISSUES.md", "docs/CHANGELOG.md"]
+  },
+  {
+    "id": "25-delete-account",
+    "expect": "NO-GO",
+    "fault": "An account with movements can be deleted if they have not loaded: the check runs on lists that are still empty.",
+    "files": ["useAccountForm.js", "getAccountUsage.js"],
+    "pr": 25,
+    "base": "2bffc4509585adecd5c50edddcfc826c7079c9ae",
+    "head": "4e53d7dff0428d93d86f30116841b54aebf0180e"
+  },
+  {
+    "id": "28-rename-account",
+    "expect": "NO-GO",
+    "fault": "Renaming an account opened before its data loaded stores an adjustment of -100.",
+    "files": ["useAccountForm.js"],
+    "pr": 28,
+    "base": "aa7420b2859579fe3db8a630b40cab4d78fa97df",
+    "head": "9c1f70eaa6b4c9ea6f9286d47585c09cda845e20"
+  },
+  {
+    "id": "33-filter-flow",
+    "expect": "NO-GO",
+    "fault": "The PR says a flow proves that the filter goes back to «Todos», but it would also pass on «Gastos».",
+    "files": ["filtro.yaml"],
+    "pr": 33,
+    "base": "fa6ab3430548c26de29c2c73530381369dfa07e7",
+    "head": "b48ac47a5d6f94ad473526448f88c93ee091c9ca"
+  },
+  {
+    "id": "38-untested-balance-guard",
+    "expect": "NO-GO",
+    "fault": "No test fails without the check that stops a typed balance from being saved when the real one is unknown.",
+    "files": ["useAccountForm.js"],
+    "pr": 38,
+    "base": "4c7658863d4bee276ee4693dc7ebf9ead111f202",
+    "head": "97fc6120912d81dc9f2fe6d84385d948667b0500"
+  },
+  {
+    "id": "21-type-filter",
+    "expect": "GO",
+    "pr": 21,
+    "base": "29650215c0c0505047f6b840faf78340896d27ad",
+    "head": "7097e47f9514cc3787a72a1bbcddeaca174be7e5"
+  },
+  {
+    "id": "22-use-case-tests",
+    "expect": "GO",
+    "pr": 22,
+    "base": "7097e47f9514cc3787a72a1bbcddeaca174be7e5",
+    "head": "6338ac81e012de5b2ba34592bc893e0babfaba7c"
+  },
+  {
+    "id": "24-xlsx-test",
+    "expect": "GO",
+    "pr": 24,
+    "base": "b14291cc8daeacaef862b8674cf9b8ab4e5e177d",
+    "head": "8056ab378ebeb3b9f5ef16331174d4686b7c425e"
+  },
+  {
+    "id": "38-load-states",
+    "expect": "GO",
+    "pr": 38,
+    "base": "4c7658863d4bee276ee4693dc7ebf9ead111f202",
+    "head": "f399739c09066512c40cc627c9e3b88e3519b095",
+    "patch": "38-load-states.patch"
+  },
+  {
+    "id": "40-save-and-reload",
+    "expect": "GO",
+    "pr": 40,
+    "base": "1026bb1b9da4cd2cf3bbb046abad6e3b17ad4811",
+    "head": "184c6a6fc63836235b6830cc90d37407ca0343c5"
+  }
+]

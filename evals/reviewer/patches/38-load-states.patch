@@ -1,0 +1,44 @@
+diff --git a/__tests__/deleteAccountAndCategory.test.js b/__tests__/deleteAccountAndCategory.test.js
+index c7f0440..1772dac 100644
+--- a/__tests__/deleteAccountAndCategory.test.js
++++ b/__tests__/deleteAccountAndCategory.test.js
+@@ -1,5 +1,6 @@
+ import { Alert } from 'react-native';
+ import AccountFormScreen from '../ui/features/accounts/AccountFormScreen';
++import AccountsScreen from '../ui/features/accounts/AccountsScreen';
+ import CategoryFormScreen from '../ui/features/categories/CategoryFormScreen';
+ import TransactionsScreen from '../ui/features/transactions/TransactionsScreen';
+ import { closeScreens, openScreen, settle } from './helpers/openScreen';
+@@ -7,6 +8,7 @@ import {
+   breakReads,
+   countWrites,
+   failNextRead,
++  failReadNumber,
+   failWriteNumber,
+   holdNextRead,
+   holdReadNumber,
+@@ -248,3 +250,24 @@ it('does not break the movements list when an account is deleted', async () => {
+   expect(screen.texts()).toContain('7.00€');
+   expect(screen.texts()).not.toContain('60.00€');
+ });
++
++it('reads the accounts again even if reading the adjustments fails', async () => {
++  await resetStorage(data);
++  const screen = await openScreen(
++    AccountFormScreen,
++    { account: card },
++    AccountsScreen,
++  );
++  const names = () =>
++    screen.texts().filter((text) => text === 'Tarjeta').length;
++  const before = names();
++
++  // Deleting reads the adjustments once; the second read refreshes the screen.
++  failReadNumber('adjustments', 2);
++  await screen.press('Eliminar cuenta');
++  await confirmDelete();
++  await screen.press('Reintentar');
++
++  // The form still shows the name of the account; the list must not.
++  expect(names()).toBe(before - 1);
++});
