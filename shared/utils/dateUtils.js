@@ -1,4 +1,11 @@
-import { format, isToday, isYesterday, isThisYear } from 'date-fns';
+import {
+  format,
+  isToday,
+  isYesterday,
+  isThisYear,
+  startOfWeek,
+  endOfWeek,
+} from 'date-fns';
 import { es } from 'date-fns/locale';
 
 export const capitalize = (str) =>
@@ -15,3 +22,10 @@ export const formatRelativeDate = (date) => {
     format(date, "EEEE, d 'de' MMMM 'de' yyyy", { locale: es }),
   );
 };
+
+// De lunes a domingo, con los dos días completos en la hora del teléfono. La
+// usan el título y los importes de «Semana», para que digan lo mismo.
+export const getWeekRange = (date) => ({
+  start: startOfWeek(date, { weekStartsOn: 1 }),
+  end: endOfWeek(date, { weekStartsOn: 1 }),
+});
