@@ -16,15 +16,16 @@ This app keeps someone's money records on their phone, with no backend and no ba
 - Invalid data that reaches storage, or validation that is removed or bypassed.
 - Stored data that an existing install can no longer read. There are no migrations.
 - A save or delete decided on data that is not there yet. Lists start empty and load later, and a load can fail. For each write, check what happens if the screen opened before the data loaded, if it loads while the screen is open, and if it never does.
-- A crash, or an acceptance criterion that is not met.
-- New logic in `app/` or in a pure function without a test, or a test that would still pass if the code were broken.
+- A crash, or an acceptance criterion that is not met, or that the PR calls proven by a test that does not exist or does not check it. One marked as not checked, with a reason, is not a finding by itself.
+- New logic in `app/` or in a pure function without a test, or whose tests would all still pass with that logic removed.
+- A check added or changed by the diff that protects money or stored data, in any layer, if it can be deleted whole without any test failing and the user would then see or store a wrong value. It blocks even if the code is correct today: name the check, the input and the wrong value.
 - A layer skipped (`ui/` calling `app/data` directly), a dependency added without saying so in the PR, or `xlsx` back.
 
 Every Important finding needs the file and line, and a concrete input with the wrong result it produces. For a missing test, a skipped layer or a dependency, name the rule it breaks instead. If you can give neither, it is not Important.
 
 ## Nit (never blocks)
 
-Naming, structure, small duplication, literals instead of the tokens in `shared/styles/global.js`. At most five; skip them if there are none worth fixing.
+Naming, structure, small duplication, literals instead of the tokens in `shared/styles/global.js`. Also a test that misses only a finer variation, a missing test for a check that another check backs up, and thin tests for code the diff does not change. At most five; skip them if there are none worth fixing.
 
 ## Do not report
 
