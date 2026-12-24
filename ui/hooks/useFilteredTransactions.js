@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { getWeekRange } from '../../shared/utils/dateUtils';
 
 export const useFilteredTransactions = (transactions, tab, period, date) => {
   return useMemo(() => {
@@ -11,9 +12,8 @@ export const useFilteredTransactions = (transactions, tab, period, date) => {
       if (period === 'DAY') {
         return itemDate.toDateString() === date.toDateString();
       } else if (period === 'WEEK') {
-        const weekAgo = new Date(date);
-        weekAgo.setDate(date.getDate() - 7);
-        return itemDate >= weekAgo && itemDate <= date;
+        const { start, end } = getWeekRange(date);
+        return itemDate >= start && itemDate <= end;
       } else if (period === 'MONTH') {
         return (
           itemDate.getMonth() === date.getMonth() &&

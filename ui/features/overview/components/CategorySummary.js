@@ -2,16 +2,9 @@ import { useFilteredTransactions } from '../../../hooks/useFilteredTransactions'
 import { useExpenseSummary } from '../hooks/useExpenseSummary';
 import PieChart from 'react-native-pie-chart';
 import { View, Text, StyleSheet, Dimensions, Pressable } from 'react-native';
-import {
-  format,
-  addDays,
-  addWeeks,
-  addMonths,
-  addYears,
-  startOfWeek,
-  endOfWeek,
-} from 'date-fns';
+import { format, addDays, addWeeks, addMonths, addYears } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { getWeekRange } from '../../../../shared/utils/dateUtils';
 import {
   COLORS,
   FONT_SIZES,
@@ -116,8 +109,7 @@ function PeriodTitle({ period, date }) {
       </Text>
     );
   } else if (period === 'WEEK') {
-    const start = startOfWeek(date, { locale: es, weekStartsOn: 1 });
-    const end = endOfWeek(date, { locale: es, weekStartsOn: 1 });
+    const { start, end } = getWeekRange(date);
     return (
       <Text style={styles.periodText}>
         {format(start, 'dd/MM/y')} - {format(end, 'dd/MM/y')}
