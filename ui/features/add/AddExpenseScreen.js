@@ -30,6 +30,8 @@ export default function AddExpenseScreen({ navigation }) {
   const { getCategories, getCategoryById } = categoriesLoad;
   const { accounts, getAccountById } = accountsLoad;
 
+  const selectorsLoad = combineLoads(accountsLoad, categoriesLoad);
+
   const categories = getCategories(tab);
 
   const [expression, setExpression] = useState('');
@@ -124,13 +126,14 @@ export default function AddExpenseScreen({ navigation }) {
           expression={expression}
         />
       </View>
-      <LoadNotice load={combineLoads(accountsLoad, categoriesLoad)} />
-      {categoriesLoad.status === LOAD_STATUS.READY && (
+      {selectorsLoad.status === LOAD_STATUS.READY ? (
         <CategorySelector
           categories={categories}
           selectedCategory={categoryId}
           onCategoryChange={setCategoryId}
         />
+      ) : (
+        <LoadNotice load={selectorsLoad} compact />
       )}
       <TransactionOptions
         date={date}

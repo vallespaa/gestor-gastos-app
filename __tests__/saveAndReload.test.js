@@ -1,4 +1,4 @@
-import { Alert } from 'react-native';
+import { Alert, FlatList } from 'react-native';
 import AccountFormScreen from '../ui/features/accounts/AccountFormScreen';
 import AccountsScreen from '../ui/features/accounts/AccountsScreen';
 import AddExpenseScreen from '../ui/features/add/AddExpenseScreen';
@@ -308,6 +308,7 @@ beforeEach(async () => {
   await resetStorage(data);
 });
 afterEach(async () => {
+  jest.useRealTimers();
   await closeScreens();
   jest.restoreAllMocks();
 });
@@ -527,6 +528,20 @@ describe('deleting an account with the movements list behind', () => {
   );
 });
 
+it('reads the accounts again even if reading the adjustments fails', async () => {
+  const screen = await openScreen(
+    AccountFormScreen,
+    { account: card },
+    AccountsScreen,
+  );
+  breakReadsOnceWritten('adjustments');
+  await operations['deleting an account'].submit(screen);
+
+  await retryAll(screen);
+  const list = screen.root.findByType(AccountsScreen).findByType(FlatList);
+  expect(list.props.data).toEqual([cash]);
+});
+
 describe('pressing twice', () => {
   it('saves a single transfer', async () => {
     const operation = operations['creating a transfer'];
@@ -565,6 +580,8 @@ describe('pressing twice', () => {
   });
 
   it('does nothing in the detail once it is closing', async () => {
+    // The closing animation must not end during the test.
+    jest.useFakeTimers();
     const screen = await openDetail();
     await screen.press('ACTUALIZAR TRANSACCIÓN');
     expect(isDetailOpen(screen)).toBe(false);

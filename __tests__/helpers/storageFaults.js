@@ -54,6 +54,13 @@ export const holdReadNumber = (key, number) => {
   onReadNumber(key, number, () => gate);
   return release;
 };
+// The same, but it fails when released.
+export const holdNextReadToFail = (key) => {
+  let fail;
+  const gate = new Promise((_resolve, reject) => (fail = reject));
+  onReadNumber(key, 1, () => gate);
+  return () => fail(diskError());
+};
 export const holdNextRead = (key) => holdReadNumber(key, 1);
 
 export const failReadNumber = (key, number) =>

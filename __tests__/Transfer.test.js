@@ -25,6 +25,15 @@ describe('Transfer', () => {
     expect(new Transfer({ ...base, amount: 0 }).isValid()).toBeFalsy();
   });
 
+  it.each([
+    ['an infinite amount', { amount: Infinity }],
+    ['no origin', { fromAccountId: '' }],
+    ['no destination', { toAccountId: '' }],
+    ['no date', { date: '' }],
+  ])('is invalid with %s', (_case, change) => {
+    expect(new Transfer({ ...base, ...change }).isValid()).toBeFalsy();
+  });
+
   it('is invalid when both accounts are the same', () => {
     expect(new Transfer({ ...base, toAccountId: 'a1' }).isValid()).toBeFalsy();
   });
