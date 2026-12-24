@@ -29,6 +29,8 @@ Non-obvious bits:
 - Each repository stores one JSON array under one key and rewrites it on every change. There are no migrations, so keep reads of old stored shapes working when changing an entity.
 - Form screens pair `useXForm` with `useXFormHeader` hooks.
 
+`docs/behavior/` says, in Spanish, what the app does and why, one file per area; the PR that changes that behavior updates it.
+
 ## Gotchas
 - **Excel import/export was removed on purpose** (`xlsx` vulnerability). Don't reinstall `xlsx`; `__tests__/dependencies.test.js` fails if it comes back. `expo-document-picker`, `expo-sharing` and `expo-file-system` remain in `package.json` but are currently unused.
 - Spanish everywhere user-facing, including domain enums (`'INGRESOS'`/`'GASTOS'`). There is no i18n layer; keep new strings in Spanish.

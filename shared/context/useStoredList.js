@@ -25,6 +25,7 @@ export const useStoredList = (readAll) => {
 
   // Vuelve a leer tras un cambio. Mientras tanto se siguen viendo los datos de
   // antes. Una lectura que termina después de otra más reciente se ignora.
+  // Nunca lanza: el fallo queda en `status`, y devuelve false.
   const reload = async () => {
     const read = ++lastRead.current;
     const isLatest = () => read === lastRead.current;
@@ -32,23 +33,21 @@ export const useStoredList = (readAll) => {
     try {
       const items = await readAll();
       if (isLatest()) setList({ items, status: LOAD_STATUS.READY });
-    } catch (error) {
+      return true;
+    } catch {
       if (isLatest()) setList({ items: [], status: LOAD_STATUS.ERROR });
-      throw error;
+      return false;
     }
   };
-
-  // El fallo ya queda en `status`
-  const load = () => reload().catch(() => {});
 
   const retry = () => {
     if (list.status !== LOAD_STATUS.ERROR) return;
     setList({ items: [], status: LOAD_STATUS.LOADING });
-    load();
+    reload();
   };
 
   useEffect(() => {
-    load();
+    reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al abrir la app
   }, []);
 

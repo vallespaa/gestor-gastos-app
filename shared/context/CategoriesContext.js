@@ -5,6 +5,7 @@ import { getAllCategories } from '../../app/application/getAllCategories';
 import { createCategory } from '../../app/application/createCategory';
 import { deleteCategory } from '../../app/application/deleteCategory';
 import { updateCategory } from '../../app/application/updateCategory';
+import { saveAndReload } from './saveAndReload';
 import { useStoredList } from './useStoredList';
 
 const CategoriesContext = createContext();
@@ -35,22 +36,23 @@ export const CategoriesProvider = ({ children }) => {
   }
 
   // Agregar una nueva categoría
-  const addCategory = async (category) => {
-    await createCategory(repository, category);
-    await loadCategories();
-  };
+  const addCategory = (category) =>
+    saveAndReload(() => createCategory(repository, category), loadCategories);
 
   // Eliminar una categoría
-  const removeCategory = async (id) => {
-    await deleteCategory({ categories: repository, transactions: txRepo }, id);
-    await loadCategories();
-  };
+  const removeCategory = (id) =>
+    saveAndReload(
+      () =>
+        deleteCategory({ categories: repository, transactions: txRepo }, id),
+      loadCategories,
+    );
 
   // Editar una categoría
-  const editCategory = async (updatedCategory) => {
-    await updateCategory(repository, updatedCategory);
-    await loadCategories();
-  };
+  const editCategory = (updatedCategory) =>
+    saveAndReload(
+      () => updateCategory(repository, updatedCategory),
+      loadCategories,
+    );
 
   return (
     <CategoriesContext.Provider

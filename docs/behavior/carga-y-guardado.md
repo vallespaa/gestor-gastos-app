@@ -1,0 +1,48 @@
+# Carga y guardado
+
+Qué hace la app al cargar, guardar, fallar y reintentar, y por qué. Lo actualiza el PR que cambie este comportamiento. Cómo está hecho: [ARCHITECTURE.md](../ARCHITECTURE.md). Fallos y límites conocidos: [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
+
+## Cargar
+
+- Cada pantalla distingue tres casos: los datos están cargando («Cargando…»), no se han podido leer (error con «Reintentar») o han cargado, aunque no haya ninguno («No hay…»).
+  **Por qué:** una lista vacía por un fallo parece una pérdida de datos, y lleva a decidir sobre datos que no están.
+- Un saldo o un total solo aparece cuando han cargado las transacciones, las transferencias y los ajustes. Si falta algo, se ve «—» o «Saldo no disponible»; Cuentas sigue mostrando los nombres.
+  **Por qué:** un saldo parcial parece bueno y es falso. La regla es la misma para todos los saldos, aunque alguno no use las tres listas.
+- El saldo de una cuenta no se puede editar hasta que se conoce el real. El nombre sí.
+  **Por qué:** lo que se guarda es la diferencia con el saldo real; sin él, saldría un importe equivocado.
+- Al añadir una transacción o una transferencia, el aviso de carga ocupa el sitio de los selectores que aún no tienen datos. Cuando cargan se puede elegir sin salir, y se conserva lo escrito.
+  **Por qué:** decir «No hay cuentas» sería falso, y salir obligaría a escribirlo todo otra vez.
+- Que no carguen los movimientos no impide añadir uno nuevo ni crear una cuenta con su saldo inicial.
+  **Por qué:** para guardarlos no hace falta conocer los anteriores.
+
+## Guardar
+
+Guardar tiene dos pasos: escribir el cambio y volver a leer los datos para mostrarlos. **Solo el primero decide si está guardado.**
+
+| Qué ocurre | Qué ve el usuario |
+|---|---|
+| Todo va bien | Cuentas y categorías lo confirman; las transacciones y transferencias se cierran sin aviso |
+| Se guarda, pero no se puede volver a leer | Lo mismo que si todo va bien, y las pantallas con esos datos muestran el error con «Reintentar». En transacciones y transferencias, además, un aviso dice que el cambio está guardado |
+| No se guarda | Un aviso lo dice, y la pantalla sigue abierta con lo escrito para repetir |
+
+- **Por qué no se avisa de un fallo si solo falla la lectura:** al repetir se duplicaría el movimiento o se perdería el saldo inicial de la cuenta.
+- **Por qué avisan de más las transacciones y transferencias:** se cierran sin confirmar nada; sin el aviso, el error de carga parecería un fallo al guardar.
+- **Por qué se espera a la lectura antes de cerrar:** si no, se verían por un momento los saldos antiguos.
+- Una cuenta y su saldo se guardan por separado. Si solo falla el saldo, el aviso lo dice y se vuelve atrás; se corrige abriendo la cuenta.
+  **Por qué:** la cuenta ya existe, y repetir el alta diría que el nombre está repetido.
+- Mientras se guarda una transacción o una transferencia, y mientras se cierra su formulario, no se puede volver a guardar.
+  **Por qué:** dos toques seguidos guardarían dos.
+
+## Borrar
+
+- Al confirmar el borrado de una cuenta o de una categoría se comprueba lo que hay guardado en ese momento, no lo que hay en pantalla. Si está en uso, o no se puede comprobar, no se borra y se explica.
+  **Por qué:** la pantalla puede no haber cargado, o estar desfasada, y un movimiento sin cuenta descuadra los saldos.
+- Una cuenta se borra junto con sus ajustes. Si falla, siguen los dos.
+  **Por qué:** quedarse sin los ajustes dejaría la cuenta con otro saldo. En iOS y en web hay una excepción, descrita en [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
+
+## Reintentar
+
+- «Reintentar» vuelve a leer solo lo que ha fallado. No repite ningún guardado.
+  **Por qué:** lo guardado ya está guardado.
+- El resumen conserva el periodo que se estaba viendo.
+  **Por qué:** reintentar es para ver lo que se estaba mirando, no para volver a buscarlo.

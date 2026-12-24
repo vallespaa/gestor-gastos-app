@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useFinancial } from '../../../../shared/context/FinancialContext';
 import { useCategories } from '../../../../shared/context/CategoriesContext';
 import { useAccounts } from '../../../../shared/context/AccountsContext';
@@ -10,6 +10,7 @@ import {
   Dimensions,
   Pressable,
 } from 'react-native';
+import { useSaveMovement } from '../../../hooks/useSaveMovement';
 import CategoryPicker from '../../../components/CategoryPicker';
 import AccountPicker from '../../../components/AccountPicker';
 import DateSelector from '../../../components/DateSelector';
@@ -33,6 +34,16 @@ export default function TransactionDetailModal({
   const { getCategories, getCategoryById } = useCategories();
   const { accounts, getAccountById } = useAccounts();
 
+  const { isSaving, saveMovement } = useSaveMovement({ reusable: true });
+
+  // Mientras se guarda se puede cerrar el detalle y abrir otra transacción. Al
+  // terminar no hay que cerrar esa.
+  const shownId = useRef(null);
+  shownId.current = transaction?.id;
+  const closeIfStillShown = () => {
+    if (shownId.current === transaction.id) onClose();
+  };
+
   const [categories, setCategories] = useState([]);
 
   const [amount, setAmount] = useState('');
@@ -54,6 +65,8 @@ export default function TransactionDetailModal({
   }, [transaction]);
 
   const handleUpdate = async () => {
+    if (!transaction) return; // cerrándose
+
     const category = getCategoryById(categoryId);
     const account = getAccountById(accountId);
 
@@ -82,13 +95,19 @@ export default function TransactionDetailModal({
       note,
     };
 
-    await editTransaction(updated);
-    onClose();
+    await saveMovement(() => editTransaction(updated), {
+      onSaved: closeIfStillShown,
+      failureMessage: 'No se pudo actualizar la transacción.',
+    });
   };
 
   const handleDelete = async () => {
-    await removeTransaction(transaction.id);
-    onClose();
+    if (!transaction) return; // cerrándose
+
+    await saveMovement(() => removeTransaction(transaction.id), {
+      onSaved: closeIfStillShown,
+      failureMessage: 'No se pudo eliminar la transacción.',
+    });
   };
 
   return (
@@ -135,15 +154,20 @@ export default function TransactionDetailModal({
         </View>
 
         <View style={styles.buttonRow}>
-          <Pressable style={styles.updateButton} onPress={handleUpdate}>
+          <Pressable
+            style={[styles.updateButton, isSaving && styles.disabled]}
+            onPress={handleUpdate}
+            disabled={isSaving}
+          >
             <Text style={styles.updateText}>ACTUALIZAR TRANSACCIÓN</Text>
           </Pressable>
 
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Eliminar transacción"
-            style={styles.deleteButton}
+            style={[styles.deleteButton, isSaving && styles.disabled]}
             onPress={handleDelete}
+            disabled={isSaving}
           >
             <MaterialIcons name="delete" size={24} color={COLORS.white} />
           </Pressable>
@@ -195,6 +219,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: SPACING.sm,
+  },
+  disabled: {
+    opacity: 0.5,
   },
   updateText: {
     color: COLORS.white,

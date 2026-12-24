@@ -8,8 +8,10 @@ import {
 } from '../../shared/styles/global';
 
 // Aviso para una pantalla cuyos datos no han cargado o no se han podido leer.
+// `compact` lo pone en una fila, para donde falta altura.
 export default function LoadNotice({
   load,
+  compact = false,
   loadingText = 'Cargando…',
   errorText = 'No se han podido cargar los datos.',
 }) {
@@ -17,15 +19,19 @@ export default function LoadNotice({
 
   if (load.status === LOAD_STATUS.LOADING) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.text}>{loadingText}</Text>
+      <View style={[styles.container, compact && styles.compact]}>
+        <Text style={[styles.text, compact && styles.compactText]}>
+          {loadingText}
+        </Text>
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>{errorText}</Text>
+    <View style={[styles.container, compact && styles.compact]}>
+      <Text style={[styles.text, compact && styles.compactText]}>
+        {errorText}
+      </Text>
       <Pressable
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}
         accessibilityRole="button"
@@ -43,6 +49,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: SPACING.md,
     gap: SPACING.md,
+  },
+  compact: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  compactText: {
+    flexShrink: 1,
   },
   text: {
     fontSize: FONT_SIZES.md,

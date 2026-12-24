@@ -11,6 +11,7 @@ import {
   failNextRead,
   failReadNumber,
   holdNextRead,
+  holdNextReadToFail,
   repairReads,
   resetStorage,
   stored,
@@ -167,6 +168,20 @@ describe('balances', () => {
     }
   });
 
+  it.each(MOVEMENTS)(
+    'are null in the context when the %s fail',
+    async (key) => {
+      breakReads(key);
+      let financial;
+      await openScreen(() => {
+        financial = useFinancial();
+        return null;
+      });
+      expect(financial.totalBalance).toBeNull();
+      expect(financial.getAccountBalance('a1')).toBeNull();
+    },
+  );
+
   it('say in the header that they are not available', async () => {
     breakReads('transfers');
     expectShown(await overview.open(), [NO_BALANCE]);
@@ -262,7 +277,7 @@ describe('editing the balance', () => {
     await screen.type(BALANCE, '150');
 
     failNextRead('adjustments');
-    await settle(() => financial.reloadAdjustments().catch(() => {}));
+    await settle(() => financial.reloadAdjustments());
     expect(screen.input(BALANCE).props.editable).toBe(false);
     await screen.press('Guardar cuenta');
 
@@ -297,6 +312,22 @@ describe('reading again', () => {
     await settle(release);
 
     expect(await stored('adjustments')).toEqual([]);
+    expectShown(screen, ['0.00€', 'No hay transacciones registradas.']);
+  });
+
+  it('ignores an old read that fails after a newer one went well', async () => {
+    await resetStorage({ ...data, transactions: [], transfers: [] });
+    const fail = holdNextReadToFail('adjustments');
+    const screen = await openScreen(
+      AccountFormScreen,
+      { account: card },
+      TransactionsScreen,
+    );
+    await screen.press('Eliminar cuenta');
+    await settle(Alert.alert.mock.calls[0][2][1].onPress);
+    await settle(fail);
+
+    expect(screen.has(RETRY)).toBe(false);
     expectShown(screen, ['0.00€', 'No hay transacciones registradas.']);
   });
 

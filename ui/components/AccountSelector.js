@@ -8,6 +8,8 @@ import {
   StyleSheet,
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import { LOAD_STATUS } from '../../shared/context/useStoredList';
+import LoadNotice from './LoadNotice';
 import {
   COLORS,
   SPACING,
@@ -17,6 +19,7 @@ import {
 
 export default function AccountSelector({
   accounts,
+  load,
   selectedAccount,
   onSelect,
 }) {
@@ -78,12 +81,16 @@ export default function AccountSelector({
         />
         <View style={[styles.modalContainer, { bottom: 0 }]}>
           <Text style={styles.modalTitle}>Selecciona una cuenta</Text>
-          <FlatList
-            data={accounts}
-            keyExtractor={(item) => item.id}
-            renderItem={renderItem}
-            ListEmptyComponent={<Text>No hay cuentas disponibles</Text>}
-          />
+          {load.status === LOAD_STATUS.READY ? (
+            <FlatList
+              data={accounts}
+              keyExtractor={(item) => item.id}
+              renderItem={renderItem}
+              ListEmptyComponent={<Text>No hay cuentas disponibles</Text>}
+            />
+          ) : (
+            <LoadNotice load={load} />
+          )}
           <Pressable
             style={styles.closeButton}
             onPress={() => setShowModal(false)}

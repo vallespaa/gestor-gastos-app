@@ -51,6 +51,12 @@ const textsIn = (node) => {
   return (node.children || []).flatMap(textsIn);
 };
 
+// Without the icons, which are characters of the private use area.
+const textInside = (instance) =>
+  typeof instance === 'string'
+    ? instance.replace(/\p{Co}/gu, '')
+    : instance.children.map(textInside).join('');
+
 let opened = [];
 export const closeScreens = async () => {
   // react-native-modal 13 calls this when it unmounts, and React Native 0.79 no
@@ -83,10 +89,21 @@ export const openScreen = async (Screen, params, ...others) => {
   });
   opened.push(renderer);
 
-  const find = (label) =>
-    renderer.root.findAll(
-      ({ props }) => props.accessibilityLabel === label && props.onPress,
-    )[0];
+  // By accessibility label or, if none has it, by the whole text it shows. The
+  // last one with that text is the button itself, not what wraps it.
+  const find = (label) => {
+    const buttons = renderer.root.findAll(({ props }) => props.onPress);
+    return (
+      buttons.find(({ props }) => props.accessibilityLabel === label) ??
+      buttons.filter((button) => textInside(button) === label).at(-1)
+    );
+  };
+  const findEnabled = (label) => {
+    const button = find(label);
+    if (!button) throw new Error(`No button "${label}"`);
+    if (button.props.disabled) throw new Error(`"${label}" is disabled`);
+    return button;
+  };
   // By placeholder or accessibility label
   const input = (name) =>
     renderer.root.findAll(
@@ -97,15 +114,28 @@ export const openScreen = async (Screen, params, ...others) => {
 
   return {
     goBack,
+    root: renderer.root,
     texts: () => textsIn(renderer.toJSON()),
     input,
     has: (label) => Boolean(find(label)),
     type: (name, text) => act(async () => input(name).props.onChangeText(text)),
+    pick: (testID, value) =>
+      act(async () =>
+        renderer.root
+          .findAll(
+            ({ props }) => props.testID === testID && props.onValueChange,
+          )[0]
+          .props.onValueChange(value),
+      ),
     press: async (label) => {
-      const button = find(label);
-      if (!button) throw new Error(`No button "${label}"`);
-      if (button.props.disabled) throw new Error(`"${label}" is disabled`);
+      const button = findEnabled(label);
       await act(async () => button.props.onPress());
+    },
+    // All presses arrive before the screen renders again, and what they start
+    // may still be running at the end.
+    pressWithoutWaiting: async (...labels) => {
+      const buttons = labels.map(findEnabled);
+      await act(async () => buttons.forEach(({ props }) => props.onPress()));
     },
   };
 };

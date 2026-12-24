@@ -6,6 +6,7 @@ const writeItems = AsyncStorage.multiSet.getMockImplementation();
 
 let nextReads = {};
 let brokenKeys = new Set();
+let breakOnceWritten = new Set();
 let failingWrite = 0;
 let writes = 0;
 
@@ -14,6 +15,7 @@ const diskError = () => new Error('disk error');
 export const resetStorage = async (data = {}) => {
   nextReads = {};
   brokenKeys = new Set();
+  breakOnceWritten = new Set();
   failingWrite = 0;
   writes = 0;
 
@@ -28,7 +30,10 @@ export const resetStorage = async (data = {}) => {
   AsyncStorage.multiSet.mockImplementation(async (pairs) => {
     writes += 1;
     if (writes === failingWrite) throw diskError();
-    return await writeItems(pairs);
+    await writeItems(pairs);
+    pairs.forEach(([key]) => {
+      if (breakOnceWritten.has(key)) brokenKeys.add(key);
+    });
   });
 
   await AsyncStorage.clear();
@@ -49,6 +54,13 @@ export const holdReadNumber = (key, number) => {
   onReadNumber(key, number, () => gate);
   return release;
 };
+// The same, but it fails when released.
+export const holdNextReadToFail = (key) => {
+  let fail;
+  const gate = new Promise((_resolve, reject) => (fail = reject));
+  onReadNumber(key, 1, () => gate);
+  return () => fail(diskError());
+};
 export const holdNextRead = (key) => holdReadNumber(key, 1);
 
 export const failReadNumber = (key, number) =>
@@ -56,13 +68,21 @@ export const failReadNumber = (key, number) =>
 export const failNextRead = (key) => failReadNumber(key, 1);
 
 export const breakReads = (key) => brokenKeys.add(key);
-export const repairReads = () => brokenKeys.clear();
+// The key can be read until something is written to it: the change is saved, but
+// reading it back fails.
+export const breakReadsOnceWritten = (...keys) =>
+  keys.forEach((key) => breakOnceWritten.add(key));
+export const repairReads = () => {
+  brokenKeys.clear();
+  breakOnceWritten.clear();
+};
 
 // Counts from the next write: 1 is the first one.
 export const failWriteNumber = (number) => {
   writes = 0;
   failingWrite = number;
 };
+export const stopFailingWrites = () => failWriteNumber(0);
 export const countWrites = () => writes;
 
 export const stored = async (key) => JSON.parse(await readItem(key));

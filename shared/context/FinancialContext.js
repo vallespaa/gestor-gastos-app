@@ -15,6 +15,7 @@ import {
 import { getAllAdjustments } from '../../app/application/getAllAdjustments';
 import { createAdjustment } from '../../app/application/createAdjustment';
 import { deleteAdjustment } from '../../app/application/deleteAdjustment';
+import { saveAndReload } from './saveAndReload';
 import { LOAD_STATUS, combineLoads, useStoredList } from './useStoredList';
 
 const FinancialContext = createContext();
@@ -43,36 +44,32 @@ export const FinancialProvider = ({ children }) => {
   // TRANSACTIONS
 
   // Agregar una nueva transacción
-  const addTransaction = async (transaction) => {
-    await createTransaction(txRepo, transaction);
-    await loadTransactions();
-  };
+  const addTransaction = (transaction) =>
+    saveAndReload(
+      () => createTransaction(txRepo, transaction),
+      loadTransactions,
+    );
 
   // Eliminar una transacción
-  const removeTransaction = async (id) => {
-    await deleteTransaction(txRepo, id);
-    await loadTransactions();
-  };
+  const removeTransaction = (id) =>
+    saveAndReload(() => deleteTransaction(txRepo, id), loadTransactions);
 
   // Editar una transacción
-  const editTransaction = async (updatedTransaction) => {
-    await updateTransaction(txRepo, updatedTransaction);
-    await loadTransactions();
-  };
+  const editTransaction = (updatedTransaction) =>
+    saveAndReload(
+      () => updateTransaction(txRepo, updatedTransaction),
+      loadTransactions,
+    );
 
   // TRANSFERS
 
   // Agregar una nueva transferencia
-  const addTransfer = async (transfer) => {
-    await createTransfer(tfRepo, transfer);
-    await loadTransfers();
-  };
+  const addTransfer = (transfer) =>
+    saveAndReload(() => createTransfer(tfRepo, transfer), loadTransfers);
 
   // Eliminar una transferencia
-  const removeTransfer = async (id) => {
-    await deleteTransfer(tfRepo, id);
-    await loadTransfers();
-  };
+  const removeTransfer = (id) =>
+    saveAndReload(() => deleteTransfer(tfRepo, id), loadTransfers);
 
   // Obtener transferencias de una cuenta
   const getTransfersByAccount = async (accountId) => {
@@ -85,16 +82,12 @@ export const FinancialProvider = ({ children }) => {
   // ADJUSTMENTS
 
   // Agregar un nuevo ajuste
-  const addAdjustment = async (adjustment) => {
-    await createAdjustment(adjRepo, adjustment);
-    await loadAdjustments();
-  };
+  const addAdjustment = (adjustment) =>
+    saveAndReload(() => createAdjustment(adjRepo, adjustment), loadAdjustments);
 
   // Eliminar un ajuste
-  const removeAdjustment = async (id) => {
-    await deleteAdjustment(adjRepo, id);
-    await loadAdjustments();
-  };
+  const removeAdjustment = (id) =>
+    saveAndReload(() => deleteAdjustment(adjRepo, id), loadAdjustments);
 
   // Obtener ajustes de una cuenta
   function getAdjustmentsByAccount(accountId) {

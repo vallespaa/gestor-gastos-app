@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useFilteredTransactions } from '../../../hooks/useFilteredTransactions';
 import { useExpenseSummary } from '../hooks/useExpenseSummary';
 import PieChart from 'react-native-pie-chart';
@@ -22,8 +21,13 @@ import {
 
 const screenWidth = Dimensions.get('window').width;
 
-export default function CategorySummary({ transactions, tab, period }) {
-  const [selectedDate, setSelectedDate] = useState(new Date());
+export default function CategorySummary({
+  transactions,
+  tab,
+  period,
+  selectedDate,
+  setSelectedDate,
+}) {
   const filteredTransactions = useFilteredTransactions(
     transactions,
     tab,

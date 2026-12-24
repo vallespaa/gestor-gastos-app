@@ -12,6 +12,7 @@ export default function TransactionOptions({
   note,
   onAddNote,
   accounts,
+  accountsLoad,
 }) {
   return (
     <View style={styles.container}>
@@ -26,6 +27,7 @@ export default function TransactionOptions({
       <View style={styles.right}>
         <AccountSelector
           accounts={accounts}
+          load={accountsLoad}
           selectedAccount={selectedAccount}
           onSelect={setSelectedAccount}
         />

@@ -7,6 +7,7 @@ import { createAccount } from '../../app/application/createAccount';
 import { deleteAccount } from '../../app/application/deleteAccount';
 import { updateAccount } from '../../app/application/updateAccount';
 import { useFinancial } from './FinancialContext';
+import { saveAndReload } from './saveAndReload';
 import { useStoredList } from './useStoredList';
 
 const AccountsContext = createContext();
@@ -32,31 +33,28 @@ export const AccountsProvider = ({ children }) => {
   }
 
   // Agregar una nueva cuenta
-  const addAccount = async (account) => {
-    await createAccount(repository, account);
-    await loadAccounts();
-  };
+  const addAccount = (account) =>
+    saveAndReload(() => createAccount(repository, account), loadAccounts);
 
-  // Eliminar una cuenta y sus ajustes
-  const removeAccount = async (id) => {
-    await deleteAccount(
-      { accounts: repository, transactions: txRepo, transfers: tfRepo },
-      id,
+  // Eliminar una cuenta y sus ajustes. Primero se releen los ajustes: la lista
+  // de movimientos no puede mostrar uno cuya cuenta ya no está.
+  const removeAccount = (id) =>
+    saveAndReload(
+      () =>
+        deleteAccount(
+          { accounts: repository, transactions: txRepo, transfers: tfRepo },
+          id,
+        ),
+      reloadAdjustments,
+      loadAccounts,
     );
-    // Primero los ajustes: la lista de movimientos no puede mostrar uno cuya
-    // cuenta ya no está.
-    try {
-      await reloadAdjustments();
-    } finally {
-      await loadAccounts();
-    }
-  };
 
   // Editar una cuenta
-  const editAccount = async (updatedAccount) => {
-    await updateAccount(repository, updatedAccount);
-    await loadAccounts();
-  };
+  const editAccount = (updatedAccount) =>
+    saveAndReload(
+      () => updateAccount(repository, updatedAccount),
+      loadAccounts,
+    );
 
   return (
     <AccountsContext.Provider

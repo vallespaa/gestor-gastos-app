@@ -22,7 +22,8 @@ ui/ (screens, components, hooks)
 - `shared/styles/global.js` — design tokens. `shared/constants/constants.js` — category icons (Ionicons) and color palette.
 - `ui/navigation/` — `RootNavigator` (native stack) containing `DrawerNavigator` (initial route `Mes`, settings at the bottom).
 - `ui/features/<feature>/` — screens plus their own `components/`, `hooks/`, `utils/`.
-- `ui/components/`, `ui/hooks/` — shared UI pieces.
+- `ui/components/`, `ui/hooks/` — shared UI pieces. `useSaveMovement` saves transactions and transfers: warnings and no double save.
+- `docs/behavior/` — what the app does and why, in Spanish, one file per area.
 - `.maestro/`, `scripts/e2e.sh` — end-to-end flows on Android and the script that runs them (`npm run e2e`).
 
 ## Data flow of a mutation
@@ -32,6 +33,8 @@ ui/ (screens, components, hooks)
 4. The repository reads the JSON array from its AsyncStorage key, modifies it and writes it back.
 5. The context reloads the full list and updates state.
 
+Steps 1 to 4 are the write and step 5 is a read: `saveAndReload(write, ...reloads)` keeps them apart. If the write fails, the context function throws and nothing is read again: it is not saved. If it resolves, the change is saved, even when reading it back fails: that list goes to the error status and the function returns `{ reloaded: false }`. Never catch the error of a write in a context, or lost data would look saved. A change to several lists passes all their reloads, with movements before accounts.
+
 Storage keys are one per entity, such as `'transactions'`, `'transfers'` and `'categories'`.
 
 ## Load status
@@ -39,7 +42,7 @@ Lists start empty and load later, and a load can fail. An empty list does not me
 - Each context exposes `status` (`LOAD_STATUS`: loading, ready, error) and `retry`. Join the contexts a screen needs with `combineLoads(...)` and show `LoadNotice` until it is ready.
 - `totalBalance` and `getAccountBalance()` are `null` until transactions, transfers and adjustments have all loaded.
 - Never decide a write on a context list. `deleteAccount` and `deleteCategory` get the repositories they must check and read them at that moment.
-- `deleteWithAdjustments` removes an account and its adjustments in a single write, so a failure cannot leave the account without its balance.
+- `deleteWithAdjustments` removes an account and its adjustments in a single write. On Android a failure cannot leave the account without its balance; on iOS and web it could (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
 
 ## Adding an entity or feature
 1. Entity in `app/domain/entities/` and abstract repository in `app/domain/repositories/`.
