@@ -98,6 +98,10 @@ export const openScreen = async (Screen, params, ...others) => {
       buttons.filter((button) => textInside(button) === label).at(-1)
     );
   };
+  const findAll = (label) =>
+    renderer.root.findAll(
+      (node) => node.props.onPress && textInside(node) === label,
+    );
   const findEnabled = (label) => {
     const button = find(label);
     if (!button) throw new Error(`No button "${label}"`);
@@ -131,6 +135,9 @@ export const openScreen = async (Screen, params, ...others) => {
       const button = findEnabled(label);
       await act(async () => button.props.onPress());
     },
+    // The same button in every open screen, such as a tab.
+    pressInAll: (label) =>
+      act(async () => findAll(label).forEach(({ props }) => props.onPress())),
     // All presses arrive before the screen renders again, and what they start
     // may still be running at the end.
     pressWithoutWaiting: async (...labels) => {
