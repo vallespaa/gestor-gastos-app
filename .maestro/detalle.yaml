@@ -1,0 +1,33 @@
+# Editar y borrar un gasto desde su detalle: se cierra solo y el cambio sigue
+# ahí al reabrir la app.
+appId: host.exp.exponent
+name: Editar y borrar desde el detalle
+---
+- runFlow: comun/abrir-limpia.yaml
+- runFlow: comun/anadir-gasto.yaml
+- tapOn: 'Show navigation menu'
+- tapOn: 'Lista'
+- tapOn: 'Alimentación'
+- tapOn: '12,5'
+- eraseText
+- inputText: '20,75'
+- hideKeyboard
+- tapOn: 'ACTUALIZAR TRANSACCIÓN'
+- extendedWaitUntil:
+    notVisible: 'ACTUALIZAR TRANSACCIÓN'
+    timeout: 15000
+- assertVisible: 'Alimentación'
+- runFlow: comun/reabrir.yaml
+- assertVisible: '-20\.75€'
+- tapOn: 'Show navigation menu'
+- tapOn: 'Lista'
+- tapOn: 'Alimentación'
+- assertVisible: '20,75'
+- takeScreenshot: detalle
+- tapOn: 'Eliminar transacción'
+- extendedWaitUntil:
+    visible: 'No hay transacciones registradas\.'
+    timeout: 15000
+- assertNotVisible: 'ACTUALIZAR TRANSACCIÓN'
+- runFlow: comun/reabrir.yaml
+- assertVisible: '0\.00€'

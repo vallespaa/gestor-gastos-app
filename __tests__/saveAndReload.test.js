@@ -538,6 +538,44 @@ describe('pressing twice', () => {
     expect(screen.goBack).toHaveBeenCalledTimes(1);
   });
 
+  // The screen can still be pressed while it closes.
+  it.each([
+    ['creating a transaction', 'Guardar'],
+    ['creating a transfer', 'Agregar'],
+  ])('%s cannot be repeated once it is saved', async (name, button) => {
+    const screen = await start(operations[name]);
+    await operations[name].submit(screen);
+    expect(screen.goBack).toHaveBeenCalledTimes(1);
+
+    await expect(screen.press(button)).rejects.toThrow('is disabled');
+    expect(countWrites()).toBe(1);
+  });
+
+  it('can update another transaction after the first', async () => {
+    const screen = await openDetail();
+    await screen.type(AMOUNT, '12,5');
+    await screen.press('ACTUALIZAR TRANSACCIÓN');
+    await screen.press('Casa-3.00€');
+    await screen.type(AMOUNT, '4');
+    await screen.press('ACTUALIZAR TRANSACCIÓN');
+
+    expect((await stored('transactions')).map(({ amount }) => amount)).toEqual([
+      12.5, 4,
+    ]);
+  });
+
+  it('does nothing in the detail once it is closing', async () => {
+    const screen = await openDetail();
+    await screen.press('ACTUALIZAR TRANSACCIÓN');
+    expect(isDetailOpen(screen)).toBe(false);
+    const writesBefore = countWrites();
+
+    await screen.press('ACTUALIZAR TRANSACCIÓN');
+    await screen.press('Eliminar transacción');
+    expect(countWrites()).toBe(writesBefore);
+    expect(alerts()).toEqual([]);
+  });
+
   it('disables the button while the transfer is being saved', async () => {
     const operation = operations['creating a transfer'];
     const screen = await start(operation);

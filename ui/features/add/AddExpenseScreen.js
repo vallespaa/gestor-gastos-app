@@ -3,13 +3,19 @@ import { useFinancial } from '../../../shared/context/FinancialContext';
 import { useCategories } from '../../../shared/context/CategoriesContext';
 import { useAccounts } from '../../../shared/context/AccountsContext';
 import {
+  LOAD_STATUS,
+  combineLoads,
+} from '../../../shared/context/useStoredList';
+import {
   evaluateExpression,
   formatAmount,
   isOperator,
 } from '../../../shared/utils/calculator';
+import { useSaveMovement } from '../../hooks/useSaveMovement';
 import { useAddTransactionHeader } from './hooks/useAddTransactionHeader';
 import { Alert, View, StyleSheet } from 'react-native';
 import ThemedView from '../../components/ThemedView';
+import LoadNotice from '../../components/LoadNotice';
 import TabSelector from '../../components/TabSelector';
 import TransactionOptions from '../../components/TransactionOptions';
 import CategorySelector from '../../components/CategorySelector';
@@ -19,8 +25,10 @@ import DisplayAmount from '../../components/DisplayAmount';
 export default function AddExpenseScreen({ navigation }) {
   const [tab, setTab] = useState('GASTOS');
   const { addTransaction } = useFinancial();
-  const { getCategories, getCategoryById } = useCategories();
-  const { accounts, getAccountById } = useAccounts();
+  const categoriesLoad = useCategories();
+  const accountsLoad = useAccounts();
+  const { getCategories, getCategoryById } = categoriesLoad;
+  const { accounts, getAccountById } = accountsLoad;
 
   const categories = getCategories(tab);
 
@@ -29,7 +37,7 @@ export default function AddExpenseScreen({ navigation }) {
   const [accountId, setAccountId] = useState('');
   const [date, setDate] = useState(new Date());
   const [note, setNote] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const { isSaving, saveMovement } = useSaveMovement();
 
   const amount = evaluateExpression(expression);
 
@@ -80,8 +88,6 @@ export default function AddExpenseScreen({ navigation }) {
       return;
     }
 
-    setIsLoading(true);
-
     const newExpense = {
       id: String(Date.now()),
       amount,
@@ -91,19 +97,16 @@ export default function AddExpenseScreen({ navigation }) {
       date: date.toISOString(),
       note,
     };
-    try {
-      await addTransaction(newExpense);
-      navigation.goBack();
-    } catch {
-      Alert.alert('Error', 'No se pudo guardar la transacción.');
-    } finally {
-      setIsLoading(false);
-    }
+
+    await saveMovement(() => addTransaction(newExpense), {
+      onSaved: () => navigation.goBack(),
+      failureMessage: 'No se pudo guardar la transacción.',
+    });
   };
 
   useAddTransactionHeader({
     navigation,
-    isLoading,
+    isLoading: isSaving,
     onSave: handleAddExpense,
   });
 
@@ -121,11 +124,14 @@ export default function AddExpenseScreen({ navigation }) {
           expression={expression}
         />
       </View>
-      <CategorySelector
-        categories={categories}
-        selectedCategory={categoryId}
-        onCategoryChange={setCategoryId}
-      />
+      <LoadNotice load={combineLoads(accountsLoad, categoriesLoad)} />
+      {categoriesLoad.status === LOAD_STATUS.READY && (
+        <CategorySelector
+          categories={categories}
+          selectedCategory={categoryId}
+          onCategoryChange={setCategoryId}
+        />
+      )}
       <TransactionOptions
         date={date}
         setDate={setDate}
@@ -134,6 +140,7 @@ export default function AddExpenseScreen({ navigation }) {
         note={note}
         onAddNote={setNote}
         accounts={accounts}
+        accountsLoad={accountsLoad}
       />
       <KeyPad onKeyPress={handlePress} />
     </ThemedView>

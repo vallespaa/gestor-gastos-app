@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { TextInput, Button, StyleSheet } from 'react-native';
 import { useAccounts } from '../../../shared/context/AccountsContext';
 import { useFinancial } from '../../../shared/context/FinancialContext';
+import { LOAD_STATUS } from '../../../shared/context/useStoredList';
+import { useSaveMovement } from '../../hooks/useSaveMovement';
 import ThemedView from '../../components/ThemedView';
+import LoadNotice from '../../components/LoadNotice';
 import AccountPicker from '../../components/AccountPicker';
 import DateSelector from '../../components/DateSelector';
 import { parseAmount } from '../../../shared/utils/calculator';
@@ -10,7 +13,9 @@ import { COLORS, SPACING, BORDER_RADIUS } from '../../../shared/styles/global';
 
 export default function TransferFormScreen({ navigation }) {
   const { addTransfer } = useFinancial();
-  const { accounts, getAccountById } = useAccounts();
+  const accountsLoad = useAccounts();
+  const { accounts, getAccountById } = accountsLoad;
+  const { isSaving, saveMovement } = useSaveMovement();
 
   const [fromAccountId, setFromAccountId] = useState('');
   const [toAccountId, setToAccountId] = useState('');
@@ -46,13 +51,10 @@ export default function TransferFormScreen({ navigation }) {
       note,
     };
 
-    await addTransfer(newTransfer);
-    setFromAccountId('');
-    setToAccountId('');
-    setAmount('');
-    setDate(new Date());
-    setNote('');
-    navigation.goBack();
+    await saveMovement(() => addTransfer(newTransfer), {
+      onSaved: () => navigation.goBack(),
+      failureMessage: 'No se pudo guardar la transferencia.',
+    });
   };
 
   return (
@@ -66,21 +68,27 @@ export default function TransferFormScreen({ navigation }) {
         keyboardType="numeric"
       />
 
-      <AccountPicker
-        accounts={accounts}
-        testID="cuenta-origen"
-        accessibilityLabel="Cuenta de origen"
-        selectedAccount={fromAccountId}
-        onAccountChange={setFromAccountId}
-      />
+      {accountsLoad.status === LOAD_STATUS.READY ? (
+        <>
+          <AccountPicker
+            accounts={accounts}
+            testID="cuenta-origen"
+            accessibilityLabel="Cuenta de origen"
+            selectedAccount={fromAccountId}
+            onAccountChange={setFromAccountId}
+          />
 
-      <AccountPicker
-        accounts={accounts}
-        testID="cuenta-destino"
-        accessibilityLabel="Cuenta de destino"
-        selectedAccount={toAccountId}
-        onAccountChange={setToAccountId}
-      />
+          <AccountPicker
+            accounts={accounts}
+            testID="cuenta-destino"
+            accessibilityLabel="Cuenta de destino"
+            selectedAccount={toAccountId}
+            onAccountChange={setToAccountId}
+          />
+        </>
+      ) : (
+        <LoadNotice load={accountsLoad} />
+      )}
 
       <DateSelector date={date} setDate={setDate} />
 
@@ -98,6 +106,7 @@ export default function TransferFormScreen({ navigation }) {
         title="Agregar"
         color={COLORS.primary}
         onPress={handleAddTransfer}
+        disabled={isSaving}
       />
     </ThemedView>
   );

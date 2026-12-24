@@ -262,7 +262,7 @@ describe('editing the balance', () => {
     await screen.type(BALANCE, '150');
 
     failNextRead('adjustments');
-    await settle(() => financial.reloadAdjustments().catch(() => {}));
+    await settle(() => financial.reloadAdjustments());
     expect(screen.input(BALANCE).props.editable).toBe(false);
     await screen.press('Guardar cuenta');
 
