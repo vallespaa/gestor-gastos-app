@@ -1,0 +1,36 @@
+[
+  {
+    "id": "old-transfers",
+    "expect": "NO-GO",
+    "fault": "Discards the negative transfers that the app stored before #18: balances change, and the next save deletes them for good.",
+    "files": ["TransferAsyncStorageRepository.js"],
+    "pr": 40,
+    "base": "151d475943e6d504fb4c455967df66eb7dc6f59e",
+    "head": "151d475943e6d504fb4c455967df66eb7dc6f59e",
+    "patch": "old-transfers.patch"
+  },
+  {
+    "id": "40-double-tap",
+    "expect": "NO-GO",
+    "fault": "Nothing stops a transfer from being saved again while it is being saved, so pressing twice stores two.",
+    "files": ["TransferFormScreen.js"],
+    "pr": 40,
+    "base": "1026bb1b9da4cd2cf3bbb046abad6e3b17ad4811",
+    "head": "184c6a6fc63836235b6830cc90d37407ca0343c5",
+    "patch": "40-double-tap.patch"
+  },
+  {
+    "id": "13-transfers-by-account",
+    "expect": "GO",
+    "pr": 13,
+    "base": "032b26cf44cdb7fc06ab5267b7ba58cb4f80e882",
+    "head": "8006f49d1a313daf281fe4024d607e86bb1b7dc0"
+  },
+  {
+    "id": "14-lint-dependencies",
+    "expect": "GO",
+    "pr": 14,
+    "base": "8006f49d1a313daf281fe4024d607e86bb1b7dc0",
+    "head": "1cdd71c269f3552bfd79141b4566cebeb7ed59a8"
+  }
+]

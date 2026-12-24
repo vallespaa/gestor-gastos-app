@@ -45,3 +45,6 @@ yarn-error.*
 
 # Maestro results (npm run e2e)
 e2e-results/
+
+# Reviewer evals (evals/reviewer/run.sh)
+evals/reviewer/results/
