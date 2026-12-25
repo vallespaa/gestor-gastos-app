@@ -21,23 +21,24 @@ export const combineLoads = (...loads) => {
 // tanto si no hay datos como si no han cargado: mira `status` antes de usarla.
 export const useStoredList = (readAll) => {
   const [list, setList] = useState({ items: [], status: LOAD_STATUS.LOADING });
-  const lastRead = useRef(0);
+  const latestRead = useRef(null);
 
   // Vuelve a leer tras un cambio. Mientras tanto se siguen viendo los datos de
-  // antes. Una lectura que termina después de otra más reciente se ignora.
-  // Nunca lanza: el fallo queda en `status`, y devuelve false.
-  const reload = async () => {
-    const read = ++lastRead.current;
-    const isLatest = () => read === lastRead.current;
-
-    try {
-      const items = await readAll();
-      if (isLatest()) setList({ items, status: LOAD_STATUS.READY });
-      return true;
-    } catch {
-      if (isLatest()) setList({ items: [], status: LOAD_STATUS.ERROR });
-      return false;
-    }
+  // antes. Nunca lanza: el fallo queda en `status`, y devuelve false.
+  // Si entretanto empieza otra lectura, esta se ignora y devuelve el resultado
+  // de la más reciente: es el que se ve en pantalla.
+  const reload = () => {
+    const read = readAll().then(
+      (items) => ({ items, status: LOAD_STATUS.READY }),
+      () => ({ items: [], status: LOAD_STATUS.ERROR }),
+    );
+    const result = read.then((next) => {
+      if (latestRead.current !== result) return latestRead.current;
+      setList(next);
+      return next.status === LOAD_STATUS.READY;
+    });
+    latestRead.current = result;
+    return result;
   };
 
   const retry = () => {
