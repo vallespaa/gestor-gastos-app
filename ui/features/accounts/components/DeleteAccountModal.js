@@ -71,8 +71,15 @@ function Question({ accountName, question, isBusy, onConfirm, onCancel }) {
     movementCount === 1 ? '1 movimiento' : `${movementCount} movimientos`;
   const destination = destinations.find(({ id }) => id === toAccountId);
 
+  // Se desplaza todo el panel, no solo las cuentas: con letra grande y pantalla
+  // pequeña no cabe ni sin ellas. Con `key`, cada paso empieza arriba.
   return (
-    <>
+    <ScrollView
+      key={choice}
+      style={styles.scroll}
+      contentContainerStyle={styles.content}
+      persistentScrollbar
+    >
       <Text style={styles.title}>Eliminar «{accountName}»</Text>
       {question.isOutdated && (
         <Text style={[styles.text, styles.warning]}>
@@ -112,7 +119,7 @@ function Question({ accountName, question, isBusy, onConfirm, onCancel }) {
             Elige la cuenta de destino. Las transferencias entre las dos cuentas
             se quitan, porque el dinero queda en la misma.
           </Text>
-          <ScrollView style={styles.destinations}>
+          <View style={styles.destinations}>
             {destinations.map((account) => (
               <Destination
                 key={account.id}
@@ -122,7 +129,7 @@ function Question({ accountName, question, isBusy, onConfirm, onCancel }) {
                 disabled={isBusy}
               />
             ))}
-          </ScrollView>
+          </View>
           {destination && (
             <>
               <Text style={styles.text}>
@@ -173,7 +180,7 @@ function Question({ accountName, question, isBusy, onConfirm, onCancel }) {
         onPress={onCancel}
         disabled={isBusy}
       />
-    </>
+    </ScrollView>
   );
 }
 
@@ -225,10 +232,15 @@ const styles = StyleSheet.create({
   panel: {
     maxHeight: '85%',
     backgroundColor: COLORS.white,
-    padding: SPACING.lg,
-    gap: SPACING.md,
     borderTopLeftRadius: BORDER_RADIUS.lg,
     borderTopRightRadius: BORDER_RADIUS.lg,
+  },
+  scroll: {
+    flexGrow: 0,
+  },
+  content: {
+    padding: SPACING.lg,
+    gap: SPACING.md,
   },
   title: {
     fontSize: FONT_SIZES.lg,
@@ -243,8 +255,7 @@ const styles = StyleSheet.create({
     color: COLORS.error,
   },
   destinations: {
-    flexShrink: 1,
-    flexGrow: 0,
+    gap: SPACING.sm,
   },
   destination: {
     flexDirection: 'row',
@@ -255,7 +266,6 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.md,
     borderWidth: 1,
     borderColor: COLORS.lightGray,
-    marginBottom: SPACING.sm,
   },
   destinationSelected: {
     borderColor: COLORS.primary,
