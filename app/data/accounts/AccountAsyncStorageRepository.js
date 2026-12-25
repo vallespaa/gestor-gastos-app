@@ -8,6 +8,12 @@ import { DEFAULT_ACCOUNTS } from './DefaultAccounts';
 
 const STORAGE_KEY = 'accounts';
 
+const movementPairs = ({ transactions, transfers, adjustments }) => [
+  [TRANSACTIONS_KEY, JSON.stringify(transactions)],
+  [TRANSFERS_KEY, JSON.stringify(transfers)],
+  [ADJUSTMENTS_KEY, JSON.stringify(adjustments)],
+];
+
 export default class AccountAsyncStorageRepository extends AccountRepository {
   async getAll() {
     const stored = await AsyncStorage.getItem(STORAGE_KEY);
@@ -39,10 +45,7 @@ export default class AccountAsyncStorageRepository extends AccountRepository {
   // Un solo multiSet: en Android es una transacción, así que un fallo o un cierre
   // a mitad no puede dejar unas listas cambiadas y otras no. En iOS no hay esa
   // garantía (docs/KNOWN_ISSUES.md).
-  async deleteAndReplaceMovements(
-    id,
-    { transactions, transfers, adjustments },
-  ) {
+  async deleteAndReplaceMovements(id, movements) {
     const currentAccounts = await this.getAll();
     const updatedAccounts = currentAccounts.filter((a) => a.id !== id);
     await AsyncStorage.multiSet([
@@ -50,10 +53,13 @@ export default class AccountAsyncStorageRepository extends AccountRepository {
         STORAGE_KEY,
         JSON.stringify(updatedAccounts.map((a) => a.toPlainObject())),
       ],
-      [TRANSACTIONS_KEY, JSON.stringify(transactions)],
-      [TRANSFERS_KEY, JSON.stringify(transfers)],
-      [ADJUSTMENTS_KEY, JSON.stringify(adjustments)],
+      ...movementPairs(movements),
     ]);
+  }
+
+  // También un solo multiSet, por lo mismo.
+  async replaceMovements(movements) {
+    await AsyncStorage.multiSet(movementPairs(movements));
   }
 
   async update(updatedAccount) {

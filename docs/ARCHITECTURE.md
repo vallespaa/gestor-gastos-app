@@ -14,7 +14,7 @@ ui/ (screens, components, hooks)
 - `App.js`, `index.js` — entry; providers nest `FinancialProvider` → `AccountsProvider` → `CategoriesProvider` → `NavigationContainer`.
 - `app/domain/entities/` — `Account`, `Adjustment`, `Category`, `Transaction`, `Transfer` (classes with `isValid()` for what each one knows by itself, and `isIncome()`/`isExpense()` on transactions).
 - `app/domain/validation/` — rules for accounts and categories, including the unique name, which needs the stored list.
-- `app/domain/movements/` — the balance of an account, and what happens to its movements when it is deleted (`moveMovements`, `removeMovements`).
+- `app/domain/movements/` — the balance of an account, and what happens to its movements when it is deleted (`moveMovements`, `removeMovements`). `orphanMovements.js` applies the same rules to the movements without an account, as if they all belonged to one deleted account. Its inner id is a `Symbol` and is never stored.
 - `app/domain/errors/` — `ValidationError` and `DeletionBlockedError`, whose Spanish message the forms show as is, and `DeletionOutdatedError`, which makes the form ask again; any other error gets a generic warning.
 - `app/domain/repositories/` — abstract classes that throw "not implemented".
 - `app/data/<entity>/` — `*AsyncStorageRepository.js`; accounts and categories also have `Default*`/`Static*` seed data.
@@ -24,6 +24,7 @@ ui/ (screens, components, hooks)
 - `ui/navigation/` — `RootNavigator` (native stack) containing `DrawerNavigator` (initial route `Mes`, settings at the bottom).
 - `ui/features/<feature>/` — screens plus their own `components/`, `hooks/`, `utils/`.
 - `ui/components/`, `ui/hooks/` — shared UI pieces. `useSaveMovement` saves transactions and transfers: warnings and no double save. `useFormLock` is the lock that saving and deleting share in the account and category forms.
+- `ui/features/accounts/` — `MovementsPanel` and `useMovementsQuestion` ask whether to move or delete some movements, and ask again if the data changed. Deleting an account and resolving the movements without one share them.
 - `ui/utils/askToDelete.js` — the native question before deleting; resolves with the first answer only.
 - `docs/behavior/` — what the app does and why, in Spanish, one file per area.
 - `.maestro/`, `scripts/e2e.sh` — end-to-end flows on Android and the script that runs them (`npm run e2e`).
@@ -47,7 +48,8 @@ Lists start empty and load later, and a load can fail. An empty list does not me
 - `totalBalance` and `getAccountBalance()` are `null` until transactions, transfers and adjustments have all loaded.
 - Never decide a write on a context list. `deleteAccount` and `deleteCategory` get the repositories they must check and read them at that moment.
 - `getAccountDeletion` says what deleting an account would change, and gives the `version` of what it read. `deleteAccount` refuses to write if that version is no longer the stored one.
-- `deleteAndReplaceMovements` writes accounts, transactions, transfers and adjustments in a single write. On Android a failure cannot leave some changed and others not; on iOS and web it could (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
+- `getOrphanMovements` and `resolveOrphanMovements` do the same for the movements without an account. `orphans` in `AccountsContext` is only for the notice, and is `null` until everything has loaded.
+- `deleteAndReplaceMovements` writes accounts, transactions, transfers and adjustments in a single write, and `replaceMovements` the last three. On Android a failure cannot leave some changed and others not; on iOS and web it could (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
 
 ## Adding an entity or feature
 1. Entity in `app/domain/entities/` and abstract repository in `app/domain/repositories/`.

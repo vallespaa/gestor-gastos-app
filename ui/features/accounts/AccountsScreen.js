@@ -9,6 +9,7 @@ import { View, Text, FlatList, StyleSheet, Pressable } from 'react-native';
 import ThemedView from '../../components/ThemedView';
 import LoadNotice from '../../components/LoadNotice';
 import AccountCard from './components/AccountCard';
+import OrphanMovements from './components/OrphanMovements';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONT_SIZES, SPACING } from '../../../shared/styles/global';
 
@@ -67,6 +68,7 @@ export default function AccountsScreen({ navigation }) {
         </Text>
       </View>
       <LoadNotice load={load} />
+      <OrphanMovements navigation={navigation} />
       <FlatList
         data={accounts}
         keyExtractor={(item) => item.id}

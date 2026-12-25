@@ -42,3 +42,16 @@ describe('stored data that breaks the validation rules', () => {
     expect(await getAll(new Repository())).toEqual(stored);
   });
 });
+
+// The first time the app opens, and the same ones from then on.
+it('stores the accounts that come with the app', async () => {
+  await AsyncStorage.clear();
+  const accounts = [
+    { id: '1', name: 'Tarjeta' },
+    { id: '2', name: 'Efectivo' },
+  ];
+  const repository = new AccountAsyncStorageRepository();
+  expect(await getAllAccounts(repository)).toEqual(accounts);
+  expect(JSON.parse(await AsyncStorage.getItem('accounts'))).toEqual(accounts);
+  expect(await getAllAccounts(repository)).toEqual(accounts);
+});

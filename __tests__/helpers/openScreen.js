@@ -26,7 +26,11 @@ function Header({ nav }) {
 }
 
 function Host({ Screen, params, goBack }) {
-  const [nav] = useState(() => ({ navigate: () => {}, goBack }));
+  const [nav] = useState(() => ({
+    navigate: () => {},
+    isFocused: () => true,
+    goBack,
+  }));
   const [route] = useState({ params });
   navigation.current = nav;
 

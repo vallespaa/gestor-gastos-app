@@ -5,7 +5,7 @@ import {
   moveMovements,
   removeMovements,
 } from '../domain/movements/reassignMovements';
-import { readForAccountDeletion } from './readForAccountDeletion';
+import { readForAccountDeletion } from './readAccountsAndMovements';
 
 export const MOVEMENTS = {
   MOVE: 'move',
