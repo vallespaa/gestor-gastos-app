@@ -67,7 +67,8 @@
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/docs/",
-      "/__tests__/helpers/"
+      "/__tests__/helpers/",
+      "<rootDir>/.claude/worktrees/"
     ]
   }
 }
