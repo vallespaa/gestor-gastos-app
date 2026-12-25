@@ -679,6 +679,30 @@ describe('pressing twice', () => {
     expect(countWrites()).toBe(1);
   });
 
+  // Reads of the accounts once the form is open: the check of the name, the
+  // write itself, and reading them back.
+  it.each([
+    ['writing', 2],
+    ['reading back', 3],
+  ])('disables both buttons of an account while %s', async (_step, number) => {
+    const params = { account: card };
+    const screen = await openScreen(AccountFormScreen, params, AccountsScreen);
+    await screen.type('Balance', '150');
+    const release = holdReadNumber('accounts', number);
+    await screen.pressWithoutWaiting('Guardar cuenta');
+    for (const button of ['Guardar cuenta', 'Eliminar cuenta']) {
+      await expect(screen.press(button)).rejects.toThrow('is disabled');
+    }
+
+    await settle(release);
+    expect(alerts()).toEqual([['Éxito', 'Cuenta actualizada correctamente']]);
+    expect(await stored('adjustments')).toEqual([
+      ...adjustments,
+      { id: newId, accountId: 'a1', amount: 50, date: expect.any(Number) },
+    ]);
+    expect(screen.has('Tarjeta150.00 €')).toBe(true);
+  });
+
   it('does not undo a deletion by updating at the same time', async () => {
     const screen = await openDetail();
     await screen.pressWithoutWaiting(
