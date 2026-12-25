@@ -50,8 +50,9 @@ export const AccountsProvider = ({ children }) => {
   const getAccountDeletion = (id) =>
     getAccountDeletionUseCase(repositories, id);
 
-  // Eliminar una cuenta y mover o borrar sus movimientos. Las cuentas van las
-  // últimas: la lista no puede mostrar un movimiento cuya cuenta ya no está.
+  // Eliminar una cuenta y mover o borrar sus movimientos. Las cuatro listas se
+  // muestran a la vez: de una en una, los saldos mezclarían datos de antes y de
+  // después.
   const removeAccount = (id, choice) =>
     saveAndReloadTogether(
       () => deleteAccount(repositories, id, choice),

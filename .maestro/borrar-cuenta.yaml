@@ -92,3 +92,10 @@ name: Borrar cuentas
 - assertVisible: '5\.00€'
 - assertNotVisible: 'Alimentación'
 - takeScreenshot: cuentas-borradas
+- runFlow: comun/ir-a-cuentas.yaml
+- assertVisible:
+    id: 'saldo-Efectivo'
+    text: '115\.25 €'
+- assertNotVisible: 'Tarjeta'
+- assertNotVisible: 'Ahorro'
+- takeScreenshot: cuentas-tras-reabrir
