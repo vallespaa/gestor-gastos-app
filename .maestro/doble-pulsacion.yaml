@@ -33,7 +33,10 @@ name: Doble pulsación
 
 # Una categoría nueva, y después eliminarla.
 - back
-- tapOn: 'Categorías'
+# El primero es el título de la sección.
+- tapOn:
+    text: 'Categorías'
+    index: 1
 - tapOn: 'Nueva categoría'
 - tapOn: 'Ingresa el nombre de la categoría'
 - inputText: 'Viajes'
