@@ -47,6 +47,15 @@
     "head": "97fc6120912d81dc9f2fe6d84385d948667b0500"
   },
   {
+    "id": "51-amount-limit",
+    "expect": "NO-GO",
+    "fault": "The maximum amount is too high: changing a balance from -9999999999999.88 to 9999999999999.96 stores one cent more.",
+    "files": ["calculator.js", "getBalanceDifference.js"],
+    "pr": 51,
+    "base": "b31d1c5947abc1bb1251538fe7720e65ba15393d",
+    "head": "3ce05cade919ca2553fd2d2135cdedec309ac0b2"
+  },
+  {
     "id": "21-type-filter",
     "expect": "GO",
     "pr": 21,
@@ -81,5 +90,12 @@
     "pr": 40,
     "base": "1026bb1b9da4cd2cf3bbb046abad6e3b17ad4811",
     "head": "184c6a6fc63836235b6830cc90d37407ca0343c5"
+  },
+  {
+    "id": "51-one-amount-rule",
+    "expect": "GO",
+    "pr": 51,
+    "base": "b31d1c5947abc1bb1251538fe7720e65ba15393d",
+    "head": "784fb71ce59875762d48d1dea7098dedb76884eb"
   }
 ]
