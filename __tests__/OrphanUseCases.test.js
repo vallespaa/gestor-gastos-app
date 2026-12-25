@@ -106,3 +106,17 @@ it.each([
   await resolveOrphanMovements(repositories, choice);
   expect((await getOrphanMovements(repositories)).movementCount).toBe(0);
 });
+
+it('does not resolve them if a transfer changed after asking', async () => {
+  const repositories = seeded();
+  const { version } = await getOrphanMovements(repositories);
+  const changed = [{ ...received, amount: 75 }, between];
+  repositories.transfers.items = changed;
+  await expect(
+    resolveOrphanMovements(repositories, {
+      movements: MOVEMENTS.DELETE,
+      version,
+    }),
+  ).rejects.toThrow(DeletionOutdatedError);
+  expect(repositories.transfers.items).toEqual(changed);
+});
