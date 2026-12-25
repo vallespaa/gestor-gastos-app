@@ -30,6 +30,7 @@ export default function TransactionsList({ sections, load, emptyMessage }) {
           <TransactionRow
             transaction={item}
             category={category}
+            account={getAccountById(item.account)}
             onPress={handlePress}
           />
         );
