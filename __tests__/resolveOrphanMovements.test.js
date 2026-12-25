@@ -672,3 +672,17 @@ it('asks again if the chosen account is no longer there', async () => {
     'Tarjeta',
   ]);
 });
+
+// The notice is between these buttons and the list of accounts.
+it('still opens each form of the screen', async () => {
+  const screen = await openScreen(AccountsScreen);
+  navigation.current.navigate = jest.fn();
+  await screen.press('Nueva transferencia');
+  await screen.press('Nueva cuenta');
+  await screen.press('Efectivo0.00 €');
+  expect(navigation.current.navigate.mock.calls).toEqual([
+    ['TransferForm'],
+    ['AccountForm'],
+    ['AccountForm', { account: expect.objectContaining(cash) }],
+  ]);
+});
