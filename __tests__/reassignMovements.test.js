@@ -131,6 +131,10 @@ describe('removeMovements', () => {
     ).toEqual([]);
   });
 
+  it('leaves nothing for an old transfer from the account to itself', () => {
+    expect(adjustmentsFor(transfer('a1', 'a1'))).toEqual([]);
+  });
+
   it('never repeats an id, not even one already stored', () => {
     jest.spyOn(Date, 'now').mockReturnValue(1000);
     const { adjustments } = removeMovements(

@@ -165,6 +165,30 @@ describe('Account use cases', () => {
     expect(await repo.getAll()).toEqual([card, cash]);
   });
 
+  it.each([
+    ['moving', { movements: MOVEMENTS.MOVE, toAccountId: cash.id }],
+    ['deleting', { movements: MOVEMENTS.DELETE }],
+  ])(
+    'writes nothing when %s the movements of an account that no longer exists',
+    async (_name, choice) => {
+      const repositories = withMovements(seeded(), {
+        transactions: [{ id: 't1', account: 'gone', amount: 5 }],
+        transfers: [
+          { id: 'r1', fromAccountId: 'gone', toAccountId: cash.id, amount: 5 },
+        ],
+        adjustments: [{ id: 'j1', accountId: 'gone', amount: 5 }],
+      });
+      const before = itemsOf(repositories);
+      const write = jest.spyOn(
+        repositories.accounts,
+        'deleteAndReplaceMovements',
+      );
+      await deleteAccount(repositories, 'gone', choice);
+      expect(write).not.toHaveBeenCalled();
+      expect(itemsOf(repositories)).toEqual(before);
+    },
+  );
+
   it('rejects creating an account with an empty name', async () => {
     const repo = new InMemoryAccountRepository();
     await expect(createAccount(repo, { ...card, name: '' })).rejects.toThrow();
