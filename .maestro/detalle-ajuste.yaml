@@ -1,0 +1,55 @@
+# Editar un ajuste con signo negativo y borrarlo desde su detalle.
+appId: host.exp.exponent
+name: Editar y borrar un ajuste
+---
+- runFlow: comun/abrir-limpia.yaml
+- runFlow: comun/ir-a-cuentas.yaml
+- tapOn: 'Tarjeta'
+- tapOn: 'Balance'
+- eraseText
+- inputText: '100'
+- hideKeyboard
+- tapOn: 'Guardar cuenta'
+- assertVisible: 'Cuenta actualizada correctamente'
+- tapOn: 'OK'
+- runFlow: comun/reabrir.yaml
+- tapOn: 'Show navigation menu'
+- tapOn: 'Lista'
+
+- tapOn: 'Tarjeta'
+- assertVisible: 'Es lo que suma o resta a la cuenta, no su saldo\.'
+- tapOn: '100'
+- eraseText
+- inputText: '0'
+- hideKeyboard
+- tapOn: 'ACTUALIZAR AJUSTE'
+- assertVisible: 'El importe no puede ser 0\. Para quitar el ajuste, elimínalo\.'
+- tapOn: 'OK'
+- tapOn: '0'
+- eraseText
+- inputText: '-80'
+- takeScreenshot: ajuste-con-teclado
+- assertVisible: 'ACTUALIZAR AJUSTE'
+- hideKeyboard
+- tapOn: 'ACTUALIZAR AJUSTE'
+- extendedWaitUntil:
+    notVisible: 'ACTUALIZAR AJUSTE'
+    timeout: 15000
+- runFlow: comun/reabrir.yaml
+- assertVisible: '-80\.00€'
+- tapOn: 'Show navigation menu'
+- tapOn: 'Lista'
+- tapOn: 'Tarjeta'
+- assertVisible: '-80'
+- takeScreenshot: detalle-ajuste
+- tapOn: 'Eliminar ajuste'
+- assertVisible: '¿Estás seguro que deseas eliminar este ajuste\?.*'
+- tapOn: '(?i)cancelar'
+- assertVisible: 'ACTUALIZAR AJUSTE'
+- tapOn: 'Eliminar ajuste'
+- tapOn: '(?i)eliminar'
+- extendedWaitUntil:
+    visible: 'No hay transacciones registradas\.'
+    timeout: 15000
+- runFlow: comun/reabrir.yaml
+- assertVisible: '0\.00€'

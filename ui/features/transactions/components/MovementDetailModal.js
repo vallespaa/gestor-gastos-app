@@ -1,4 +1,11 @@
-import { View, Text, StyleSheet, Dimensions, Pressable } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Dimensions,
+  Pressable,
+} from 'react-native';
 import Modal from 'react-native-modal';
 import { MaterialIcons } from '@expo/vector-icons';
 import {
@@ -33,7 +40,13 @@ export default function MovementDetailModal({
       propagateSwipe
     >
       <View style={styles.container}>
-        <View style={styles.content}>{children}</View>
+        <ScrollView
+          style={styles.fields}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
+          {children}
+        </ScrollView>
 
         <View style={styles.buttonRow}>
           <Pressable
@@ -84,15 +97,22 @@ const styles = StyleSheet.create({
     margin: 0,
   },
   container: {
-    height: screenHeight * 0.5,
+    // Crece si los campos no caben, y con el teclado abierto se desplazan: si
+    // no, en un móvil pequeño los botones taparían las notas.
+    minHeight: screenHeight * 0.5,
+    maxHeight: '100%',
     padding: SPACING.md,
     backgroundColor: COLORS.white,
     borderTopLeftRadius: BORDER_RADIUS.lg,
     borderTopRightRadius: BORDER_RADIUS.lg,
     justifyContent: 'space-between',
   },
+  fields: {
+    flexGrow: 1,
+    flexShrink: 1,
+  },
   content: {
-    flex: 1,
+    flexGrow: 1,
     paddingBottom: SPACING.md,
   },
   buttonRow: {
