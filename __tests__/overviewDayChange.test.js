@@ -211,7 +211,7 @@ describe.each(EACH_WAY)('%s', (_way, goTo) => {
     await goTo(screen, MONDAY);
     expect(title(screen)).toBe(ON_MONDAY.DAY);
     expect(screen.texts()).toContain('2.00€');
-    expect(screen.texts()).not.toContain('1.00€');
+    expect(screen.texts()).not.toContain('Comida');
   });
 
   it('moves the day even if the month is another one', async () => {
