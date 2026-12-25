@@ -64,10 +64,7 @@ export default function AccountFormScreen({ navigation, route }) {
 
       <DeleteAccountModal
         accountName={editingAccount?.name}
-        question={deletion.question}
-        isBusy={deletion.isDeleting}
-        onConfirm={deletion.confirmDeletion}
-        onCancel={deletion.cancelDeletion}
+        {...deletion.panel}
       />
     </ThemedView>
   );
