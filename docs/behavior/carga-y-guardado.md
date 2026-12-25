@@ -24,6 +24,18 @@ Qué hace la app al cargar, guardar, fallar y reintentar, y por qué. Lo actuali
   **Por qué:** antes no se sabe si faltan.
 - Mostrarlos no cambia lo guardado.
 
+### Resolverlos
+
+Si hay movimientos sin cuenta, «Cuentas» dice cuántos son y cuánto suman, con un botón para moverlos todos a una cuenta o borrarlos. Esa suma es la diferencia entre el balance de la pantalla principal y el total de «Cuentas», y al resolverlos los dos coinciden.
+
+- El aviso no se suma al total de «Cuentas», y solo sale cuando han cargado los datos.
+  **Por qué:** ese dinero no está en ninguna cuenta, y sin las cuentas cargadas todos los movimientos parecerían no tenerla.
+- Se resuelven todos juntos, aunque vengan de cuentas distintas.
+  **Por qué:** el nombre de esas cuentas ya no existe. Para repartirlos, se puede elegir antes la cuenta de cada transacción en su detalle.
+- Siguen las reglas de [una cuenta con movimientos](#una-cuenta-con-movimientos), como si todos fueran de una misma cuenta borrada. Al mover, el balance de la pantalla principal no cambia y el total de «Cuentas» lo iguala; al borrar, es al revés.
+- Una transferencia entre dos cuentas que ya no existen cuenta como un movimiento y suma 0 €. Al mover se quita, y se avisa antes de confirmar.
+  **Por qué:** con un solo destino sería de una cuenta a sí misma. Se pierde su nota, pero no cambia ningún saldo.
+
 ## Guardar
 
 Guardar tiene dos pasos: escribir el cambio y volver a leer los datos para mostrarlos. **Solo el primero decide si está guardado.**
