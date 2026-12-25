@@ -192,14 +192,35 @@ describe.each(EACH_WAY)('%s', (_way, goTo) => {
     expect(title(screen)).toBe(ON_MONDAY.MONTH);
   });
 
-  it('moves a month chosen in advance once it was the one of today', async () => {
-    const screen = await open('MONTH');
-    await screen.press(NEXT);
-    await goTo(screen, MONDAY);
-    expect(title(screen)).toBe('enero 2027');
-    await goTo(screen, '2027-02-01T10:00');
-    expect(title(screen)).toBe('febrero 2027');
-  });
+  // Each one is seen on a day that is not the one the arrows chose.
+  it.each([
+    [
+      'DAY',
+      '2027-01-01',
+      'viernes, 01/01/2027',
+      '2027-01-02',
+      'sábado, 02/01/2027',
+    ],
+    [
+      'WEEK',
+      '2027-01-10',
+      '04/01/2027 - 10/01/2027',
+      '2027-01-11',
+      '11/01/2027 - 17/01/2027',
+    ],
+    ['MONTH', '2027-01-04', 'enero 2027', '2027-02-01', 'febrero 2027'],
+    ['YEAR', '2027-03-04', '2027', '2028-01-01', '2028'],
+  ])(
+    'moves a %s chosen in advance once it was the one of today',
+    async (period, seen, chosen, later, expected) => {
+      const screen = await open(period);
+      await screen.press(NEXT);
+      await goTo(screen, `${seen}T10:00`);
+      expect(title(screen)).toBe(chosen);
+      await goTo(screen, `${later}T10:00`);
+      expect(title(screen)).toBe(expected);
+    },
+  );
 
   it('keeps the chosen tab', async () => {
     await store([
@@ -228,6 +249,12 @@ it('keeps a month chosen in advance if the app was not open in it', async () => 
   await screen.press(NEXT);
   await WAYS['coming back to the app'](screen, '2027-02-01T10:00');
   expect(title(screen)).toBe('enero 2027');
+});
+
+it('moves two periods if the arrow is pressed twice before it renders', async () => {
+  const screen = await open('DAY');
+  await screen.pressWithoutWaiting(PREV, PREV);
+  expect(title(screen)).toBe('martes, 29/12/2026');
 });
 
 // The form takes the date when it opens, which is after the summaries.
