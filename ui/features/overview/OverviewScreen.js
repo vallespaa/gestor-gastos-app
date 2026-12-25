@@ -13,6 +13,7 @@ import TabSelector from '../../components/TabSelector';
 import CategorySummary from './components/CategorySummary';
 import FloatingAddButton from './components/FloatingAddButton';
 import { useBalanceHeader } from '../../hooks/useBalanceHeader';
+import { useOverviewDate } from './hooks/useOverviewDate';
 import { FONT_SIZES } from '../../../shared/styles/global';
 
 export default function OverviewScreen({ route }) {
@@ -22,7 +23,7 @@ export default function OverviewScreen({ route }) {
   const [tab, setTab] = useState('GASTOS');
   // Aquí y no en el resumen, que se desmonta mientras se vuelven a cargar los
   // datos: así se conserva el periodo que se estaba viendo.
-  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [selectedDate, setSelectedDate] = useOverviewDate(period);
   const financial = useFinancial();
   const load = combineLoads(financial, useCategories());
 

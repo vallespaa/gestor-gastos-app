@@ -7,6 +7,9 @@ import { FinancialProvider } from '../../shared/context/FinancialContext';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
+// The real one, for the hooks that the test file does not mock.
+const { NavigationContext } = jest.requireActual('@react-navigation/native');
+
 // What useNavigation() returns; the test file mocks it to read this.
 export const navigation = { current: null };
 
@@ -25,20 +28,34 @@ function Header({ nav }) {
   );
 }
 
-function Host({ Screen, params, goBack }) {
-  const [nav] = useState(() => ({
+const createNavigation = (goBack) => {
+  const listeners = { focus: new Set(), blur: new Set() };
+  let isFocused = true;
+  return {
     navigate: () => {},
-    isFocused: () => true,
     goBack,
-  }));
+    isFocused: () => isFocused,
+    addListener: (type, listener) => {
+      listeners[type].add(listener);
+      return () => listeners[type].delete(listener);
+    },
+    setFocused: (next) => {
+      if (next === isFocused) return;
+      isFocused = next;
+      listeners[next ? 'focus' : 'blur'].forEach((listener) => listener());
+    },
+  };
+};
+
+function Host({ Screen, params, nav }) {
   const [route] = useState({ params });
   navigation.current = nav;
 
   return (
-    <>
+    <NavigationContext.Provider value={nav}>
       <Header nav={nav} />
       <Screen navigation={nav} route={route} />
-    </>
+    </NavigationContext.Provider>
   );
 }
 
@@ -76,15 +93,16 @@ export const closeScreens = async () => {
 // screens share the contexts, as they do when stacked in the app.
 export const openScreen = async (Screen, params, ...others) => {
   const goBack = jest.fn();
+  const navs = [Screen, ...others].map(() => createNavigation(goBack));
   let renderer;
   await act(async () => {
     renderer = create(
       <FinancialProvider>
         <AccountsProvider>
           <CategoriesProvider>
-            <Host Screen={Screen} params={params} goBack={goBack} />
+            <Host Screen={Screen} params={params} nav={navs[0]} />
             {others.map((Other, i) => (
-              <Host key={i} Screen={Other} params={{}} goBack={goBack} />
+              <Host key={i} Screen={Other} params={{}} nav={navs[i + 1]} />
             ))}
           </CategoriesProvider>
         </AccountsProvider>
@@ -122,6 +140,9 @@ export const openScreen = async (Screen, params, ...others) => {
 
   return {
     goBack,
+    // All screens start focused. This leaves only one, by its position, or none.
+    focusOnly: (index) =>
+      act(async () => navs.forEach((nav, i) => nav.setFocused(i === index))),
     root: renderer.root,
     texts: () => textsIn(renderer.toJSON()),
     input,

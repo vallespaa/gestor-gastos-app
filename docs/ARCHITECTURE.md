@@ -24,6 +24,7 @@ ui/ (screens, components, hooks)
 - `ui/navigation/` — `RootNavigator` (native stack) containing `DrawerNavigator` (initial route `Mes`, settings at the bottom).
 - `ui/features/<feature>/` — screens plus their own `components/`, `hooks/`, `utils/`.
 - `ui/components/`, `ui/hooks/` — shared UI pieces. `useSaveMovement` saves transactions and transfers: warnings and no double save. `useFormLock` is the lock that saving and deleting share in the account and category forms.
+- `ui/features/overview/` — `useOverviewDate` is the date of each summary, and moves it when the day changes: on focus, on `AppState` changes and with a timer for midnight.
 - `ui/features/accounts/` — `MovementsPanel` and `useMovementsQuestion` ask whether to move or delete some movements, and ask again if the data changed. Deleting an account and resolving the movements without one share them.
 - `ui/utils/askToDelete.js` — the native question before deleting; resolves with the first answer only.
 - `docs/behavior/` — what the app does and why, in Spanish, one file per area.

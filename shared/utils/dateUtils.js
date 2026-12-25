@@ -3,6 +3,10 @@ import {
   isToday,
   isYesterday,
   isThisYear,
+  isSameDay,
+  isSameWeek,
+  isSameMonth,
+  isSameYear,
   startOfWeek,
   endOfWeek,
 } from 'date-fns';
@@ -29,3 +33,12 @@ export const getWeekRange = (date) => ({
   start: startOfWeek(date, { weekStartsOn: 1 }),
   end: endOfWeek(date, { weekStartsOn: 1 }),
 });
+
+const SAME_PERIOD = {
+  DAY: isSameDay,
+  WEEK: (a, b) => isSameWeek(a, b, { weekStartsOn: 1 }),
+  MONTH: isSameMonth,
+  YEAR: isSameYear,
+};
+
+export const isSamePeriod = (period, a, b) => SAME_PERIOD[period](a, b);

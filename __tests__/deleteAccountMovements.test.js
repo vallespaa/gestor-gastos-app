@@ -32,6 +32,7 @@ import {
 
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => require('./helpers/openScreen').navigation.current,
+  useFocusEffect: jest.requireActual('@react-navigation/native').useFocusEffect,
 }));
 jest.mock(
   'react-native-safe-area-context',
