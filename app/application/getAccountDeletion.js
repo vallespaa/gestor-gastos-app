@@ -5,7 +5,7 @@ import {
   moveMovements,
   removeMovements,
 } from '../domain/movements/reassignMovements';
-import { readForAccountDeletion } from './readForAccountDeletion';
+import { readForAccountDeletion } from './readAccountsAndMovements';
 
 // Lo que hay que saber antes de borrar una cuenta: cuántos movimientos tiene y
 // cómo quedarían los saldos con cada opción. No escribe nada. `version` se pasa

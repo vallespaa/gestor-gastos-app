@@ -16,6 +16,12 @@ export default class AccountRepository {
     throw new Error('deleteAndReplaceMovements() not implemented');
   }
 
+  // Sustituye las tres listas enteras sin tocar las cuentas, o no cambia nada si
+  // falla.
+  async replaceMovements({ transactions, transfers, adjustments }) {
+    throw new Error('replaceMovements() not implemented');
+  }
+
   async update(updatedAccount) {
     throw new Error('update() not implemented');
   }

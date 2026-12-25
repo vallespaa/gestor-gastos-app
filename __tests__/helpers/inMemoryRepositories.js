@@ -41,6 +41,10 @@ export class InMemoryAccountRepository extends inMemory(AccountRepository) {
 
   async deleteAndReplaceMovements(id, lists) {
     await super.delete(id);
+    await this.replaceMovements(lists);
+  }
+
+  async replaceMovements(lists) {
     Object.entries(this.movements).forEach(([key, repository]) => {
       repository.items = lists[key];
     });

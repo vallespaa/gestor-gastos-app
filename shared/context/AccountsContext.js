@@ -7,10 +7,13 @@ import { getAllAccounts } from '../../app/application/getAllAccounts';
 import { createAccount } from '../../app/application/createAccount';
 import { deleteAccount } from '../../app/application/deleteAccount';
 import { getAccountDeletion as getAccountDeletionUseCase } from '../../app/application/getAccountDeletion';
+import { getOrphanMovements as getOrphanMovementsUseCase } from '../../app/application/getOrphanMovements';
+import { resolveOrphanMovements as resolveOrphanMovementsUseCase } from '../../app/application/resolveOrphanMovements';
 import { updateAccount } from '../../app/application/updateAccount';
+import { summarizeOrphans } from '../../app/domain/movements/orphanMovements';
 import { useFinancial } from './FinancialContext';
 import { saveAndReload, saveAndReloadTogether } from './saveAndReload';
-import { useStoredList } from './useStoredList';
+import { LOAD_STATUS, combineLoads, useStoredList } from './useStoredList';
 
 const AccountsContext = createContext();
 
@@ -32,8 +35,8 @@ export const AccountsProvider = ({ children }) => {
     retry,
     reload: loadAccounts,
   } = useStoredList(() => getAllAccounts(repository));
-  const { reloadTransactions, reloadTransfers, reloadAdjustments } =
-    useFinancial();
+  const financial = useFinancial();
+  const { reloadTransactions, reloadTransfers, reloadAdjustments } = financial;
 
   function getAccountById(id) {
     if (!id) {
@@ -62,6 +65,26 @@ export const AccountsProvider = ({ children }) => {
       loadAccounts,
     );
 
+  // MOVIMIENTOS SIN CUENTA
+
+  // Cuántos son y cuánto suman, o null si faltan datos por cargar: sin las
+  // cuentas, todos los movimientos parecerían no tenerla.
+  const isReady =
+    combineLoads({ status }, financial).status === LOAD_STATUS.READY;
+  const orphans = isReady ? summarizeOrphans({ ...financial, accounts }) : null;
+
+  // Qué pasaría al resolverlos, según lo guardado en este momento
+  const getOrphanMovements = () => getOrphanMovementsUseCase(repositories);
+
+  // Moverlos a una cuenta o borrarlos
+  const resolveOrphanMovements = (choice) =>
+    saveAndReloadTogether(
+      () => resolveOrphanMovementsUseCase(repositories, choice),
+      reloadTransactions,
+      reloadTransfers,
+      reloadAdjustments,
+    );
+
   // Editar una cuenta
   const editAccount = (updatedAccount) =>
     saveAndReload(
@@ -79,6 +102,9 @@ export const AccountsProvider = ({ children }) => {
         addAccount,
         getAccountDeletion,
         removeAccount,
+        orphans,
+        getOrphanMovements,
+        resolveOrphanMovements,
         editAccount,
       }}
     >
