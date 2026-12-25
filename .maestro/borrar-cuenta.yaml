@@ -1,24 +1,11 @@
-# Una cuenta con movimientos no se borra. Una que solo tiene saldo sí, tras
-# confirmar, y su saldo no vuelve al reabrir la app.
+# Al borrar una cuenta con movimientos se pueden borrar con ella, sin cambiar el
+# saldo de las demás, o mover a otra. Las dos cosas siguen al reabrir la app.
 appId: host.exp.exponent
 name: Borrar cuentas
 ---
 - runFlow: comun/abrir-limpia.yaml
 - runFlow: comun/anadir-gasto.yaml
 - runFlow: comun/ir-a-cuentas.yaml
-- tapOn: 'Tarjeta'
-- tapOn: 'Eliminar cuenta'
-- tapOn: '(?i)eliminar'
-- assertVisible: 'No se puede eliminar'
-- assertVisible: 'Esta cuenta tiene transacciones asociadas.*'
-- takeScreenshot: cuenta-en-uso
-- tapOn: 'OK'
-# Con `back`, la pulsación se pierde si el aviso aún se está cerrando.
-- tapOn: 'Navigate up'
-- assertVisible: 'TOTAL:'
-- assertVisible:
-    id: 'saldo-Tarjeta'
-    text: '-12\.50 €'
 - tapOn: 'Efectivo'
 - tapOn: 'Balance'
 - eraseText
@@ -27,24 +14,81 @@ name: Borrar cuentas
 - tapOn: 'Guardar cuenta'
 - assertVisible: 'Cuenta actualizada correctamente'
 - tapOn: 'OK'
+- tapOn: 'Nueva transferencia'
+- tapOn: 'Cantidad \(€\)'
+- inputText: '10,25'
+- hideKeyboard
+- tapOn:
+    id: 'cuenta-origen'
+- tapOn: 'Tarjeta'
+- tapOn:
+    id: 'cuenta-destino'
+- tapOn: 'Efectivo'
+- tapOn: '(?i)agregar'
+- assertVisible:
+    id: 'saldo-Tarjeta'
+    text: '-22\.75 €'
 - assertVisible:
     id: 'saldo-Efectivo'
-    text: '100\.00 €'
-- assertVisible: '87\.50 €'
-- tapOn: 'Efectivo'
+    text: '110\.25 €'
+
+# El botón «atrás» cancela.
+- tapOn: 'Tarjeta'
 - tapOn: 'Eliminar cuenta'
-- assertVisible: '¿Estás seguro que deseas eliminar esta cuenta.*'
-- tapOn: '(?i)eliminar'
+- assertVisible: 'La cuenta tiene 2 movimientos y un saldo de -22\.75 €\.'
+- tapOn: 'Borrar los movimientos'
+- assertVisible: 'El total pasa de 87\.50 € a 110\.25 €\.'
+- takeScreenshot: borrar-movimientos
+- back
+- assertNotVisible: 'El total pasa.*'
+- assertVisible: 'Editar Cuenta'
+
+# Borrar
+- tapOn: 'Eliminar cuenta'
+- tapOn: 'Borrar los movimientos'
+- tapOn: 'Borrar todo y eliminar la cuenta'
 - assertVisible: 'Cuenta eliminada correctamente'
 - tapOn: 'OK'
 - assertVisible: 'TOTAL:'
-- assertNotVisible: 'Efectivo'
-- assertVisible: 'Tarjeta'
-- assertNotVisible: '87\.50 €'
+- assertNotVisible: 'Tarjeta'
+- assertVisible:
+    id: 'saldo-Efectivo'
+    text: '110\.25 €'
+
+# Mover
+- tapOn: 'Nueva cuenta'
+- tapOn: 'Ej: Cuenta corriente, Ahorros\.\.\.'
+- inputText: 'Ahorro'
+- tapOn: 'Balance'
+- eraseText
+- inputText: '5'
+- hideKeyboard
+- tapOn: 'Guardar cuenta'
+- assertVisible: 'Cuenta creada correctamente'
+- tapOn: 'OK'
+- tapOn: 'Ahorro'
+- tapOn: 'Eliminar cuenta'
+- assertVisible: 'La cuenta tiene 1 movimiento y un saldo de 5\.00 €\.'
+- tapOn: 'Mover a otra cuenta'
+- tapOn: 'Efectivo.*'
+- assertVisible: 'Efectivo pasa de 110\.25 € a 115\.25 €\.'
+- assertVisible: 'El total sigue en 115\.25 €\.'
+- takeScreenshot: mover-movimientos
+- tapOn: 'Mover y eliminar la cuenta'
+- assertVisible: 'Cuenta eliminada correctamente'
+- tapOn: 'OK'
+- assertVisible: 'TOTAL:'
+- assertNotVisible: 'Ahorro'
+- assertVisible:
+    id: 'saldo-Efectivo'
+    text: '115\.25 €'
+
 - runFlow: comun/reabrir.yaml
-- assertVisible: '-12\.50€'
+- assertVisible: '115\.25€'
 - tapOn: 'Show navigation menu'
 - tapOn: 'Lista'
-- assertVisible: 'Alimentación'
-- assertNotVisible: '100\.00€'
-- takeScreenshot: cuenta-borrada
+- assertVisible: '100\.00€'
+- assertVisible: '10\.25€'
+- assertVisible: '5\.00€'
+- assertNotVisible: 'Alimentación'
+- takeScreenshot: cuentas-borradas

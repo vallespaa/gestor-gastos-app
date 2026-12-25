@@ -46,10 +46,25 @@ Guardar tiene dos pasos: escribir el cambio y volver a leer los datos para mostr
 
 ## Borrar
 
-- Al confirmar el borrado de una cuenta o de una categoría se comprueba lo que hay guardado en ese momento, no lo que hay en pantalla. Si está en uso, o no se puede comprobar, no se borra y se explica.
+- Al borrar una cuenta o una categoría se mira lo que hay guardado en ese momento, no lo que hay en pantalla. Si no se puede leer, no se borra y se explica.
   **Por qué:** la pantalla puede no haber cargado, o estar desfasada, y un movimiento sin cuenta descuadra los saldos.
-- Una cuenta se borra junto con sus ajustes. Si falla, siguen los dos.
-  **Por qué:** quedarse sin los ajustes dejaría la cuenta con otro saldo. En iOS y en web hay una excepción, descrita en [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
+- Una categoría en uso no se borra.
+
+### Una cuenta con movimientos
+
+Sus movimientos son las transacciones, las transferencias y los ajustes. La app pregunta si moverlos a otra cuenta o borrarlos, y antes de confirmar dice cuántos son y cómo quedan los saldos. El total es el de «Cuentas»: la suma de sus saldos.
+
+- **Mover:** solo cambia la cuenta de cada movimiento; el total queda igual. Las transferencias entre las dos cuentas se quitan.
+  **Por qué:** serían de una cuenta a sí misma, y entre las dos suman 0.
+- **Borrar:** cada transferencia con otra cuenta deja en ella un ajuste con el mismo efecto y la misma fecha. Se pierde su nota.
+  **Por qué:** sin él, borrar una cuenta cambiaría el saldo de las demás. Es uno por transferencia para que la lista siga diciendo cuándo cambió.
+- Los ajustes de 0 € no cuentan como movimientos, y se van con la cuenta. Si no hay otros, basta con confirmar.
+  **Por qué:** los guardaban versiones anteriores en cuentas sin usar, y no cambian ningún saldo.
+- Si algo de lo guardado cambia entre la pregunta y la confirmación, aunque sea de otra cuenta, no se borra nada y se vuelve a preguntar.
+  **Por qué:** se habría confirmado con otros números.
+- O se guarda todo o no cambia nada. En iOS y en web hay una excepción, descrita en [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
+- Los saldos nuevos aparecen todos a la vez, cuando se han leído todas las listas.
+  **Por qué:** con unas listas nuevas y otras viejas, el saldo sería falso.
 
 ## Reintentar
 
