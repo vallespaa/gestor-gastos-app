@@ -53,10 +53,11 @@ function Destination({ account, isSelected, onPress, disabled }) {
       onPress={onPress}
       disabled={disabled}
     >
-      <Text style={styles.destinationName} numberOfLines={1}>
-        {account.name}
+      {/* Sin recortar: dos nombres parecidos no se distinguirían */}
+      <Text style={styles.destinationName}>{account.name}</Text>
+      <Text style={[styles.text, styles.destinationBalance]}>
+        {euros(account.balance)}
       </Text>
-      <Text style={styles.text}>{euros(account.balance)}</Text>
     </Pressable>
   );
 }
@@ -259,9 +260,9 @@ const styles = StyleSheet.create({
   },
   destination: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: SPACING.md,
+    columnGap: SPACING.md,
     padding: SPACING.md,
     borderRadius: BORDER_RADIUS.md,
     borderWidth: 1,
@@ -276,6 +277,9 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     fontWeight: '600',
     color: COLORS.black,
+  },
+  destinationBalance: {
+    marginLeft: 'auto',
   },
   button: {
     paddingVertical: SPACING.md,
