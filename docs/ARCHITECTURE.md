@@ -23,7 +23,8 @@ ui/ (screens, components, hooks)
 - `shared/styles/global.js` — design tokens. `shared/constants/constants.js` — category icons (Ionicons) and color palette.
 - `ui/navigation/` — `RootNavigator` (native stack) containing `DrawerNavigator` (initial route `Mes`, settings at the bottom).
 - `ui/features/<feature>/` — screens plus their own `components/`, `hooks/`, `utils/`.
-- `ui/components/`, `ui/hooks/` — shared UI pieces. `useSaveMovement` saves transactions and transfers: warnings and no double save.
+- `ui/components/`, `ui/hooks/` — shared UI pieces. `useSaveMovement` saves transactions and transfers: warnings and no double save. `useFormLock` is the lock that saving and deleting share in the account and category forms.
+- `ui/utils/askToDelete.js` — the native question before deleting; resolves with the first answer only.
 - `docs/behavior/` — what the app does and why, in Spanish, one file per area.
 - `.maestro/`, `scripts/e2e.sh` — end-to-end flows on Android and the script that runs them (`npm run e2e`).
 

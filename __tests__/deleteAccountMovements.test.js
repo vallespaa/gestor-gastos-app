@@ -343,7 +343,7 @@ describe('asking', () => {
     await resetStorage(unused);
     await ask();
     expect(Alert.alert.mock.calls[0][2]).toEqual([
-      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Cancelar', style: 'cancel', onPress: expect.any(Function) },
       {
         text: 'Eliminar',
         style: 'destructive',

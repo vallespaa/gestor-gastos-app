@@ -24,6 +24,7 @@ Run it in the background: it takes longer than a normal command timeout. Exit co
 | `transferencia` | A transfer of 10,25 moves money and keeps the total |
 | `detalle` | A transaction edited and deleted from its detail closes it, and both changes survive a restart |
 | `borrar-cuenta` | An account is deleted with its movements, keeping the balance of the others, or after moving them; back cancels, and both survive a restart |
+| `doble-pulsacion` | Double taps on save and delete in an account and a category do it once, and cancelling the question unlocks the form. The second tap arrives after the button is disabled, so the instant lock is only proved in `pressTwice.test.js` |
 | `importes` | A balance typed as `1.234,56` is saved as such, and `1.234` shows the native alert and stores nothing |
 | `filtro` | Swiping the chips does not open the drawer; the filter resets on restart |
 

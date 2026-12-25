@@ -39,16 +39,19 @@ Guardar tiene dos pasos: escribir el cambio y volver a leer los datos para mostr
 - **Por qué se espera a la lectura antes de cerrar:** si no, se verían por un momento los saldos antiguos.
 - Si mientras tanto empieza otra lectura, por ejemplo al pulsar «Reintentar», se espera a la más reciente y el aviso depende solo de ella.
   **Por qué:** es la que decide lo que se ve en pantalla.
-- Una cuenta y su saldo se guardan por separado. Si solo falla el saldo, el aviso lo dice y se vuelve atrás; se corrige abriendo la cuenta.
+- Una cuenta y su saldo se guardan por separado. Si solo falla el saldo, el aviso lo dice, no se puede volver a guardar y se vuelve atrás; se corrige abriendo la cuenta.
   **Por qué:** la cuenta ya existe, y repetir el alta diría que el nombre está repetido.
-- Mientras se guarda una transacción o una transferencia, y mientras se cierra su formulario, no se puede volver a guardar.
-  **Por qué:** dos toques seguidos guardarían dos.
+- Mientras se guarda, y mientras se cierra el formulario, no se puede volver a guardar. Vale para transacciones, transferencias, cuentas y categorías.
+  **Por qué:** dos toques seguidos guardarían dos movimientos, o sumarían dos veces el cambio de saldo de una cuenta.
+- En el formulario de una cuenta o de una categoría, guardar y eliminar se excluyen: mientras se guarda no se puede eliminar, y desde que se pregunta si eliminar no se puede guardar. Si se cancela o algo falla, se puede volver a usar.
+  **Por qué:** se guardaría algo que se está borrando, como el saldo de una cuenta que ya no existe.
 
 ## Borrar
 
 - Al borrar una cuenta o una categoría se mira lo que hay guardado en ese momento, no lo que hay en pantalla. Si no se puede leer, no se borra y se explica.
   **Por qué:** la pantalla puede no haber cargado, o estar desfasada, y un movimiento sin cuenta descuadra los saldos.
 - Una categoría en uso no se borra.
+- Cada pregunta admite una sola respuesta: confirmar dos veces borra una, y con el borrado en marcha ya no se puede cancelar.
 
 ### Una cuenta con movimientos
 
