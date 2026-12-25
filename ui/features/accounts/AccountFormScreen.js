@@ -13,6 +13,7 @@ export default function AccountFormScreen({ navigation, route }) {
   const {
     accountName,
     balance,
+    balanceAmount,
     balanceLoad,
     isLoading,
     isEditing,
@@ -37,7 +38,7 @@ export default function AccountFormScreen({ navigation, route }) {
           <Text style={styles.sectionTitle}>Vista previa</Text>
           <AccountCard
             account={{ name: accountName || 'Nombre de cuenta' }}
-            balance={balance === null ? null : balance || 0}
+            balance={balanceAmount}
           />
         </View>
 

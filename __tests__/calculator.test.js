@@ -64,22 +64,117 @@ describe('formatAmount', () => {
 });
 
 describe('parseAmount', () => {
-  it('accepts a comma or a dot as the decimal separator', () => {
-    expect(parseAmount('12,5')).toBe(12.5);
-    expect(parseAmount('12.5')).toBe(12.5);
-    expect(parseAmount(' 7 ')).toBe(7);
+  const AMBIGUOUS = (text, ...options) =>
+    `«${text}» se puede leer de dos formas. Escribe ${options.join(' o ')}.`;
+  const DECIMALS = 'Escribe el importe con dos decimales como mucho.';
+  const TOO_BIG = 'El importe es demasiado grande.';
+
+  it.each([
+    ['1234', 1234],
+    ['1234,5', 1234.5],
+    ['1234.56', 1234.56],
+    [',5', 0.5],
+    ['5,', 5],
+    ['0', 0],
+    ['1.234,56', 1234.56],
+    ['1,234.56', 1234.56],
+    ['1 234,56', 1234.56],
+    ['1\u00a0234,56', 1234.56],
+    ['1\u202f234,56', 1234.56],
+    ['1 234', 1234],
+    ['1.234.567', 1234567],
+    ['1,234,567', 1234567],
+    ['1.234.567,89', 1234567.89],
+    ['01.234,56', 1234.56],
+    ['1.234,56 €', 1234.56],
+    ['1.234,56\u00a0€', 1234.56],
+    ['€ 1.234,56', 1234.56],
+    ['  1.234,56  ', 1234.56],
+    ['999.999.999.999,99', 999999999999.99],
+    ['1.000.000.000.000', 1e12],
+  ])('reads "%s" as %d', (text, value) => {
+    expect(parseAmount(text)).toEqual({ value });
   });
 
-  it('rounds to cents', () => {
-    expect(parseAmount('1,005')).toBe(1.01);
-    expect(parseAmount('0,333')).toBe(0.33);
+  it.each([
+    ['1.234', AMBIGUOUS('1.234', '1234', '1,23')],
+    ['1,234', AMBIGUOUS('1,234', '1234', '1,23')],
+    ['12.300 €', AMBIGUOUS('12.300', '12300', '12,30')],
+    ['01.234', AMBIGUOUS('01.234', '1234', '1,23')],
+    ['1,005', AMBIGUOUS('1,005', '1005', '1,00')],
+    ['0,333', DECIMALS],
+    ['1,0055', DECIMALS],
+    ['1234,567', DECIMALS],
+    ['1.234,567', DECIMALS],
+    ['1,234.567', DECIMALS],
+    ['1.000.000.000.000,01', TOO_BIG],
+    ['99999999999999999,99', TOO_BIG],
+  ])('refuses "%s" and explains why', (text, warning) => {
+    expect(parseAmount(text)).toEqual({ value: null, warning });
   });
 
-  it('returns null for empty or malformed input', () => {
-    expect(parseAmount('')).toBeNull();
-    expect(parseAmount('abc')).toBeNull();
-    expect(parseAmount('12abc')).toBeNull();
-    expect(parseAmount('1,2,3')).toBeNull();
-    expect(parseAmount('1.234,5')).toBeNull();
+  it.each([
+    '12.34,5',
+    '1.23.45',
+    '1,2,3',
+    '1.234.56',
+    '1234.567,89',
+    '0.123.456',
+    '12 34',
+    '12\t345',
+    '12\n345',
+    'abc',
+    '12abc34',
+    '1e5',
+    '12-5',
+    '50/2',
+    '1234,56-',
+    '€ 5 €',
+    '5 EUR',
+    '€',
+    '.',
+    '',
+    '  ',
+    '-5',
+    '−5',
+    '+5',
+  ])('refuses "%s"', (text) => {
+    expect(parseAmount(text)).toEqual({ value: null });
+  });
+
+  describe('with a sign', () => {
+    const parse = (text) => parseAmount(text, { signed: true });
+
+    it.each([
+      ['-1.234,56', -1234.56],
+      ['−1.234,56', -1234.56],
+      ['-1.234,56 €', -1234.56],
+      ['+5', 5],
+      ['5', 5],
+      ['-0', 0],
+      ['-1.000.000.000.000', -1e12],
+    ])('reads "%s" as %d', (text, value) => {
+      expect(parse(text)).toEqual({ value });
+    });
+
+    it.each(['-', '+', '.', '-.', '--5', '5-', '12-5'])(
+      'refuses "%s"',
+      (text) => {
+        expect(parse(text)).toEqual({ value: null });
+      },
+    );
+
+    it('refuses a negative amount over the maximum', () => {
+      expect(parse('-1.000.000.000.000,01')).toEqual({
+        value: null,
+        warning: TOO_BIG,
+      });
+    });
+
+    it('keeps the sign in the explanation', () => {
+      expect(parse('−1.234').warning).toBe(
+        AMBIGUOUS('−1.234', '-1234', '-1,23'),
+      );
+    });
   });
 });

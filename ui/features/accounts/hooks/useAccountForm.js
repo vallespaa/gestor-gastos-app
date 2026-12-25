@@ -5,7 +5,9 @@ import { useFinancial } from '../../../../shared/context/FinancialContext';
 import { LOAD_STATUS } from '../../../../shared/context/useStoredList';
 import { DeletionBlockedError } from '../../../../app/domain/errors/DeletionBlockedError';
 import { ValidationError } from '../../../../app/domain/errors/ValidationError';
+import { roundAsShown } from '../../../../shared/utils/calculator';
 import { getBalanceDifference } from '../utils/getBalanceDifference';
+import { parseBalance } from '../utils/parseBalance';
 
 export function useAccountForm(editingAccount, navigation) {
   const { addAccount, editAccount, removeAccount } = useAccounts();
@@ -19,7 +21,12 @@ export function useAccountForm(editingAccount, navigation) {
   const [typedBalance, setTypedBalance] = useState(null);
   const currentBalance = isEditing ? getAccountBalance(editingAccount.id) : 0;
   const balance =
-    currentBalance === null ? null : (typedBalance ?? currentBalance);
+    currentBalance === null
+      ? null
+      : (typedBalance ?? String(roundAsShown(currentBalance)));
+  // Sin importe (null) si no se conoce el balance o el texto no es válido
+  const { value: balanceAmount, warning: balanceWarning } =
+    balance === null ? { value: null } : parseBalance(balance);
   const balanceLoad = {
     status: isEditing ? status : LOAD_STATUS.READY,
     retry,
@@ -54,16 +61,20 @@ export function useAccountForm(editingAccount, navigation) {
   const handleSave = async () => {
     const goBackButton = [{ text: 'OK', onPress: () => navigation.goBack() }];
 
-    // Se calcula al guardar para que siempre parta del balance real
-    const difference =
-      typedBalance === null || currentBalance === null
-        ? 0
-        : getBalanceDifference(typedBalance, currentBalance);
+    const isBalanceTyped = typedBalance !== null && currentBalance !== null;
 
-    if (difference === null) {
-      Alert.alert('Error', 'El balance no es un número válido');
+    if (isBalanceTyped && balanceAmount === null) {
+      Alert.alert(
+        'Error',
+        balanceWarning ?? 'El balance no es un número válido',
+      );
       return;
     }
+
+    // Se calcula al guardar para que siempre parta del balance real
+    const difference = isBalanceTyped
+      ? getBalanceDifference(balanceAmount, currentBalance)
+      : 0;
 
     setIsLoading(true);
     let isAccountSaved = false;
@@ -124,6 +135,7 @@ export function useAccountForm(editingAccount, navigation) {
   return {
     accountName,
     balance,
+    balanceAmount,
     balanceLoad,
     isLoading,
     isEditing,

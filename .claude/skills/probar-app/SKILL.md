@@ -24,6 +24,7 @@ Run it in the background: it takes longer than a normal command timeout. Exit co
 | `transferencia` | A transfer of 10,25 moves money and keeps the total |
 | `detalle` | A transaction edited and deleted from its detail closes it, and both changes survive a restart |
 | `borrar-cuenta` | An account in use is not deleted; one with only a balance is, after confirming, and its balance does not come back |
+| `importes` | A balance typed as `1.234,56` is saved as such, and `1.234` shows the native alert and stores nothing |
 | `filtro` | Swiping the chips does not open the drawer; the filter resets on restart |
 
 ## After a UI change

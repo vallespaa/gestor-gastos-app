@@ -14,7 +14,7 @@ import { useSaveMovement } from '../../../hooks/useSaveMovement';
 import CategoryPicker from '../../../components/CategoryPicker';
 import AccountPicker from '../../../components/AccountPicker';
 import DateSelector from '../../../components/DateSelector';
-import { parseAmount } from '../../../../shared/utils/calculator';
+import { parseAmount, roundAsShown } from '../../../../shared/utils/calculator';
 import Modal from 'react-native-modal';
 import { MaterialIcons } from '@expo/vector-icons';
 import {
@@ -56,7 +56,7 @@ export default function TransactionDetailModal({
     if (transaction) {
       setCategories(getCategories(transaction.type));
 
-      setAmount(String(transaction.amount).replace('.', ','));
+      setAmount(String(roundAsShown(transaction.amount)).replace('.', ','));
       setCategoryId(transaction.category);
       setAccountId(transaction.account);
       setDate(new Date(transaction.date));
@@ -70,9 +70,9 @@ export default function TransactionDetailModal({
     const category = getCategoryById(categoryId);
     const account = getAccountById(accountId);
 
-    const parsedAmount = parseAmount(amount);
+    const { value: parsedAmount, warning } = parseAmount(amount);
     if (parsedAmount === null || parsedAmount <= 0) {
-      alert('Por favor ingresa una cantidad válida.');
+      alert(warning ?? 'Por favor ingresa una cantidad válida.');
       return;
     }
 

@@ -1,0 +1,31 @@
+# Un balance con separador de miles se guarda bien, y uno ambiguo avisa y no
+# guarda nada.
+appId: host.exp.exponent
+name: Balance con separador de miles
+---
+- runFlow: comun/abrir-limpia.yaml
+- runFlow: comun/ir-a-cuentas.yaml
+- tapOn: 'Efectivo'
+- tapOn: 'Balance'
+- eraseText
+- inputText: '1.234,56'
+- hideKeyboard
+- assertVisible: '1234\.56 €'
+- tapOn: 'Guardar cuenta'
+- assertVisible: 'Cuenta actualizada correctamente'
+- tapOn: 'OK'
+- assertVisible:
+    id: 'saldo-Efectivo'
+    text: '1234\.56 €'
+- tapOn: 'Efectivo'
+- tapOn: 'Balance'
+- eraseText
+- inputText: '1.234'
+- hideKeyboard
+- tapOn: 'Guardar cuenta'
+- assertVisible: '«1\.234» se puede leer de dos formas\. Escribe 1234 o 1,23\.'
+- takeScreenshot: balance-ambiguo
+- tapOn: 'OK'
+- assertVisible: '1\.234'
+- runFlow: comun/reabrir.yaml
+- assertVisible: '1234\.56€'
