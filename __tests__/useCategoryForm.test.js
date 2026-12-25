@@ -3,6 +3,7 @@ import { createCategory } from '../app/application/createCategory';
 import { updateCategory } from '../app/application/updateCategory';
 import Category from '../app/domain/entities/Category';
 import { useCategories } from '../shared/context/CategoriesContext';
+import { CATEGORY_COLORS, CATEGORY_ICONS } from '../shared/constants/constants';
 import { useCategoryForm } from '../ui/features/categories/hooks/useCategoryForm';
 import { mountHook } from './helpers/hookState';
 import { InMemoryCategoryRepository } from './helpers/inMemoryRepositories';
@@ -86,6 +87,28 @@ describe('useCategoryForm handleSave', () => {
     expect(Alert.alert.mock.calls).toEqual([
       ['Éxito', 'Categoría creada correctamente', expect.any(Array)],
     ]);
+  });
+
+  it('creates an expense with the first color and icon if none is chosen', async () => {
+    open();
+    render().setCategoryName('Viajes');
+    await render().handleSave();
+
+    expect(repo.items[2]).toMatchObject({
+      type: 'GASTOS',
+      color: CATEGORY_COLORS[0],
+      icon: CATEGORY_ICONS[0],
+    });
+  });
+
+  it('keeps what is not changed, and trims the name', async () => {
+    const salary = category('c3', 'Nómina', 'INGRESOS');
+    repo.items.push(salary);
+    open(salary);
+    render().setCategoryName(' Sueldo ');
+    await render().handleSave();
+
+    expect(repo.items[2]).toEqual({ ...salary, name: 'Sueldo' });
   });
 
   it('changes the color without clashing with itself', async () => {

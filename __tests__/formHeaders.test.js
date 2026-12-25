@@ -7,14 +7,14 @@ jest.mock('react', () => ({
   useLayoutEffect: (effect) => (mockEffect = effect),
 }));
 
-const saveButton = (useHeader, isLoading) => {
+const saveButton = (useHeader, isLoading, isEditing = false) => {
   const onSave = jest.fn();
   const navigation = { setOptions: jest.fn() };
   // eslint-disable-next-line react-hooks/rules-of-hooks -- see the useLayoutEffect stub
-  useHeader({ navigation, isEditing: false, isLoading, onSave });
+  useHeader({ navigation, isEditing, isLoading, onSave });
   mockEffect();
-  const { headerRight } = navigation.setOptions.mock.calls[0][0];
-  return { props: headerRight().props, onSave };
+  const { headerRight, headerTitle } = navigation.setOptions.mock.calls[0][0];
+  return { props: headerRight().props, onSave, headerTitle };
 };
 
 // The button must stay active without a name, or its warning is never shown.
@@ -28,4 +28,12 @@ describe.each([
     expect(props.onPress).toBe(onSave);
     expect(saveButton(useHeader, true).props.disabled).toBe(true);
   });
+});
+
+it.each([
+  ['account', useAccountFormHeader, 'Nueva Cuenta', 'Editar Cuenta'],
+  ['category', useCategoryFormHeader, 'Nueva Categoría', 'Editar Categoría'],
+])('the title of the %s form says what it does', (_, useHeader, add, edit) => {
+  expect(saveButton(useHeader, false).headerTitle).toBe(add);
+  expect(saveButton(useHeader, false, true).headerTitle).toBe(edit);
 });

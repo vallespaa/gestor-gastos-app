@@ -628,3 +628,28 @@ describe('a category', () => {
     expect(await stored('categories')).toEqual([]);
   });
 });
+
+// Not about pressing twice: what the two forms show.
+describe('the forms', () => {
+  it('only choose the type of a new category', async () => {
+    const isTypeShown = (screen) => screen.has('INGRESOS');
+    expect(isTypeShown(await openCategory())).toBe(true);
+    await closeScreens();
+    expect(isTypeShown(await openCategory(food))).toBe(false);
+  });
+
+  it('show an example until the account has a name', async () => {
+    const screen = await openAccount();
+    expect(screen.texts()).toContain('Nombre de cuenta');
+    await screen.type(ACCOUNT_NAME, 'Ahorro');
+    expect(screen.texts()).toContain('Ahorro');
+    expect(screen.texts()).not.toContain('Nombre de cuenta');
+  });
+
+  it('ask about the stored name, not the one being typed', async () => {
+    const screen = await openAccount(card);
+    await screen.type(ACCOUNT_NAME, 'Otra');
+    await screen.press(TRASH_ACCOUNT);
+    expect(screen.texts()).toContain('Eliminar «Tarjeta»');
+  });
+});
