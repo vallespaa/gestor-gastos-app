@@ -141,7 +141,7 @@ describe('useAccountForm handleSave: balance', () => {
 
   it('keeps the balance when the data loads after opening the form', async () => {
     openBeforeLoading(card);
-    expect(render().balance).toBe(100);
+    expect(render().balance).toBe('100');
     await save({ name: 'Banco' });
 
     expect(accounts.items[0].name).toBe('Banco');

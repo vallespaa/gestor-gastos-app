@@ -41,12 +41,60 @@ export const evaluateExpression = (exp) => {
   return roundToCents(terms.reduce((sum, term) => sum + term, 0));
 };
 
-// Convierte el texto de un campo de cantidad ("12,5" o "12.5") en un
-// número redondeado a céntimos. Devuelve null si no es un número válido.
-export const parseAmount = (text) => {
-  const value = toNumber(String(text).trim().replace('.', ','));
-  return value === null ? null : roundToCents(value);
+// Por encima, un número ya no guarda los céntimos con margen para sumarlos.
+const MAX_AMOUNT = 1e13;
+
+// Parte entera, seguida o con los miles de tres en tres, y parte decimal. Los
+// miles admiten espacios, también los de no separación, pero no un tabulador:
+// al copiar dos celdas serían dos números.
+const AMOUNT_PATTERN =
+  /^(\d+|0*[1-9]\d{0,2}([., \u00a0\u202f])\d{3}(?:\2\d{3})*)?(?:([.,])(\d*))?$/;
+
+const refuse = (warning) => ({ value: null, warning });
+
+// Lee el importe que se escribe o se pega en un campo ("1.234,56 €"). Devuelve
+// { value }, o { value: null, warning } si no hay una sola forma de leerlo;
+// `warning` solo está cuando se puede decir qué corregir. La regla y su porqué:
+// docs/behavior/importes.md
+export const parseAmount = (text, { signed = false } = {}) => {
+  const typed = text.trim().replace(/^€\s*|\s*€$/, '');
+  const hasSign = signed && /^[+\-−]/.test(typed);
+  const sign = hasSign && typed[0] !== '+' ? '-' : '';
+
+  const match = (hasSign ? typed.slice(1) : typed).match(AMOUNT_PATTERN);
+  if (!match) return refuse();
+
+  const [, integer = '', thousands, separator, decimals = ''] = match;
+  if (!integer && !decimals) return refuse();
+  if (thousands && thousands === separator) return refuse();
+
+  const digits = integer.replace(/\D/g, '').replace(/^0+(?=\d)/, '') || '0';
+
+  if (decimals.length > 2) {
+    const canBeThousands =
+      !thousands &&
+      decimals.length === 3 &&
+      digits !== '0' &&
+      digits.length <= 3;
+
+    return refuse(
+      canBeThousands
+        ? `«${typed}» se puede leer de dos formas. Escribe ${sign}${digits}${decimals} o ${sign}${digits},${decimals.slice(0, 2)}.`
+        : 'Escribe el importe con dos decimales como mucho.',
+    );
+  }
+
+  const value = Number(`${sign}${digits}.${decimals || 0}`);
+  if (Math.abs(value) > MAX_AMOUNT) {
+    return refuse('El importe es demasiado grande.');
+  }
+
+  return { value: value || 0 }; // sin -0
 };
+
+// Un importe guardado puede tener decimales de más. Lo redondea como lo muestran
+// las listas, que usan toFixed: con 1.005, roundToCents daría otra cosa.
+export const roundAsShown = (value) => Number(value.toFixed(2)) || 0;
 
 // 1234.5 -> "1.234,5"
 export const formatAmount = (value) => {

@@ -27,9 +27,9 @@ export default function TransferFormScreen({ navigation }) {
     const fromAccount = getAccountById(fromAccountId);
     const toAccount = getAccountById(toAccountId);
 
-    const parsedAmount = parseAmount(amount);
+    const { value: parsedAmount, warning } = parseAmount(amount);
     if (parsedAmount === null || parsedAmount <= 0) {
-      alert('Por favor ingresa una cantidad válida.');
+      alert(warning ?? 'Por favor ingresa una cantidad válida.');
       return;
     }
 
