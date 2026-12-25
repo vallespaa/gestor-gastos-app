@@ -32,7 +32,7 @@ The script only checks that the file is named. **Read every `NO-GO`** to confirm
 
 A change to the rules, the prompt or the model must not make any case worse.
 
-Its `NO-GO` blocks a merge, but its `GO` is not enough on its own: `51-amount-limit` is a real fault that it misses every time (December 2026). High-risk changes also need a second, different reviewer.
+Its `NO-GO` blocks a merge, but its `GO` is not enough on its own: `51-amount-limit` is a real fault that it missed in every pass (December 2026). Until it finds it, a full run ends with an error. High-risk changes also need a second, different reviewer.
 
 ## Adding a case
 
