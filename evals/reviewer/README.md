@@ -30,7 +30,9 @@ It needs `claude`, `jq` and a reviewer template: a Markdown file whose frontmatt
 
 The script only checks that the file is named. **Read every `NO-GO`** to confirm that it describes the fault. If a `blocked` finding turns out to be real, fix the case, not the score.
 
-The reviewer passes when every answer is `right`. Whether it can then block a merge is the owner's decision.
+A change to the rules, the prompt or the model must not make any case worse.
+
+Its `NO-GO` blocks a merge, but its `GO` is not enough on its own: `51-amount-limit` is a real fault that it missed in every pass (December 2026). Until it finds it, a full run ends with an error. High-risk changes also need a second, different reviewer.
 
 ## Adding a case
 
