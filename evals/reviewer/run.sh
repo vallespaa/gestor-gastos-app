@@ -11,7 +11,7 @@
 set -uo pipefail
 cd "$(dirname "$0")" || exit 2
 here=$PWD
-export TEMPLATE=${REVIEWER_TEMPLATE:-${XDG_CONFIG_HOME:-$HOME/.config}/herdr-core/templates/revisor.md}
+export TEMPLATE=${REVIEWER_TEMPLATE:-${XDG_CONFIG_HOME:-$HOME/.config}/herdr-core/templates/reviewer.md}
 
 die() { echo "reviewer evals: $*" >&2; exit 2; }
 
