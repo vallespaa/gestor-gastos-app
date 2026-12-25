@@ -9,6 +9,7 @@ let brokenKeys = new Set();
 let breakOnceWritten = new Set();
 let failingWrite = 0;
 let writes = 0;
+let heldWrites = {};
 
 const diskError = () => new Error('disk error');
 
@@ -18,6 +19,7 @@ export const resetStorage = async (data = {}) => {
   breakOnceWritten = new Set();
   failingWrite = 0;
   writes = 0;
+  heldWrites = {};
 
   AsyncStorage.getItem.mockImplementation(async (key) => {
     const onRead = nextReads[key]?.shift();
@@ -30,6 +32,7 @@ export const resetStorage = async (data = {}) => {
   AsyncStorage.multiSet.mockImplementation(async (pairs) => {
     writes += 1;
     if (writes === failingWrite) throw diskError();
+    await heldWrites[writes];
     await writeItems(pairs);
     pairs.forEach(([key]) => {
       if (breakOnceWritten.has(key)) brokenKeys.add(key);
@@ -85,7 +88,16 @@ export const failWriteNumber = (number) => {
   failingWrite = number;
 };
 export const stopFailingWrites = () => failWriteNumber(0);
+// Counts from the last reset. Nothing is written until it is released.
+export const holdWriteNumber = (number) => {
+  let release;
+  heldWrites[number] = new Promise((resolve) => (release = resolve));
+  return release;
+};
 export const countWrites = () => writes;
 
 export const storedText = (key) => readItem(key);
 export const stored = async (key) => JSON.parse(await storedText(key));
+// Changes what is stored behind the app's back. Not counted as a write.
+export const setStored = (key, value) =>
+  writeItems([[key, JSON.stringify(value)]]);
