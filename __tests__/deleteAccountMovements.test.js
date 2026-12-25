@@ -534,6 +534,17 @@ describe.each(choices)(
       expect(await everything()).toEqual(result);
     });
 
+    it('cannot be cancelled once it is running', async () => {
+      const screen = await ask();
+      await choose(screen);
+      const release = holdReadNumber('transfers', 1);
+      await screen.pressWithoutWaiting(confirm);
+      await pressBack(screen);
+      expect(isOpen(screen)).toBe(true);
+      await settle(release);
+      expect(alerts()).toEqual([DONE]);
+    });
+
     it.each(LISTS)(
       'is done if the %s cannot be read back, and retrying shows it all',
       async (key) => {
