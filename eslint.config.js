@@ -4,7 +4,13 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['dist/*', 'node_modules/*', 'android/*', 'ios/*'],
+    ignores: [
+      'dist/*',
+      'node_modules/*',
+      'android/*',
+      'ios/*',
+      '.claude/worktrees/*',
+    ],
   },
   ...expoConfig,
   {
