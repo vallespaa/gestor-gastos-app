@@ -109,7 +109,7 @@ function Question({ accountName, question, isBusy, onConfirm, onCancel }) {
       {choice === MOVEMENTS.MOVE && (
         <>
           <Text style={styles.text}>
-            Elige a qué cuenta pasan. Las transferencias entre las dos cuentas
+            Elige la cuenta de destino. Las transferencias entre las dos cuentas
             se quitan, porque el dinero queda en la misma.
           </Text>
           <ScrollView style={styles.destinations}>
