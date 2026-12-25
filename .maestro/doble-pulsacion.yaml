@@ -1,5 +1,6 @@
 # Tocar dos veces seguidas «Guardar» o «Eliminar» lo hace una sola vez, en
-# cuentas y en categorías.
+# cuentas y en categorías. No llega a pulsar antes de que la pantalla se
+# repinte: pasa también sin el bloqueo inmediato, que prueba pressTwice.test.js.
 appId: host.exp.exponent
 name: Doble pulsación
 ---
