@@ -249,6 +249,19 @@ describe('the balance', () => {
     expect(await stored('adjustments')).toEqual(adjustments);
   });
 
+  // Subtracting and adding large balances can give one cent more. The maximum
+  // must refuse the amounts with which that happens.
+  it.each([
+    ['999999999999,96', -999999999999.88, 999999999999.96],
+    ['9999999999999,96', -9999999999999.88, -9999999999999.88],
+  ])('typed as "%s" does not gain a cent', async (text, before, after) => {
+    await resetStorage({ ...data, adjustments: adjust(before) });
+    const screen = await openBalance();
+    await screen.type(BALANCE, text);
+    await screen.press(save);
+    expect(await saved()).toBe(after);
+  });
+
   it('of a new account can be pasted after the initial 0', async () => {
     const screen = await openScreen(AccountFormScreen);
     expect(screen.input(BALANCE).props.value).toBe('0');

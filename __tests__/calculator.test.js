@@ -90,7 +90,8 @@ describe('parseAmount', () => {
     ['1.234,56\u00a0€', 1234.56],
     ['€ 1.234,56', 1234.56],
     ['  1.234,56  ', 1234.56],
-    ['10.000.000.000.000', 1e13],
+    ['999.999.999.999,99', 999999999999.99],
+    ['1.000.000.000.000', 1e12],
   ])('reads "%s" as %d', (text, value) => {
     expect(parseAmount(text)).toEqual({ value });
   });
@@ -100,12 +101,13 @@ describe('parseAmount', () => {
     ['1,234', AMBIGUOUS('1,234', '1234', '1,23')],
     ['12.300 €', AMBIGUOUS('12.300', '12300', '12,30')],
     ['01.234', AMBIGUOUS('01.234', '1234', '1,23')],
+    ['1,005', AMBIGUOUS('1,005', '1005', '1,00')],
     ['0,333', DECIMALS],
     ['1,0055', DECIMALS],
     ['1234,567', DECIMALS],
     ['1.234,567', DECIMALS],
     ['1,234.567', DECIMALS],
-    ['10.000.000.000.000,01', TOO_BIG],
+    ['1.000.000.000.000,01', TOO_BIG],
     ['99999999999999999,99', TOO_BIG],
   ])('refuses "%s" and explains why', (text, warning) => {
     expect(parseAmount(text)).toEqual({ value: null, warning });
@@ -150,6 +152,7 @@ describe('parseAmount', () => {
       ['+5', 5],
       ['5', 5],
       ['-0', 0],
+      ['-1.000.000.000.000', -1e12],
     ])('reads "%s" as %d', (text, value) => {
       expect(parse(text)).toEqual({ value });
     });
@@ -160,6 +163,13 @@ describe('parseAmount', () => {
         expect(parse(text)).toEqual({ value: null });
       },
     );
+
+    it('refuses a negative amount over the maximum', () => {
+      expect(parse('-1.000.000.000.000,01')).toEqual({
+        value: null,
+        warning: TOO_BIG,
+      });
+    });
 
     it('keeps the sign in the explanation', () => {
       expect(parse('−1.234').warning).toBe(

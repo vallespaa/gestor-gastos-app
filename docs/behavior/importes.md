@@ -15,10 +15,10 @@ Cómo se lee el importe que se escribe o se pega en el balance de una cuenta, en
 | `1.234`, `1,234` | Avisa: puede ser 1234 o 1,23. El aviso dice cómo escribir cada uno |
 | `0,333`, `1234,567` | Avisa: más de dos decimales |
 | `12.34,5`, `1,2,3`, `12abc34`, `12-5`, `5 EUR` | Avisa: no es un importe |
-| Más de 10 billones (10.000.000.000.000) | Avisa: es demasiado grande |
+| Más de 1 billón (1.000.000.000.000), también en negativo | Avisa: es demasiado grande |
 
 - **Por qué no se redondean los decimales de más:** se guardaría un importe distinto del escrito.
-- **Por qué hay un máximo:** con números mayores, la app no puede guardar los céntimos exactos.
+- **Por qué hay un máximo:** con números mayores, cambiar un saldo puede guardar un céntimo de más.
 
 ## El signo y el campo vacío
 

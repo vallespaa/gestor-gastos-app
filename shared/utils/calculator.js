@@ -41,8 +41,9 @@ export const evaluateExpression = (exp) => {
   return roundToCents(terms.reduce((sum, term) => sum + term, 0));
 };
 
-// Por encima, un número ya no guarda los céntimos con margen para sumarlos.
-const MAX_AMOUNT = 1e13;
+// Con importes mayores, restar y sumar saldos puede dar un céntimo de más: con
+// 1e13 ya pasa al cambiar un saldo grande por otro de signo contrario.
+const MAX_AMOUNT = 1e12;
 
 // Parte entera, seguida o con los miles de tres en tres, y parte decimal. Los
 // miles admiten espacios, también los de no separación, pero no un tabulador:
