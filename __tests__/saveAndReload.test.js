@@ -11,8 +11,10 @@ import {
   breakReads,
   breakReadsOnceWritten,
   countWrites,
+  failNextRead,
   failWriteNumber,
   holdReadNumber,
+  holdReadNumberToFail,
   repairReads,
   resetStorage,
   stopFailingWrites,
@@ -346,6 +348,66 @@ describe('when it is saved but reading it back fails', () => {
         expect(screen.texts().filter((text) => text === shown)).not.toEqual([]);
       }
       if (hidden) expect(screen.texts()).not.toContain(hidden);
+    },
+  );
+});
+
+// The list had failed to load, so it can be retried while the read that follows
+// the save is still running. What the screen shows is what the retry reads.
+describe('when it is retried while reading back', () => {
+  const both = ['creating a transaction', 'creating a transfer'];
+  const orders = ['before', 'after'];
+  const allCases = both.flatMap((name) => orders.map((order) => [name, order]));
+
+  // Saving reads the list once; the second read is the one after it, and the
+  // third is the retry.
+  const saveAndRetry = async (name, order, holdSecond, holdThird) => {
+    const operation = operations[name];
+    failNextRead(operation.list);
+    const screen = await start(operation);
+    const endFirst = holdSecond(operation.list, 2);
+    const endRetry = holdThird(operation.list, 3);
+    await screen.pressWithoutWaiting(
+      name === 'creating a transfer' ? 'Agregar' : 'Guardar',
+    );
+    await screen.pressWithoutWaiting(RETRY);
+    expect(countWrites()).toBe(1);
+
+    const ends =
+      order === 'before' ? [endRetry, endFirst] : [endFirst, endRetry];
+    await settle(ends[0]);
+    await settle(ends[1]);
+    expect(await everything()).toEqual({ ...data, ...operation.result });
+    expect(screen.goBack).toHaveBeenCalledTimes(1);
+    return { screen, operation };
+  };
+
+  it.each(allCases)(
+    '%s does not warn if the retry went well, ending %s the first read',
+    async (name, order) => {
+      const { screen, operation } = await saveAndRetry(
+        name,
+        order,
+        holdReadNumberToFail,
+        holdReadNumber,
+      );
+      expect(alerts()).toEqual([]);
+      expect(screen.has(RETRY)).toBe(false);
+      expect(screen.texts()).toContain(operation.shown);
+    },
+  );
+
+  it.each(allCases)(
+    '%s warns if the retry failed, ending %s the first read',
+    async (name, order) => {
+      const { screen } = await saveAndRetry(
+        name,
+        order,
+        holdReadNumber,
+        holdReadNumberToFail,
+      );
+      expect(alerts()).toEqual([SAVED_NOT_LOADED]);
+      expect(screen.has(RETRY)).toBe(true);
     },
   );
 });
