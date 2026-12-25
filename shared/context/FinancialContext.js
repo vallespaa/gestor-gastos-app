@@ -10,10 +10,12 @@ import {
   getAllTransfers,
   getTransfersByAccount as getTransfersByAccountUseCase,
   createTransfer,
+  updateTransfer,
   deleteTransfer,
 } from '../../app/application/TransferUseCases';
 import { getAllAdjustments } from '../../app/application/getAllAdjustments';
 import { createAdjustment } from '../../app/application/createAdjustment';
+import { updateAdjustment } from '../../app/application/updateAdjustment';
 import { deleteAdjustment } from '../../app/application/deleteAdjustment';
 import { getAccountBalance as getStoredAccountBalance } from '../../app/domain/movements/getAccountBalance';
 import { saveAndReload } from './saveAndReload';
@@ -72,6 +74,10 @@ export const FinancialProvider = ({ children }) => {
   const removeTransfer = (id) =>
     saveAndReload(() => deleteTransfer(tfRepo, id), loadTransfers);
 
+  // Editar una transferencia
+  const editTransfer = (updatedTransfer) =>
+    saveAndReload(() => updateTransfer(tfRepo, updatedTransfer), loadTransfers);
+
   // Obtener transferencias de una cuenta
   const getTransfersByAccount = async (accountId) => {
     if (!accountId) {
@@ -89,6 +95,13 @@ export const FinancialProvider = ({ children }) => {
   // Eliminar un ajuste
   const removeAdjustment = (id) =>
     saveAndReload(() => deleteAdjustment(adjRepo, id), loadAdjustments);
+
+  // Editar un ajuste
+  const editAdjustment = (updatedAdjustment) =>
+    saveAndReload(
+      () => updateAdjustment(adjRepo, updatedAdjustment),
+      loadAdjustments,
+    );
 
   // Obtener ajustes de una cuenta
   function getAdjustmentsByAccount(accountId) {
@@ -133,9 +146,11 @@ export const FinancialProvider = ({ children }) => {
         editTransaction,
         addTransfer,
         removeTransfer,
+        editTransfer,
         getTransfersByAccount,
         addAdjustment,
         removeAdjustment,
+        editAdjustment,
         reloadTransactions: loadTransactions,
         reloadTransfers: loadTransfers,
         reloadAdjustments: loadAdjustments,

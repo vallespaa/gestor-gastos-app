@@ -5,6 +5,8 @@ import { useAccounts } from '../../../../shared/context/AccountsContext';
 import { LOAD_STATUS } from '../../../../shared/context/useStoredList';
 import LoadNotice from '../../../components/LoadNotice';
 import TransactionDetailModal from './TransactionDetailModal';
+import TransferDetailModal from './TransferDetailModal';
+import AdjustmentDetailModal from './AdjustmentDetailModal';
 import TransactionRow from './TransactionRow';
 import TransferRow from './TransferRow';
 import AdjustmentRow from './AdjustmentRow';
@@ -14,13 +16,14 @@ export default function TransactionsList({ sections, load, emptyMessage }) {
   const { getCategoryById } = useCategories();
   const { getAccountById } = useAccounts();
 
-  const [selectedTransaction, setSelectedTransaction] = useState(null);
-  const [modalVisible, setModalVisible] = useState(false);
-
-  const handlePress = (transaction) => {
-    setSelectedTransaction(transaction);
-    setModalVisible(true);
-  };
+  // La fila abierta. Cada detalle recibe solo las de su tipo.
+  const [selected, setSelected] = useState(null);
+  const close = () => setSelected(null);
+  const selectedOf = (source) =>
+    selected?.source === source ? selected : null;
+  const transaction = selectedOf('transaction');
+  const transfer = selectedOf('transfer');
+  const adjustment = selectedOf('adjustment');
 
   const renderItem = ({ item }) => {
     switch (item.source) {
@@ -31,7 +34,7 @@ export default function TransactionsList({ sections, load, emptyMessage }) {
             transaction={item}
             category={category}
             account={getAccountById(item.account)}
-            onPress={handlePress}
+            onPress={setSelected}
           />
         );
 
@@ -43,12 +46,19 @@ export default function TransactionsList({ sections, load, emptyMessage }) {
             transfer={item}
             fromAccount={fromAccount}
             toAccount={toAccount}
+            onPress={setSelected}
           />
         );
 
       case 'adjustment':
         const account = getAccountById(item.accountId);
-        return <AdjustmentRow adjustment={item} account={account} />;
+        return (
+          <AdjustmentRow
+            adjustment={item}
+            account={account}
+            onPress={setSelected}
+          />
+        );
 
       default:
         return null;
@@ -71,15 +81,22 @@ export default function TransactionsList({ sections, load, emptyMessage }) {
         <LoadNotice load={load} />
       )}
 
-      {/* Siempre montado: react-native-modal 13 falla al desmontarse en Android
+      {/* Siempre montados: react-native-modal 13 falla al desmontarse en Android
           (docs/KNOWN_ISSUES.md) */}
       <TransactionDetailModal
-        isVisible={modalVisible}
-        onClose={() => {
-          setModalVisible(false);
-          setSelectedTransaction(null);
-        }}
-        transaction={selectedTransaction}
+        isVisible={transaction !== null}
+        onClose={close}
+        transaction={transaction}
+      />
+      <TransferDetailModal
+        isVisible={transfer !== null}
+        onClose={close}
+        transfer={transfer}
+      />
+      <AdjustmentDetailModal
+        isVisible={adjustment !== null}
+        onClose={close}
+        adjustment={adjustment}
       />
     </View>
   );

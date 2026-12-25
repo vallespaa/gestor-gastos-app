@@ -1,5 +1,6 @@
 import Adjustment from '../app/domain/entities/Adjustment';
 import { createAdjustment } from '../app/application/createAdjustment';
+import { updateAdjustment } from '../app/application/updateAdjustment';
 import { deleteAdjustment } from '../app/application/deleteAdjustment';
 import { getAllAdjustments } from '../app/application/getAllAdjustments';
 import { InMemoryAdjustmentRepository } from './helpers/inMemoryRepositories';
@@ -23,7 +24,6 @@ const seeded = () =>
     new Adjustment(decrease),
   ]);
 
-// There is no updateAdjustment use case (see docs/KNOWN_ISSUES.md).
 describe('Adjustment use cases', () => {
   it('lists no adjustments when the repository is empty', async () => {
     expect(await getAllAdjustments(new InMemoryAdjustmentRepository())).toEqual(
@@ -46,6 +46,16 @@ describe('Adjustment use cases', () => {
     expect(stored[0]).toBeInstanceOf(Adjustment);
   });
 
+  it('updates only the adjustment with that id, with its own fields', async () => {
+    const repo = seeded();
+    // The list adds `source` to each row.
+    const row = { ...decrease, amount: -5, source: 'adjustment' };
+    await updateAdjustment(repo, row);
+    const stored = await repo.getAll();
+    expect(stored).toEqual([increase, { ...decrease, amount: -5 }]);
+    expect(stored[1]).toBeInstanceOf(Adjustment);
+  });
+
   it('deletes only the adjustment with the given id', async () => {
     const repo = seeded();
     await deleteAdjustment(repo, increase.id);
@@ -65,11 +75,20 @@ describe('Adjustment use cases', () => {
     ['a zero amount', { amount: 0 }],
     ['no account', { accountId: undefined }],
     ['no date', { date: undefined }],
-  ])('rejects creating an adjustment with %s', async (_, change) => {
-    const repo = new InMemoryAdjustmentRepository();
-    await expect(
-      createAdjustment(repo, { ...increase, ...change }),
-    ).rejects.toThrow();
-    expect(await repo.getAll()).toEqual([]);
-  });
+  ])(
+    'rejects creating or updating an adjustment with %s',
+    async (_, change) => {
+      const repo = new InMemoryAdjustmentRepository();
+      await expect(
+        createAdjustment(repo, { ...increase, ...change }),
+      ).rejects.toThrow();
+      expect(await repo.getAll()).toEqual([]);
+
+      const old = seeded();
+      await expect(
+        updateAdjustment(old, { ...increase, ...change }),
+      ).rejects.toThrow('Ajuste inválido');
+      expect(await old.getAll()).toEqual([increase, decrease]);
+    },
+  );
 });
