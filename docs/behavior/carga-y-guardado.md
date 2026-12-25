@@ -15,6 +15,15 @@ Qué hace la app al cargar, guardar, fallar y reintentar, y por qué. Lo actuali
 - Que no carguen los movimientos no impide añadir uno nuevo ni crear una cuenta con su saldo inicial.
   **Por qué:** para guardarlos no hace falta conocer los anteriores.
 
+## Movimientos sin cuenta o sin categoría
+
+- En la lista, un movimiento cuya cuenta falta o ya no existe pone «Sin cuenta» donde iría su nombre. Las transacciones, que no muestran la cuenta, lo añaden solo en ese caso.
+  **Por qué:** ese dinero no está en el saldo de ninguna cuenta, y ocultarlo o no decirlo impediría encontrarlo.
+- Una transacción sin categoría pone «Sin categoría», como en los resúmenes. Se puede abrir y asignarle una.
+- Estos textos solo salen cuando han cargado las cuentas y las categorías.
+  **Por qué:** antes no se sabe si faltan.
+- Mostrarlos no cambia lo guardado.
+
 ## Guardar
 
 Guardar tiene dos pasos: escribir el cambio y volver a leer los datos para mostrarlos. **Solo el primero decide si está guardado.**
@@ -28,6 +37,8 @@ Guardar tiene dos pasos: escribir el cambio y volver a leer los datos para mostr
 - **Por qué no se avisa de un fallo si solo falla la lectura:** al repetir se duplicaría el movimiento o se perdería el saldo inicial de la cuenta.
 - **Por qué avisan de más las transacciones y transferencias:** se cierran sin confirmar nada; sin el aviso, el error de carga parecería un fallo al guardar.
 - **Por qué se espera a la lectura antes de cerrar:** si no, se verían por un momento los saldos antiguos.
+- Si mientras tanto empieza otra lectura, por ejemplo al pulsar «Reintentar», se espera a la más reciente y el aviso depende solo de ella.
+  **Por qué:** es la que decide lo que se ve en pantalla.
 - Una cuenta y su saldo se guardan por separado. Si solo falla el saldo, el aviso lo dice y se vuelve atrás; se corrige abriendo la cuenta.
   **Por qué:** la cuenta ya existe, y repetir el alta diría que el nombre está repetido.
 - Mientras se guarda una transacción o una transferencia, y mientras se cierra su formulario, no se puede volver a guardar.

@@ -7,16 +7,33 @@ import {
   BORDER_RADIUS,
 } from '../../../../shared/styles/global';
 
-export default function TransactionRow({ transaction, category, onPress }) {
+export default function TransactionRow({
+  transaction,
+  category,
+  account,
+  onPress,
+}) {
   return (
     <Pressable
       onPress={() => onPress(transaction)}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={[styles.iconContainer, { backgroundColor: category.color }]}>
-        <Ionicons name={category.icon} size={20} color="white" />
+      <View
+        style={[
+          styles.iconContainer,
+          { backgroundColor: category?.color ?? COLORS.gray },
+        ]}
+      >
+        <Ionicons
+          name={category?.icon ?? 'help-outline'}
+          size={20}
+          color="white"
+        />
       </View>
-      <Text style={styles.label}>{category.name}</Text>
+      <View style={styles.texts}>
+        <Text style={styles.label}>{category?.name ?? 'Sin categoría'}</Text>
+        {!account && <Text style={styles.subText}>Sin cuenta</Text>}
+      </View>
       <Text
         style={[
           styles.amount,
@@ -48,10 +65,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 16,
   },
-  label: {
+  texts: {
     flex: 1,
+  },
+  label: {
     fontSize: FONT_SIZES.md,
     fontWeight: 'bold',
+  },
+  subText: {
+    fontSize: FONT_SIZES.sm,
+    color: COLORS.gray,
   },
   amount: {
     fontSize: FONT_SIZES.md,

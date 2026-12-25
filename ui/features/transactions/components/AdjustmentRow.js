@@ -13,7 +13,7 @@ export default function AdjustmentRow({ adjustment, account }) {
       <View style={[styles.iconContainer, { backgroundColor: COLORS.white }]}>
         <Ionicons name="pencil-outline" size={24} color={COLORS.black} />
       </View>
-      <Text style={styles.label}>{account.name}</Text>
+      <Text style={styles.label}>{account?.name ?? 'Sin cuenta'}</Text>
       <Text
         style={[
           styles.amount,

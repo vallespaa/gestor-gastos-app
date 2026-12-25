@@ -33,7 +33,7 @@ ui/ (screens, components, hooks)
 4. The repository reads the JSON array from its AsyncStorage key, modifies it and writes it back.
 5. The context reloads the full list and updates state.
 
-Steps 1 to 4 are the write and step 5 is a read: `saveAndReload(write, ...reloads)` keeps them apart. If the write fails, the context function throws and nothing is read again: it is not saved. If it resolves, the change is saved, even when reading it back fails: that list goes to the error status and the function returns `{ reloaded: false }`. Never catch the error of a write in a context, or lost data would look saved. A change to several lists passes all their reloads, with movements before accounts.
+Steps 1 to 4 are the write and step 5 is a read: `saveAndReload(write, ...reloads)` keeps them apart. If the write fails, the context function throws and nothing is read again: it is not saved. If it resolves, the change is saved, even when reading it back fails: that list goes to the error status and the function returns `{ reloaded: false }`. If a newer read of the list starts meanwhile, such as a retry, its result is the one that counts. Never catch the error of a write in a context, or lost data would look saved. A change to several lists passes all their reloads, with movements before accounts.
 
 Storage keys are one per entity, such as `'transactions'`, `'transfers'` and `'categories'`.
 
