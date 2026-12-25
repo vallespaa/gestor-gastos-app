@@ -3,6 +3,8 @@ import ThemedView from '../../components/ThemedView';
 import AccountCard from './components/AccountCard';
 import AccountNameInput from './components/AccountNameInput';
 import BalanceInput from './components/BalanceInput';
+import DeleteAccountModal from './components/DeleteAccountModal';
+import { useAccountDeletion } from './hooks/useAccountDeletion';
 import { useAccountForm } from './hooks/useAccountForm';
 import { useAccountFormHeader } from './hooks/useAccountFormHeader';
 import { COLORS, FONT_SIZES, SPACING } from '../../../shared/styles/global';
@@ -20,15 +22,15 @@ export default function AccountFormScreen({ navigation, route }) {
     setAccountName,
     setBalance,
     handleSave,
-    handleDelete,
   } = useAccountForm(editingAccount, navigation);
+  const deletion = useAccountDeletion(editingAccount, navigation);
 
   useAccountFormHeader({
     navigation,
     isEditing,
-    isLoading,
+    isLoading: isLoading || deletion.isBusy,
     onSave: handleSave,
-    onDelete: handleDelete,
+    onDelete: deletion.startDeletion,
   });
 
   return (
@@ -57,6 +59,14 @@ export default function AccountFormScreen({ navigation, route }) {
           />
         </View>
       </ScrollView>
+
+      <DeleteAccountModal
+        accountName={editingAccount?.name}
+        question={deletion.question}
+        isBusy={deletion.isBusy}
+        onConfirm={deletion.confirmDeletion}
+        onCancel={deletion.cancelDeletion}
+      />
     </ThemedView>
   );
 }

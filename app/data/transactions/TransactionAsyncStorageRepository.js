@@ -1,7 +1,7 @@
 import TransactionRepository from '../../domain/repositories/TransactionRepository';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const STORAGE_KEY = 'transactions';
+export const STORAGE_KEY = 'transactions';
 
 export default class TransactionAsyncStorageRepository extends TransactionRepository {
   async getAll() {

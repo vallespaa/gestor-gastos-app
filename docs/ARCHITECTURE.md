@@ -13,8 +13,9 @@ ui/ (screens, components, hooks)
 ## Directory map
 - `App.js`, `index.js` — entry; providers nest `FinancialProvider` → `AccountsProvider` → `CategoriesProvider` → `NavigationContainer`.
 - `app/domain/entities/` — `Account`, `Adjustment`, `Category`, `Transaction`, `Transfer` (classes with `isValid()` for what each one knows by itself, and `isIncome()`/`isExpense()` on transactions).
-- `app/domain/validation/` — rules for accounts and categories, including the unique name, which needs the stored list, and which movements stop an account from being deleted (`getAccountUsage`).
-- `app/domain/errors/` — `ValidationError` and `DeletionBlockedError`, whose Spanish message the forms show as is; any other error gets a generic warning.
+- `app/domain/validation/` — rules for accounts and categories, including the unique name, which needs the stored list.
+- `app/domain/movements/` — the balance of an account, and what happens to its movements when it is deleted (`moveMovements`, `removeMovements`).
+- `app/domain/errors/` — `ValidationError` and `DeletionBlockedError`, whose Spanish message the forms show as is, and `DeletionOutdatedError`, which makes the form ask again; any other error gets a generic warning.
 - `app/domain/repositories/` — abstract classes that throw "not implemented".
 - `app/data/<entity>/` — `*AsyncStorageRepository.js`; accounts and categories also have `Default*`/`Static*` seed data.
 - `app/application/` — `createX`, `getAllX`, `updateX`, `deleteX`, one per file. Transfers are grouped in `TransferUseCases.js`.
@@ -35,6 +36,8 @@ ui/ (screens, components, hooks)
 
 Steps 1 to 4 are the write and step 5 is a read: `saveAndReload(write, ...reloads)` keeps them apart. If the write fails, the context function throws and nothing is read again: it is not saved. If it resolves, the change is saved, even when reading it back fails: that list goes to the error status and the function returns `{ reloaded: false }`. If a newer read of the list starts meanwhile, such as a retry, its result is the one that counts. Never catch the error of a write in a context, or lost data would look saved. A change to several lists passes all their reloads, with movements before accounts.
 
+When the lists that change add up to a balance, use `saveAndReloadTogether`: it reads them at once and shows them in a single render, together with any other read that starts meanwhile. One by one, the screens would mix new and old lists.
+
 Storage keys are one per entity, such as `'transactions'`, `'transfers'` and `'categories'`.
 
 ## Load status
@@ -42,7 +45,8 @@ Lists start empty and load later, and a load can fail. An empty list does not me
 - Each context exposes `status` (`LOAD_STATUS`: loading, ready, error) and `retry`. Join the contexts a screen needs with `combineLoads(...)` and show `LoadNotice` until it is ready.
 - `totalBalance` and `getAccountBalance()` are `null` until transactions, transfers and adjustments have all loaded.
 - Never decide a write on a context list. `deleteAccount` and `deleteCategory` get the repositories they must check and read them at that moment.
-- `deleteWithAdjustments` removes an account and its adjustments in a single write. On Android a failure cannot leave the account without its balance; on iOS and web it could (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
+- `getAccountDeletion` says what deleting an account would change, and gives the `version` of what it read. `deleteAccount` refuses to write if that version is no longer the stored one.
+- `deleteAndReplaceMovements` writes accounts, transactions, transfers and adjustments in a single write. On Android a failure cannot leave some changed and others not; on iOS and web it could (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
 
 ## Adding an entity or feature
 1. Entity in `app/domain/entities/` and abstract repository in `app/domain/repositories/`.

@@ -87,4 +87,5 @@ export const failWriteNumber = (number) => {
 export const stopFailingWrites = () => failWriteNumber(0);
 export const countWrites = () => writes;
 
-export const stored = async (key) => JSON.parse(await readItem(key));
+export const storedText = (key) => readItem(key);
+export const stored = async (key) => JSON.parse(await storedText(key));

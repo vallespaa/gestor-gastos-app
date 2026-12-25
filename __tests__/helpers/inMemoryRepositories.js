@@ -32,17 +32,18 @@ const inMemory = (Base) =>
     }
   };
 
+// `movements` holds the repositories whose lists are replaced with the account.
 export class InMemoryAccountRepository extends inMemory(AccountRepository) {
-  constructor(items, adjustments = new InMemoryAdjustmentRepository()) {
+  constructor(items, movements = {}) {
     super(items);
-    this.adjustments = adjustments;
+    this.movements = movements;
   }
 
-  async deleteWithAdjustments(id) {
+  async deleteAndReplaceMovements(id, lists) {
     await super.delete(id);
-    this.adjustments.items = this.adjustments.items.filter(
-      (item) => item.accountId !== id,
-    );
+    Object.entries(this.movements).forEach(([key, repository]) => {
+      repository.items = lists[key];
+    });
   }
 }
 export const InMemoryCategoryRepository = inMemory(CategoryRepository);

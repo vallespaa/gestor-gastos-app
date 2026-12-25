@@ -107,9 +107,18 @@ const openDetail = async () => {
   expect(isDetailOpen(screen)).toBe(true);
   return screen;
 };
-const deleteWith = (trash) => async (screen) => {
-  await screen.press(trash);
+const deleteCategory = async (screen) => {
+  await screen.press('Eliminar categoría');
   await pressAlert('Eliminar');
+};
+// Repeating after a failure starts with the question still open.
+const deleteAccount = async (screen) => {
+  const confirm = 'Borrar todo y eliminar la cuenta';
+  if (!screen.has(confirm)) {
+    await screen.press('Eliminar cuenta');
+    await screen.press('Borrar los movimientos');
+  }
+  await screen.press(confirm);
 };
 
 // Every operation that writes: how to do it, what it stores, what it says.
@@ -233,12 +242,13 @@ const operations = {
     open: () =>
       openScreen(AccountFormScreen, { account: card }, TransactionsScreen),
     fill: () => {},
-    submit: deleteWith('Eliminar cuenta'),
+    submit: deleteAccount,
     typed: (screen) => screen.input(ACCOUNT_NAME).props.value === 'Tarjeta',
     result: { accounts: [cash], adjustments: [adjustments[1]] },
     hidden: '100.00€',
     success: 'Cuenta eliminada correctamente',
-    failure: 'No se pudo eliminar la cuenta',
+    failure:
+      'No se pudo eliminar la cuenta. No ha cambiado nada; puedes intentarlo de nuevo.',
   },
   'creating a category': {
     list: 'categories',
@@ -278,7 +288,7 @@ const operations = {
     open: () =>
       openScreen(CategoryFormScreen, { category: leisure }, TransactionsScreen),
     fill: () => {},
-    submit: deleteWith('Eliminar categoría'),
+    submit: deleteCategory,
     typed: (screen) => screen.input(CATEGORY_NAME).props.value === 'Ocio',
     result: { categories: [food, home] },
     success: 'Categoría eliminada correctamente',
@@ -453,7 +463,9 @@ describe('when writing fails', () => {
     },
   );
 
-  it.each(withFailure)(
+  // Deleting an account is left out: without reading it does not even ask. It
+  // has its own test in deleteAccountMovements.test.js.
+  it.each(withFailure.filter(([name]) => name !== 'deleting an account'))(
     '%s is not taken as saved if the list cannot be read either',
     async (_name, operation) => {
       const screen = await start(operation);
@@ -665,6 +677,30 @@ describe('pressing twice', () => {
     await expect(screen.press('Agregar')).rejects.toThrow('is disabled');
     await settle(release);
     expect(countWrites()).toBe(1);
+  });
+
+  // Reads of the accounts once the form is open: the check of the name, the
+  // write itself, and reading them back.
+  it.each([
+    ['writing', 2],
+    ['reading back', 3],
+  ])('disables both buttons of an account while %s', async (_step, number) => {
+    const params = { account: card };
+    const screen = await openScreen(AccountFormScreen, params, AccountsScreen);
+    await screen.type('Balance', '150');
+    const release = holdReadNumber('accounts', number);
+    await screen.pressWithoutWaiting('Guardar cuenta');
+    for (const button of ['Guardar cuenta', 'Eliminar cuenta']) {
+      await expect(screen.press(button)).rejects.toThrow('is disabled');
+    }
+
+    await settle(release);
+    expect(alerts()).toEqual([['Éxito', 'Cuenta actualizada correctamente']]);
+    expect(await stored('adjustments')).toEqual([
+      ...adjustments,
+      { id: newId, accountId: 'a1', amount: 50, date: expect.any(Number) },
+    ]);
+    expect(screen.has('Tarjeta150.00 €')).toBe(true);
   });
 
   it('does not undo a deletion by updating at the same time', async () => {

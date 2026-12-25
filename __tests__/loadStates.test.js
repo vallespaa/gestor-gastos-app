@@ -308,7 +308,8 @@ describe('reading again', () => {
       TransactionsScreen,
     );
     await screen.press('Eliminar cuenta');
-    await settle(Alert.alert.mock.calls[0][2][1].onPress);
+    await screen.press('Borrar los movimientos');
+    await screen.press('Borrar todo y eliminar la cuenta');
     await settle(release);
 
     expect(await stored('adjustments')).toEqual([]);
@@ -324,7 +325,8 @@ describe('reading again', () => {
       TransactionsScreen,
     );
     await screen.press('Eliminar cuenta');
-    await settle(Alert.alert.mock.calls[0][2][1].onPress);
+    await screen.press('Borrar los movimientos');
+    await screen.press('Borrar todo y eliminar la cuenta');
     await settle(fail);
 
     expect(screen.has(RETRY)).toBe(false);

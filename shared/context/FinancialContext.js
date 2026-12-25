@@ -15,6 +15,7 @@ import {
 import { getAllAdjustments } from '../../app/application/getAllAdjustments';
 import { createAdjustment } from '../../app/application/createAdjustment';
 import { deleteAdjustment } from '../../app/application/deleteAdjustment';
+import { getAccountBalance as getStoredAccountBalance } from '../../app/domain/movements/getAccountBalance';
 import { saveAndReload } from './saveAndReload';
 import { LOAD_STATUS, combineLoads, useStoredList } from './useStoredList';
 
@@ -103,29 +104,11 @@ export const FinancialProvider = ({ children }) => {
   const getAccountBalance = (accountId) => {
     if (!isReady) return null;
 
-    const transTotal = transactions
-      .filter((t) => t.account === accountId)
-      .reduce(
-        (acc, t) => (t.type === 'INGRESOS' ? acc + t.amount : acc - t.amount),
-        0,
-      );
-
-    const adjTotal = adjustments
-      .filter((a) => a.accountId === accountId)
-      .reduce((acc, a) => acc + a.amount, 0);
-
-    const transferTotal = transfers
-      .filter(
-        (tr) => tr.fromAccountId === accountId || tr.toAccountId === accountId,
-      )
-      .reduce((acc, tr) => {
-        const amount = parseFloat(tr.amount) || 0;
-        if (tr.fromAccountId === accountId) return acc - amount;
-        if (tr.toAccountId === accountId) return acc + amount;
-        return acc;
-      }, 0);
-
-    return transTotal + adjTotal + transferTotal;
+    return getStoredAccountBalance(accountId, {
+      transactions,
+      transfers,
+      adjustments,
+    });
   };
 
   // Obtener el balance total, o null si faltan datos por cargar
@@ -153,6 +136,8 @@ export const FinancialProvider = ({ children }) => {
         getTransfersByAccount,
         addAdjustment,
         removeAdjustment,
+        reloadTransactions: loadTransactions,
+        reloadTransfers: loadTransfers,
         reloadAdjustments: loadAdjustments,
         getAdjustmentsByAccount,
         getAccountBalance,
