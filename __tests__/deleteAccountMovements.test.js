@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Alert, Modal, Text } from 'react-native';
+import { Alert, Modal, ScrollView, Text } from 'react-native';
 import AccountFormScreen from '../ui/features/accounts/AccountFormScreen';
 import AccountsScreen from '../ui/features/accounts/AccountsScreen';
 import DeleteAccountModal from '../ui/features/accounts/components/DeleteAccountModal';
@@ -341,6 +341,18 @@ describe('asking', () => {
     expect(alerts()).toEqual([]);
     expect(screen.goBack).not.toHaveBeenCalled();
   });
+});
+
+// With a small screen and large text, whatever does not scroll is out of reach.
+it.each(choices)('scrolls the whole panel when %s', async (_name, choose) => {
+  const screen = await ask();
+  await choose(screen);
+  const panel = screen.root.findByType(DeleteAccountModal).findByType(Modal);
+  const scrolls = panel.findAllByType(ScrollView);
+  expect(scrolls).toHaveLength(1);
+  expect(scrolls[0].findAllByType(Text)).toHaveLength(
+    panel.findAllByType(Text).length,
+  );
 });
 
 describe('moving', () => {
