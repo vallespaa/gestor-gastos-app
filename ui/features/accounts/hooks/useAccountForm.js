@@ -8,7 +8,7 @@ import { roundAsShown } from '../../../../shared/utils/calculator';
 import { getBalanceDifference } from '../utils/getBalanceDifference';
 import { parseBalance } from '../utils/parseBalance';
 
-export function useAccountForm(editingAccount, navigation) {
+export function useAccountForm(editingAccount, navigation, runLocked) {
   const { addAccount, editAccount } = useAccounts();
   const { addAdjustment, getAccountBalance, status, retry } = useFinancial();
 
@@ -30,8 +30,6 @@ export function useAccountForm(editingAccount, navigation) {
     status: isEditing ? status : LOAD_STATUS.READY,
     retry,
   };
-
-  const [isLoading, setIsLoading] = useState(false);
 
   const saveAccount = async () => {
     const name = accountName.trim();
@@ -57,7 +55,9 @@ export function useAccountForm(editingAccount, navigation) {
     });
   };
 
-  const handleSave = async () => {
+  // Devuelve si se ha guardado la cuenta, aunque falle su saldo: repetir el alta
+  // diría que el nombre ya existe.
+  const save = async () => {
     const goBackButton = [{ text: 'OK', onPress: () => navigation.goBack() }];
 
     const isBalanceTyped = typedBalance !== null && currentBalance !== null;
@@ -67,7 +67,7 @@ export function useAccountForm(editingAccount, navigation) {
         'Error',
         balanceWarning ?? 'El balance no es un número válido',
       );
-      return;
+      return false;
     }
 
     // Se calcula al guardar para que siempre parta del balance real
@@ -75,7 +75,6 @@ export function useAccountForm(editingAccount, navigation) {
       ? getBalanceDifference(balanceAmount, currentBalance)
       : 0;
 
-    setIsLoading(true);
     let isAccountSaved = false;
 
     try {
@@ -107,9 +106,8 @@ export function useAccountForm(editingAccount, navigation) {
             : 'No se pudo crear la cuenta',
         );
       }
-    } finally {
-      setIsLoading(false);
     }
+    return isAccountSaved;
   };
 
   return {
@@ -117,11 +115,10 @@ export function useAccountForm(editingAccount, navigation) {
     balance,
     balanceAmount,
     balanceLoad,
-    isLoading,
     isEditing,
 
     setAccountName,
     setBalance: setTypedBalance,
-    handleSave,
+    handleSave: () => runLocked(save),
   };
 }

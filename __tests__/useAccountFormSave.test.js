@@ -7,6 +7,7 @@ import { useAccounts } from '../shared/context/AccountsContext';
 import { useFinancial } from '../shared/context/FinancialContext';
 import BalanceInput from '../ui/features/accounts/components/BalanceInput';
 import { useAccountForm } from '../ui/features/accounts/hooks/useAccountForm';
+import { useFormLock } from '../ui/hooks/useFormLock';
 import { mountHook } from './helpers/hookState';
 import {
   InMemoryAccountRepository,
@@ -16,6 +17,7 @@ import {
 jest.mock('react', () => ({
   ...jest.requireActual('react'),
   useState: (initial) => require('./helpers/hookState').useState(initial),
+  useRef: (initial) => require('./helpers/hookState').useRef(initial),
   useCallback: (callback) => callback,
 }));
 jest.mock('../shared/context/AccountsContext', () => ({
@@ -36,7 +38,11 @@ let goBack;
 let render;
 
 const open = (editingAccount) => {
-  render = mountHook(() => useAccountForm(editingAccount, { goBack }));
+  render = mountHook(() => {
+    const { isBusy, runLocked } = useFormLock();
+    const form = useAccountForm(editingAccount, { goBack }, runLocked);
+    return { ...form, isBusy };
+  });
 };
 
 const save = async ({ name, balance } = {}) => {
@@ -131,12 +137,13 @@ describe('useAccountForm handleSave: balance', () => {
     ]);
   });
 
-  it('does not apply the same difference twice', async () => {
+  it('starts from the balance of the moment it is saved', async () => {
     open(card);
-    await save({ balance: '150' });
+    render().setBalance('150');
+    adjustments.items.push({ ...initial, id: 'j2', amount: 30 });
     await save();
 
-    expect(newAdjustments()).toHaveLength(1);
+    expect(newAdjustments()[1]).toMatchObject({ amount: 20 });
   });
 
   it('keeps the balance when the data loads after opening the form', async () => {
@@ -209,7 +216,7 @@ describe('useAccountForm handleSave: warnings', () => {
       ]);
       expect(accounts.items).toEqual([card, cash]);
       expect(newAdjustments()).toEqual([]);
-      expect(render().isLoading).toBe(false);
+      expect(render().isBusy).toBe(false);
     },
   );
 
@@ -227,7 +234,7 @@ describe('useAccountForm handleSave: warnings', () => {
       expect(Alert.alert.mock.calls).toEqual([['Error', message]]);
       expect(accounts.items).toEqual([card, cash]);
       expect(newAdjustments()).toEqual([]);
-      expect(render().isLoading).toBe(false);
+      expect(render().isBusy).toBe(false);
     },
   );
 

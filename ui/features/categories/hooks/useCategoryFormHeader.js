@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { Pressable, View, Alert } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING } from '../../../../shared/styles/global';
 
@@ -16,17 +16,6 @@ export function useCategoryFormHeader({
       headerRight: renderHeaderRight,
     });
   }, [navigation, isEditing, isLoading, onSave]);
-
-  const handleDelete = () => {
-    Alert.alert(
-      'Eliminar categoría',
-      '¿Estás seguro que deseas eliminar esta categoría? Esta acción no se puede deshacer.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Eliminar', style: 'destructive', onPress: onDelete },
-      ],
-    );
-  };
 
   const renderSaveButton = () => (
     <Pressable
@@ -58,7 +47,7 @@ export function useCategoryFormHeader({
             ]}
             accessibilityRole="button"
             accessibilityLabel="Eliminar categoría"
-            onPress={handleDelete}
+            onPress={onDelete}
             disabled={isLoading}
           >
             <Ionicons

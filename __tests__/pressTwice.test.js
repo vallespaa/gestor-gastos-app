@@ -1,6 +1,7 @@
 import { Alert, Modal } from 'react-native';
 import AccountFormScreen from '../ui/features/accounts/AccountFormScreen';
 import AccountsScreen from '../ui/features/accounts/AccountsScreen';
+import DeleteAccountModal from '../ui/features/accounts/components/DeleteAccountModal';
 import CategoryFormScreen from '../ui/features/categories/CategoryFormScreen';
 import { closeScreens, openScreen, settle } from './helpers/openScreen';
 import {
@@ -340,6 +341,14 @@ describe('confirming that an account is deleted', () => {
     await screen.type('Balance', '150');
     await screen.press(SAVE_ACCOUNT);
     expect(alerts()).toEqual([UPDATED]);
+  });
+
+  it('can be pressed outside while the panel closes', async () => {
+    const screen = await openPanel();
+    await screen.press(CANCEL);
+    const { onCancel } = screen.root.findByType(DeleteAccountModal).props;
+    await settle(onCancel);
+    expect(isPanelOpen(screen)).toBe(false);
   });
 
   it.each(waysToClose.slice(1))(

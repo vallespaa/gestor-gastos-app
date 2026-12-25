@@ -10,6 +10,7 @@ import { InMemoryCategoryRepository } from './helpers/inMemoryRepositories';
 jest.mock('react', () => ({
   ...jest.requireActual('react'),
   useState: (initial) => require('./helpers/hookState').useState(initial),
+  useRef: (initial) => require('./helpers/hookState').useRef(initial),
 }));
 jest.mock('../shared/context/CategoriesContext', () => ({
   useCategories: jest.fn(),
@@ -71,7 +72,7 @@ describe('useCategoryForm handleSave', () => {
 
       expect(Alert.alert.mock.calls).toEqual([['Error', message]]);
       expect(repo.items).toEqual([food, others]);
-      expect(render().isLoading).toBe(false);
+      expect(render().isBusy).toBe(false);
     },
   );
 
