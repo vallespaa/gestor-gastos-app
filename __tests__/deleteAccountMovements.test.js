@@ -1,5 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Alert, Modal, ScrollView, Text } from 'react-native';
+import {
+  Alert,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+} from 'react-native';
+import { COLORS } from '../shared/styles/global';
 import AccountFormScreen from '../ui/features/accounts/AccountFormScreen';
 import AccountsScreen from '../ui/features/accounts/AccountsScreen';
 import DeleteAccountModal from '../ui/features/accounts/components/DeleteAccountModal';
@@ -11,6 +19,7 @@ import {
   breakReadsOnceWritten,
   countWrites,
   failNextRead,
+  failReadNumber,
   failWriteNumber,
   holdNextRead,
   holdReadNumber,
@@ -144,6 +153,20 @@ const pressOutside = (screen) =>
       )[0].props.onPress,
   );
 
+// What is really pressed in the panel, not the component around it.
+const panelButtons = (screen) =>
+  screen.root
+    .findByType(DeleteAccountModal)
+    .findAllByType(Pressable)
+    .filter((button) => button.findAllByType(Text).length > 0)
+    .map((button) => ({
+      ...button.props,
+      label: button.findAllByType(Text)[0].props.children,
+      style: StyleSheet.flatten(button.props.style({ pressed: false })),
+    }));
+const panelButton = (screen, text) =>
+  panelButtons(screen).find(({ label }) => label === text);
+
 const openForm = (...others) =>
   openScreen(AccountFormScreen, { account: card }, ...others);
 const ask = async (...others) => {
@@ -275,6 +298,96 @@ describe('asking', () => {
     );
   });
 
+  it('opens the panel only when asked, with the name of the account', async () => {
+    const screen = await openForm();
+    expect(isOpen(screen)).toBe(false);
+    await screen.press(TRASH);
+    expect(isOpen(screen)).toBe(true);
+    expect(screen.texts()).toContain('Eliminar «Tarjeta»');
+    expect(screen.texts()).not.toContain(OUTDATED);
+  });
+
+  it.each([
+    [1, [expense], '1 movimiento', '-30.00', 'él'],
+    [
+      2,
+      [expense, { ...expense, id: 't2' }],
+      '2 movimientos',
+      '-60.00',
+      'ellos',
+    ],
+  ])('agrees with %s movements', async (_n, transactions, count, sum, them) => {
+    await resetStorage({ ...unused, transactions });
+    const screen = await ask();
+    expect(screen.texts()).toContain(
+      `La cuenta tiene ${count} y un saldo de ${sum} €.`,
+    );
+    expect(screen.texts()).toContain(`¿Qué quieres hacer con ${them}?`);
+  });
+
+  it('says what happens to the transfers with other accounts', async () => {
+    const screen = await ask();
+    await screen.press(MOVE);
+    expect(screen.texts()).toContain(
+      'Elige la cuenta de destino. Las transferencias entre las dos cuentas se quitan, porque el dinero queda en la misma.',
+    );
+    await screen.press('Cancelar');
+    await screen.press(TRASH);
+    await screen.press(DELETE);
+    expect(screen.texts()).toContain(
+      'Las demás cuentas conservan su saldo: cada transferencia con ellas se sustituye por un ajuste.',
+    );
+  });
+
+  it('can be cancelled in the simple confirmation', async () => {
+    await resetStorage(unused);
+    await ask();
+    expect(Alert.alert.mock.calls[0][2]).toEqual([
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Eliminar',
+        style: 'destructive',
+        onPress: expect.any(Function),
+      },
+    ]);
+  });
+
+  it('shows which account is chosen and when it cannot be confirmed', async () => {
+    await resetStorage(withSavings);
+    const screen = await ask();
+    await screen.press(MOVE);
+    const look = (label) => panelButton(screen, label).style;
+    const isDimmed = (label) => look(label).opacity < 1;
+    const chosen = () =>
+      ['Efectivo', 'Ahorro'].filter(
+        (label) => look(label).borderColor === COLORS.primary,
+      );
+    expect(chosen()).toEqual([]);
+    expect(isDimmed('Efectivo')).toBe(false);
+    expect(isDimmed(CONFIRM_MOVE)).toBe(true);
+
+    await settle(panelButton(screen, 'Efectivo').onPress);
+    expect(chosen()).toEqual(['Efectivo']);
+    expect(isDimmed(CONFIRM_MOVE)).toBe(false);
+  });
+
+  // Added in this order, 0.30 - (0.10 + 0.20) is a little less than 0.
+  it('never shows a balance of -0.00 €', async () => {
+    await resetStorage({
+      ...data,
+      transactions: [
+        { ...expense, amount: 0.1 },
+        { ...expense, id: 't2', amount: 0.2 },
+      ],
+      transfers: [],
+      adjustments: [{ ...cardBalance, amount: 0.3 }],
+    });
+    const screen = await ask();
+    expect(screen.texts()).toContain(
+      'La cuenta tiene 3 movimientos y un saldo de 0.00 €.',
+    );
+  });
+
   const expectRealFigures = async (screen) => {
     expect(screen.texts()).toContain(
       'La cuenta tiene 3 movimientos y un saldo de 20.00 €.',
@@ -347,12 +460,26 @@ describe('asking', () => {
 it.each(choices)('scrolls the whole panel when %s', async (_name, choose) => {
   const screen = await ask();
   await choose(screen);
+  // Only the current step is left.
+  expect(screen.has(MOVE)).toBe(false);
+  expect(screen.has(DELETE)).toBe(false);
+
   const panel = screen.root.findByType(DeleteAccountModal).findByType(Modal);
   const scrolls = panel.findAllByType(ScrollView);
   expect(scrolls).toHaveLength(1);
   expect(scrolls[0].findAllByType(Text)).toHaveLength(
     panel.findAllByType(Text).length,
   );
+});
+
+it.each([MOVE, DELETE])('starts the step of "%s" at the top', async (label) => {
+  const screen = await ask();
+  const scroll = () =>
+    screen.root.findByType(DeleteAccountModal).findByType(ScrollView).instance;
+  const before = scroll();
+  expect(before).toBeTruthy();
+  await screen.press(label);
+  expect(scroll()).not.toBe(before);
 });
 
 describe('moving', () => {
@@ -544,6 +671,45 @@ describe.each(choices)(
       expect(countWrites()).toBe(1);
       expect(alerts()).toEqual([DONE]);
       expect(await everything()).toEqual(result);
+    });
+
+    it('works with what is really pressed, announced as buttons', async () => {
+      const screen = await ask();
+      await choose(screen);
+      const { accessibilityRole, onPress } = panelButton(screen, confirm);
+      expect(accessibilityRole).toBe('button');
+      await settle(onPress);
+
+      expect(alerts()).toEqual([DONE]);
+      expect(isOpen(screen)).toBe(false);
+      expect(await everything()).toEqual(result);
+    });
+
+    it('nothing in the panel can be pressed once it is running', async () => {
+      const screen = await ask();
+      await choose(screen);
+      const release = holdReadNumber('transfers', 1);
+      await screen.pressWithoutWaiting(confirm);
+      const enabled = panelButtons(screen)
+        .filter(({ disabled }) => !disabled)
+        .map(({ label }) => label);
+      expect(panelButton(screen, 'Cancelar')).toBeTruthy();
+      expect(enabled).toEqual([]);
+      await settle(release);
+    });
+
+    it('says so if the new data cannot be read when asking again', async () => {
+      const screen = await ask();
+      await choose(screen);
+      await store('transactions', []);
+      failReadNumber('accounts', 2); // the check reads it first
+      await screen.press(confirm);
+
+      expect(alerts()).toEqual([CANNOT_CHECK]);
+      expect(isOpen(screen)).toBe(false);
+      expect(await everything()).toEqual({ ...data, transactions: [] });
+      await screen.press(TRASH);
+      expect(isOpen(screen)).toBe(true);
     });
 
     it('cannot be cancelled once it is running', async () => {

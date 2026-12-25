@@ -81,33 +81,40 @@ describe('Account use cases', () => {
     ],
   ];
 
+  const NOT_CHOSEN =
+    'Esta cuenta tiene movimientos. Elige si moverlos a otra cuenta o borrarlos.';
+  const NO_DESTINATION =
+    'La cuenta elegida para los movimientos no existe, así que no se ha borrado.';
+
   const itemsOf = ({ accounts, transactions, transfers, adjustments }) =>
     [accounts, transactions, transfers, adjustments].map(({ items }) => items);
 
   it.each(
     inUse.flatMap(([name, movements]) =>
       [
-        ['nothing said about them', undefined],
-        ['an unknown choice', { movements: 'otra' }],
-        ['no destination', { movements: MOVEMENTS.MOVE }],
+        ['nothing said about them', undefined, NOT_CHOSEN],
+        ['an unknown choice', { movements: 'otra' }, NOT_CHOSEN],
+        ['no destination', { movements: MOVEMENTS.MOVE }, NO_DESTINATION],
         [
           'a destination that does not exist',
           { movements: MOVEMENTS.MOVE, toAccountId: 'missing' },
+          NO_DESTINATION,
         ],
         [
           'itself as destination',
           { movements: MOVEMENTS.MOVE, toAccountId: card.id },
+          NO_DESTINATION,
         ],
-      ].map(([choiceName, choice]) => [name, choiceName, movements, choice]),
+      ].map(([choiceName, ...rest]) => [name, choiceName, movements, ...rest]),
     ),
   )(
     'refuses to delete an account with %s and %s',
-    async (_name, _choiceName, movements, choice) => {
+    async (_name, _choiceName, movements, choice, message) => {
       const repositories = withMovements(seeded(), movements);
       const before = itemsOf(repositories);
       await expect(
         deleteAccount(repositories, card.id, choice),
-      ).rejects.toThrow(DeletionBlockedError);
+      ).rejects.toThrow(new DeletionBlockedError(message));
       expect(itemsOf(repositories)).toEqual(before);
     },
   );
@@ -136,7 +143,7 @@ describe('Account use cases', () => {
   it('does not ask about an account that no longer exists', async () => {
     await expect(
       getAccountDeletion(withMovements(seeded()), 'missing'),
-    ).rejects.toThrow(DeletionBlockedError);
+    ).rejects.toThrow(new DeletionBlockedError('Esta cuenta ya no existe.'));
   });
 
   it('is not stopped by transactions without an account', async () => {

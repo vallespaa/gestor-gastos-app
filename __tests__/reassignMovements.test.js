@@ -53,7 +53,7 @@ describe('moveMovements', () => {
       'a2',
       lists({ transactions: [noCategory, unknown] }),
     );
-    expect(moved.transactions).toEqual([
+    expect(moved.transactions).toStrictEqual([
       { ...noCategory, account: 'a2' },
       { ...unknown, account: 'a2' },
     ]);
@@ -64,7 +64,7 @@ describe('moveMovements', () => {
     ['to', transfer('a3', 'a1'), transfer('a3', 'a2')],
   ])('keeps a transfer %s it with a third account', (_, before, after) => {
     const moved = moveMovements('a1', 'a2', lists({ transfers: [before] }));
-    expect(moved.transfers).toEqual([after]);
+    expect(moved.transfers).toStrictEqual([after]);
   });
 
   it.each([
@@ -77,7 +77,16 @@ describe('moveMovements', () => {
       'a2',
       lists({ transfers: [between, other] }),
     );
-    expect(moved.transfers).toEqual([other]);
+    expect(moved.transfers).toStrictEqual([other]);
+  });
+
+  it('drops an old transfer from the account to itself', () => {
+    const moved = moveMovements(
+      'a1',
+      'a2',
+      lists({ transfers: [transfer('a1', 'a1')] }),
+    );
+    expect(moved.transfers).toStrictEqual([]);
   });
 
   it('drops the adjustments of 0 € of that account and no others', () => {
@@ -89,7 +98,7 @@ describe('moveMovements', () => {
         adjustments: [{ id: 'j1', accountId: 'a1', amount: 0 }, others],
       }),
     );
-    expect(moved.adjustments).toEqual([others]);
+    expect(moved.adjustments).toStrictEqual([others]);
   });
 });
 
@@ -101,7 +110,7 @@ describe('removeMovements', () => {
     ['received', transfer('a1', 'a2'), 50],
     ['sent', transfer('a2', 'a1'), -50],
   ])('leaves what the other account had %s', (_, own, amount) => {
-    expect(adjustmentsFor(own)).toEqual([
+    expect(adjustmentsFor(own)).toStrictEqual([
       { id: expect.any(String), accountId: 'a2', amount, date },
     ]);
   });
@@ -122,17 +131,26 @@ describe('removeMovements', () => {
   });
 
   it.each(['abc', null, 0])('leaves nothing for an amount of %p', (amount) => {
-    expect(adjustmentsFor(transfer('a1', 'a2', amount))).toEqual([]);
+    expect(adjustmentsFor(transfer('a1', 'a2', amount))).toStrictEqual([]);
   });
 
   it('leaves nothing if the other account does not exist', () => {
     expect(
       adjustmentsFor(transfer('a1', 'gone'), transfer('gone', 'a1')),
-    ).toEqual([]);
+    ).toStrictEqual([]);
   });
 
   it('leaves nothing for an old transfer from the account to itself', () => {
-    expect(adjustmentsFor(transfer('a1', 'a1'))).toEqual([]);
+    expect(adjustmentsFor(transfer('a1', 'a1'))).toStrictEqual([]);
+  });
+
+  it('leaves nothing for a transfer between other accounts', () => {
+    const { transfers, adjustments } = removeMovements(
+      'a1',
+      lists({ transfers: [transfer('a2', 'a3')] }),
+    );
+    expect(transfers).toStrictEqual([transfer('a2', 'a3')]);
+    expect(adjustments).toStrictEqual([]);
   });
 
   it('never repeats an id, not even one already stored', () => {
@@ -140,20 +158,21 @@ describe('removeMovements', () => {
     const { adjustments } = removeMovements(
       'a1',
       lists({
-        transactions: [{ id: '1000', account: 'a2' }],
+        transactions: [{ id: 1000, account: 'a2' }], // old ids can be numbers
         transfers: [
           transfer('a1', 'a2', 1, 'r1'),
           transfer('a1', 'a2', 2, 'r2'),
           transfer('a3', 'a1', 3, 'r3'),
+          transfer('a2', 'a3', 4, '1003'),
         ],
         adjustments: [{ id: '1002', accountId: 'a2', amount: 1 }],
       }),
     );
-    expect(adjustments.map(({ id }) => id)).toEqual([
+    expect(adjustments.map(({ id }) => id)).toStrictEqual([
       '1002',
       '1001',
-      '1003',
       '1004',
+      '1005',
     ]);
   });
 });

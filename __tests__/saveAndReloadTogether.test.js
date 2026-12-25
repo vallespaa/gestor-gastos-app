@@ -64,6 +64,21 @@ it('shows what it held if the write fails, and reads nothing', async () => {
   expect(shown).toEqual(['other', 'later']);
 });
 
+it('keeps holding for a second change when the first one ends', async () => {
+  const [first, second] = [deferred(), deferred()];
+  const savingFirst = saveAndReloadTogether(() => first.promise);
+  const savingSecond = saveAndReloadTogether(() => second.promise);
+  first.resolve();
+  await savingFirst;
+  publishRead(Promise.resolve('other'), show);
+  await tick();
+  expect(shown).toEqual([]);
+
+  second.resolve();
+  await savingSecond;
+  expect(shown).toEqual(['other']);
+});
+
 it('says that a list could not be read', async () => {
   const saving = saveAndReloadTogether(
     async () => {},
