@@ -234,6 +234,8 @@ describe('the balance', () => {
     [[0.1, 0.2, -0.3], '0'],
     [[10.004], '10'],
     [[1.005], '1'],
+    // The difference between 0.13 and 0.125 rounds to a cent.
+    [[0.125], '0.13'],
     [[99.5], '99.5'],
   ])('of %j opens as "%s" and stays as it was', async (amounts, text) => {
     const adjustments = adjust(...amounts);
