@@ -1,7 +1,7 @@
 import TransferRepository from '../../domain/repositories/TransferRepository';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const STORAGE_KEY = 'transfers';
+export const STORAGE_KEY = 'transfers';
 
 export default class TransferAsyncStorageRepository extends TransferRepository {
   async getAll() {

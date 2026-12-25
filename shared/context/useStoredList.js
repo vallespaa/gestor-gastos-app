@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { publishRead } from './publishTogether';
 
 export const LOAD_STATUS = {
   LOADING: 'loading',
@@ -32,7 +33,7 @@ export const useStoredList = (readAll) => {
       (items) => ({ items, status: LOAD_STATUS.READY }),
       () => ({ items: [], status: LOAD_STATUS.ERROR }),
     );
-    const result = read.then((next) => {
+    const result = publishRead(read, (next) => {
       if (latestRead.current !== result) return latestRead.current;
       setList(next);
       return next.status === LOAD_STATUS.READY;

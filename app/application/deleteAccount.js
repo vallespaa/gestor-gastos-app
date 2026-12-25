@@ -1,39 +1,57 @@
 import { DeletionBlockedError } from '../domain/errors/DeletionBlockedError';
+import { DeletionOutdatedError } from '../domain/errors/DeletionOutdatedError';
 import {
-  ACCOUNT_USAGE,
-  getAccountUsage,
-} from '../domain/validation/getAccountUsage';
+  countMovements,
+  moveMovements,
+  removeMovements,
+} from '../domain/movements/reassignMovements';
+import { readForAccountDeletion } from './readForAccountDeletion';
 
-const WARNINGS = {
-  [ACCOUNT_USAGE.TRANSACTIONS]:
-    'Esta cuenta tiene transacciones asociadas. Cámbialas de cuenta o elimínalas antes de eliminar esta cuenta.',
-  [ACCOUNT_USAGE.TRANSFERS]:
-    'Esta cuenta tiene transferencias asociadas. Elimina esas transferencias antes de eliminar esta cuenta.',
+export const MOVEMENTS = {
+  MOVE: 'move',
+  DELETE: 'delete',
 };
 
-const readMovements = async (transactions, transfers) => {
-  try {
-    return {
-      transactions: await transactions.getAll(),
-      transfers: await transfers.getAll(),
-    };
-  } catch {
+// `movements` dice qué hacer con los movimientos de la cuenta: sin decirlo, una
+// cuenta que los tiene no se borra. `version` es la de `getAccountDeletion`.
+export const deleteAccount = async (
+  repositories,
+  id,
+  { movements, toAccountId, version } = {},
+) => {
+  const { stored, version: currentVersion } =
+    await readForAccountDeletion(repositories);
+
+  if (version !== undefined && version !== currentVersion) {
+    throw new DeletionOutdatedError();
+  }
+
+  const { accounts } = stored;
+  if (!accounts.some((account) => account.id === id)) return;
+
+  if (movements === MOVEMENTS.MOVE) {
+    const canReceive =
+      toAccountId !== id &&
+      accounts.some((account) => account.id === toAccountId);
+    if (!canReceive) {
+      throw new DeletionBlockedError(
+        'La cuenta elegida para los movimientos no existe, así que no se ha borrado.',
+      );
+    }
+    await repositories.accounts.deleteAndReplaceMovements(
+      id,
+      moveMovements(id, toAccountId, stored),
+    );
+    return;
+  }
+
+  if (movements !== MOVEMENTS.DELETE && countMovements(id, stored) > 0) {
     throw new DeletionBlockedError(
-      'No se ha podido comprobar si la cuenta tiene movimientos, así que no se ha borrado. Inténtalo de nuevo.',
+      'Esta cuenta tiene movimientos. Elige si moverlos a otra cuenta o borrarlos.',
     );
   }
-};
-
-// Comprueba lo guardado en este momento, no lo que haya cargado la pantalla.
-export const deleteAccount = async (
-  { accounts, transactions, transfers },
-  id,
-) => {
-  const usage = getAccountUsage(
+  await repositories.accounts.deleteAndReplaceMovements(
     id,
-    await readMovements(transactions, transfers),
+    removeMovements(id, stored),
   );
-  if (usage) throw new DeletionBlockedError(WARNINGS[usage]);
-
-  await accounts.deleteWithAdjustments(id);
 };

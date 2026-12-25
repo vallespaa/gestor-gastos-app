@@ -7,9 +7,13 @@ export default class AccountRepository {
     throw new Error('create() not implemented');
   }
 
-  // Borra la cuenta y todos sus ajustes, o nada si falla.
-  async deleteWithAdjustments(id) {
-    throw new Error('deleteWithAdjustments() not implemented');
+  // Borra la cuenta y sustituye las tres listas de movimientos enteras, o no
+  // cambia nada si falla.
+  async deleteAndReplaceMovements(
+    id,
+    { transactions, transfers, adjustments },
+  ) {
+    throw new Error('deleteAndReplaceMovements() not implemented');
   }
 
   async update(updatedAccount) {

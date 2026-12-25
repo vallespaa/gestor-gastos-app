@@ -3,14 +3,13 @@ import { Alert } from 'react-native';
 import { useAccounts } from '../../../../shared/context/AccountsContext';
 import { useFinancial } from '../../../../shared/context/FinancialContext';
 import { LOAD_STATUS } from '../../../../shared/context/useStoredList';
-import { DeletionBlockedError } from '../../../../app/domain/errors/DeletionBlockedError';
 import { ValidationError } from '../../../../app/domain/errors/ValidationError';
 import { roundAsShown } from '../../../../shared/utils/calculator';
 import { getBalanceDifference } from '../utils/getBalanceDifference';
 import { parseBalance } from '../utils/parseBalance';
 
 export function useAccountForm(editingAccount, navigation) {
-  const { addAccount, editAccount, removeAccount } = useAccounts();
+  const { addAccount, editAccount } = useAccounts();
   const { addAdjustment, getAccountBalance, status, retry } = useFinancial();
 
   const isEditing = !!editingAccount;
@@ -113,25 +112,6 @@ export function useAccountForm(editingAccount, navigation) {
     }
   };
 
-  const handleDelete = async () => {
-    setIsLoading(true);
-
-    try {
-      await removeAccount(editingAccount.id);
-      Alert.alert('Éxito', 'Cuenta eliminada correctamente', [
-        { text: 'OK', onPress: () => navigation.goBack() },
-      ]);
-    } catch (error) {
-      if (error instanceof DeletionBlockedError) {
-        Alert.alert('No se puede eliminar', error.message);
-      } else {
-        Alert.alert('Error', 'No se pudo eliminar la cuenta');
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   return {
     accountName,
     balance,
@@ -143,6 +123,5 @@ export function useAccountForm(editingAccount, navigation) {
     setAccountName,
     setBalance: setTypedBalance,
     handleSave,
-    handleDelete,
   };
 }

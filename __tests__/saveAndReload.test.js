@@ -107,9 +107,18 @@ const openDetail = async () => {
   expect(isDetailOpen(screen)).toBe(true);
   return screen;
 };
-const deleteWith = (trash) => async (screen) => {
-  await screen.press(trash);
+const deleteCategory = async (screen) => {
+  await screen.press('Eliminar categoría');
   await pressAlert('Eliminar');
+};
+// Repeating after a failure starts with the question still open.
+const deleteAccount = async (screen) => {
+  const confirm = 'Borrar todo y eliminar la cuenta';
+  if (!screen.has(confirm)) {
+    await screen.press('Eliminar cuenta');
+    await screen.press('Borrar los movimientos');
+  }
+  await screen.press(confirm);
 };
 
 // Every operation that writes: how to do it, what it stores, what it says.
@@ -233,12 +242,13 @@ const operations = {
     open: () =>
       openScreen(AccountFormScreen, { account: card }, TransactionsScreen),
     fill: () => {},
-    submit: deleteWith('Eliminar cuenta'),
+    submit: deleteAccount,
     typed: (screen) => screen.input(ACCOUNT_NAME).props.value === 'Tarjeta',
     result: { accounts: [cash], adjustments: [adjustments[1]] },
     hidden: '100.00€',
     success: 'Cuenta eliminada correctamente',
-    failure: 'No se pudo eliminar la cuenta',
+    failure:
+      'No se pudo eliminar la cuenta. No ha cambiado nada; puedes intentarlo de nuevo.',
   },
   'creating a category': {
     list: 'categories',
@@ -278,7 +288,7 @@ const operations = {
     open: () =>
       openScreen(CategoryFormScreen, { category: leisure }, TransactionsScreen),
     fill: () => {},
-    submit: deleteWith('Eliminar categoría'),
+    submit: deleteCategory,
     typed: (screen) => screen.input(CATEGORY_NAME).props.value === 'Ocio',
     result: { categories: [food, home] },
     success: 'Categoría eliminada correctamente',
@@ -453,7 +463,9 @@ describe('when writing fails', () => {
     },
   );
 
-  it.each(withFailure)(
+  // Deleting an account is left out: without reading it does not even ask. It
+  // has its own test in deleteAccountMovements.test.js.
+  it.each(withFailure.filter(([name]) => name !== 'deleting an account'))(
     '%s is not taken as saved if the list cannot be read either',
     async (_name, operation) => {
       const screen = await start(operation);
