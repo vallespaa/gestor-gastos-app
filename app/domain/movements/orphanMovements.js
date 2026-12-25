@@ -12,28 +12,26 @@ import {
 // o borrar no queda ningún movimiento con él.
 const NO_ACCOUNT = Symbol('sin cuenta');
 
-// Los movimientos con cuenta quedan tal cual.
+// Los movimientos con cuenta quedan iguales, también al guardarlos.
 const gatherOrphans = ({ accounts, transactions, transfers, adjustments }) => {
   const ids = new Set(accounts.map(({ id }) => id));
   const gathered = (id) => (ids.has(id) ? id : NO_ACCOUNT);
 
   return {
     accounts,
-    transactions: transactions.map((t) =>
-      ids.has(t.account) ? t : { ...t, account: NO_ACCOUNT },
-    ),
-    transfers: transfers.map((t) =>
-      ids.has(t.fromAccountId) && ids.has(t.toAccountId)
-        ? t
-        : {
-            ...t,
-            fromAccountId: gathered(t.fromAccountId),
-            toAccountId: gathered(t.toAccountId),
-          },
-    ),
-    adjustments: adjustments.map((a) =>
-      ids.has(a.accountId) ? a : { ...a, accountId: NO_ACCOUNT },
-    ),
+    transactions: transactions.map((t) => ({
+      ...t,
+      account: gathered(t.account),
+    })),
+    transfers: transfers.map((t) => ({
+      ...t,
+      fromAccountId: gathered(t.fromAccountId),
+      toAccountId: gathered(t.toAccountId),
+    })),
+    adjustments: adjustments.map((a) => ({
+      ...a,
+      accountId: gathered(a.accountId),
+    })),
   };
 };
 

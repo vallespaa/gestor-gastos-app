@@ -46,11 +46,9 @@ export default function OrphanMovements({ navigation }) {
   const { orphans } = useAccounts();
   const { isBusy, panel, startResolution } = useOrphanResolution(navigation);
 
-  const hasOrphans = orphans?.movementCount > 0;
-
   return (
     <>
-      {hasOrphans && (
+      {orphans?.movementCount > 0 && (
         <View style={styles.notice}>
           <Text style={styles.text}>
             {`${countOrphans(orphans.movementCount)} (${euros(orphans.balance)})`}
@@ -68,8 +66,7 @@ export default function OrphanMovements({ navigation }) {
           </Pressable>
         </View>
       )}
-      {/* Con la pregunta abierta sigue, aunque al releer ya no quede ninguno */}
-      {(hasOrphans || panel.question) && (
+      {panel.question && (
         <MovementsPanel
           title="Movimientos sin cuenta"
           getTexts={getTexts}
