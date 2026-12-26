@@ -5,7 +5,7 @@ name: Rechazar un gasto sin cantidad
 - runFlow: comun/abrir-limpia.yaml
 - tapOn: 'Añadir movimiento'
 - tapOn: 'Guardar'
-- assertVisible: 'Por favor ingresa una cantidad mayor que 0\.'
+- assertVisible: 'Por favor ingresa una cantidad mayor que 1\.'
 - takeScreenshot: gasto-invalido
 - tapOn: 'OK'
 - back
