@@ -19,7 +19,7 @@ This app keeps someone's money records on their phone, with no backend and no ba
 - A crash, or an acceptance criterion that is not met, or that the PR calls proven by a test that does not exist or does not check it. One marked as not checked, with a reason, is not a finding by itself.
 - New logic in `app/` or in a pure function without a test, or whose tests would all still pass with that logic removed.
 - A check added or changed by the diff that protects money or stored data, in any layer, if it can be deleted whole without any test failing and the user would then see or store a wrong value. It blocks even if the code is correct today: name the check, the input and the wrong value.
-- An Android flow missing: compare the flows the PR says it ran with the table in `.claude/skills/probar-app/SKILL.md`. For this one, name the changed file and the flow.
+- An Android flow missing, even if the PR gives a reason: compare the flows it ran with the table of the default branch, also when the PR changes that table. It is in `ANDROID_FLOWS.md` if that file exists, and otherwise in `.claude/skills/probar-app/SKILL.md` of `master`. Name the changed file and the flow.
 - A layer skipped (`ui/` calling `app/data` directly), a dependency added without saying so in the PR, or `xlsx` back.
 
 Every Important finding needs the file and line, and a concrete input with the wrong result it produces. For a missing test, a skipped layer or a dependency, name the rule it breaks instead. If you can give neither, it is not Important.

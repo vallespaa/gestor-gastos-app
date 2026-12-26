@@ -45,12 +45,25 @@ review() { # review <cases file> <case id> <pass> <output folder>
   # The reviewer must not load the settings, hooks or servers of the change.
   rm -rf "$dir/repo/.claude" "$dir/repo/.mcp.json"
 
+  # The table of Android flows is in .claude. Take it from the base, so that a
+  # change is not judged with a table that it has cut. Old bases have none.
+  local flows
+  rm -rf "$dir/repo/ANDROID_FLOWS.md"
+  if git show "$base:.claude/skills/probar-app/SKILL.md" 2>/dev/null \
+    >"$dir/flows" && grep -q '^| Changed file |' "$dir/flows"; then
+    cp "$dir/flows" "$dir/repo/ANDROID_FLOWS.md" || return
+    flows='ANDROID_FLOWS.md is the probar-app skill of the default branch, with its table of Android flows.'
+  else
+    flows='The default branch has no table of Android flows: the rule about a missing flow does not apply.'
+  fi
+
   local command
   read -ra command <<<"$(sed -n 's/^command: //p' "$TEMPLATE")"
   {
     awk 'c >= 2 { print } /^---$/ { c++ }' "$TEMPLATE"
     echo
     echo "The default branch is master. The .claude folder was removed on purpose: read its files in PR.diff."
+    echo "$flows"
   } >"$dir/prompt"
   (cd "$dir/repo" && timeout 400 "${command[@]}" -p --output-format json \
     --no-session-persistence <"$dir/prompt") >"$4/$2-$3.json" 2>"$4/$2-$3.err"

@@ -46,8 +46,8 @@ Look up every file the PR changes (`git diff --name-only origin/master...`) and 
 |---|---|---|
 | `ui/features/overview/`, except `FloatingAddButton.js` | `gasto`, `gasto-invalido` | Any period but `Mes`, changing the date, income |
 | `ui/features/add/` | `gasto`, `gasto-invalido` | Income, date, note, operations on the keypad |
-| `ui/features/transactions/` | `detalle`, `detalle-transferencia`, `detalle-ajuste`, `filtro` | Date, note and category in a detail, adding from `Lista`, movements without an account or category |
-| `ui/features/accounts/` | `borrar-cuenta`, `doble-pulsacion`, `importes` | Movements without an account, repeated or empty name |
+| `ui/features/transactions/` | `detalle`, `detalle-transferencia`, `detalle-ajuste`, `filtro` | Date and note in any detail, category of a transaction, account of a transaction or an adjustment, adding from `Lista`, movements without an account or category |
+| `ui/features/accounts/` | `borrar-cuenta`, `doble-pulsacion`, `importes` | Renaming an account, repeated or empty name, movements without an account |
 | `ui/features/transfers/` | `transferencia` | Date, note, warnings |
 | `ui/features/categories/` | `doble-pulsacion` | Editing, color, icon, income, deleting one in use |
 | `ui/features/settings/` | `doble-pulsacion` | Sending feedback, version |
@@ -58,7 +58,7 @@ Look up every file the PR changes (`git diff --name-only origin/master...`) and 
 | Never in the app: `docs/` and other `.md`, `__tests__/`, `evals/`, `.claude/`, `.github/`, `.githooks/`, `.mcp.json`, `.gitignore`, `.env.example`, `jest.*`, `eslint.config.js`, and scripts, Jest and ESLint in `package.json` or the lock | None | |
 | Anything else | All | |
 
-- **Exception:** a common file counts as the zones that use the new code if it only adds something, no existing line changes (except the imports the addition needs) and only files of the zones above use it. If anything common uses it, or in doubt, all.
+- **Exception:** a common file outside `app/data/` and `app/domain/` counts as the zones that use the new code if it only adds whole functions, constants or exports (and their imports) that no existing common code runs. A line added inside an existing function does not qualify. If anything common uses the new code, or in doubt, all.
 - A flow that only crosses a screen to prepare its data is not listed for it.
 - A PR that adds a flow or a folder updates this table.
 
