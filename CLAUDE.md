@@ -6,7 +6,7 @@ Personal expense/income tracker for mobile (Expo 53 / React Native 0.79, plain J
 - `npm start` / `npm run android|ios|web` — dev server (`web` serves on `http://localhost:8081`)
 - `npm run check` — **must pass before declaring any work done**: ESLint (Prettier enforced as an error) + Jest. `git push` and the CI run the same command. **Never run it, or Jest, with the Android emulator on**: the tests time out.
 - `npm test` — Jest only (`jest-expo`, AsyncStorage mocked in `jest.setup.js`, time zone fixed to Madrid in `jest.globalSetup.js`; tests live in `__tests__/`, in-memory repositories for use-case tests in `__tests__/helpers/`)
-- `npm run e2e` — Maestro flows (`.maestro/`) in Expo Go on the Android emulator; all of them take about 35 minutes, not in CI. Each PR runs only some, and `/release` runs all. Use the `probar-app` skill.
+- `npm run e2e` — Maestro flows (`.maestro/`) in Expo Go on the Android emulator; all of them take about 35 minutes. Each PR runs only some, GitHub runs all on `master` each night, and `/release` needs all. Use the `probar-app` skill.
 - `npm run lint` / `npm run lint:fix` — ESLint alone
 - No build script. Builds go through EAS (`eas.json`); never run `eas` commands without asking.
 
@@ -17,6 +17,7 @@ Personal expense/income tracker for mobile (Expo 53 / React Native 0.79, plain J
 - For logic in `app/` (entities, use cases, repositories) write or update a Jest test; reproduce a bug with a failing test before fixing it.
 - For UI changes, run `npm run web` and check the flow in the browser (Playwright MCP, Firefox). Web is not native: the date picker (`@react-native-community/datetimepicker`), document picker, sharing, file system, gestures and safe areas can differ or not work. Check native behavior with `npm run e2e` (skill `probar-app`), and state in the PR what still needs a device/beta check.
 - For any change that reaches the app, `app/` and `shared/` included, run the Android flows that the table in the `probar-app` skill gives, once and with the final code. State in the PR which ran, which did not and why.
+- While the nightly run is red (`npm run e2e:status`), don't merge PRs that touch something common, except the one that fixes it.
 - Ask before changing the shape of stored data (there are no migrations), adding a dependency, or touching `eas.json`/`app.config.js`.
 - When you finish a feature or fix, re-read this file and `docs/ARCHITECTURE.md`; correct anything that became stale or add what a newcomer would trip over. Keep this file short.
 

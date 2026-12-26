@@ -9,6 +9,7 @@ description: Test the app on a real Android (emulator + Expo Go) with Maestro - 
 
 ```bash
 npm run e2e                    # all flows, about 35 minutes
+npm run e2e:status             # last good nightly run, and whether it is red
 npm run e2e -- gasto filtro    # only these
 npm run e2e -- --keep gasto    # leave the emulator and Metro running, to explore
 ```
@@ -53,14 +54,25 @@ Commit first: the command below does not see uncommitted or new files, and the f
 | `ui/features/settings/` | `doble-pulsacion` | Sending feedback, version |
 | `.maestro/<flow>.yaml`, new or changed | That flow | |
 | `.maestro/comun/` | The flows that use the changed file | |
-| Common: `App.js`, `index.js`, `app/`, `shared/`, `ui/components/`, `ui/hooks/`, `ui/utils/`, `ui/navigation/`, `ui/features/overview/components/FloatingAddButton.js` | All | Native calendar, notice of a failed load |
+| Stored data: `app/data/` | All | Notice of a failed load |
+| Common: `App.js`, `index.js`, the rest of `app/`, `shared/`, `ui/components/`, `ui/hooks/`, `ui/utils/`, `ui/navigation/`, `ui/features/overview/components/FloatingAddButton.js` | `gasto`, `detalle`, `transferencia` and those of the screens that the PR means to change | Native calendar, notice of a failed load |
 | Setup: `app.config.js`, `eas.json`, `assets/`, dependencies in `package.json` or `package-lock.json`, `scripts/e2e.sh` | All | Icon, splash and the real build |
-| Never in the app: `docs/` and other `.md`, `__tests__/`, `evals/`, `.claude/`, `.github/`, `.githooks/`, `.mcp.json`, `.gitignore`, `.env.example`, `jest.*`, `eslint.config.js`, and scripts, Jest and ESLint in `package.json` or the lock | None | |
+| Never in the app: `docs/` and other `.md`, `__tests__/`, `evals/`, `.claude/`, `.github/`, `.githooks/`, `.mcp.json`, `.gitignore`, `.env.example`, `jest.*`, `eslint.config.js`, `scripts/nightly.js`, and scripts, Jest and ESLint in `package.json` or the lock | None | |
 | Anything else | All | |
 
-- **Exception:** a common file outside `app/data/` and `app/domain/` counts as the zones that use the new code if it only adds whole functions, constants or exports (and their imports) that no existing common code runs. A line added inside an existing function does not qualify. If anything common uses the new code, or in doubt, all.
+- **Exception:** a common file outside `app/data/` and `app/domain/` counts as the zones that use the new code if it only adds whole functions, constants or exports (and their imports) that no existing common code runs. A line added inside an existing function does not qualify. If anything common uses the new code, or in doubt, it counts as common.
 - A flow is listed for a zone if it checks something that the zone computes or shows, even if its aim is another, unless the flows already listed check the same. `transferencia` is the only one that checks the number of `TOTAL:`, and `borrar-cuenta` the only one that proves the amount in the row of an adjustment.
+- **How the data is stored:** a change outside `app/data/` that alters what is written, such as the fields of an entity in `app/domain/entities/`, also needs all.
+- For a common change, the PR names the screens it means to change. The nightly run covers the rest.
 - A PR that adds a flow or a folder updates this table.
+
+## The nightly run
+
+`.github/workflows/nightly.yml` runs all the flows on `master` each night, on GitHub's machines (about 25 minutes), if it has changed since the last complete run. If a flow fails, or the run cannot be done, it opens an issue with the flows, the screenshots and the PRs since the last good run. It opens no other until a run is good, and that one closes it.
+
+- `npm run e2e:status` gives the last good run and its commit, and exits with 1 if the last one is red (it says `EN ROJO`) or there is no run yet. Look there and not at the list of runs in GitHub: a night with nothing to test is green too. If GitHub skips a night there is no notice, only an older date.
+- **While it is red, no PR that touches something common is merged**, except the one that fixes it. Before opening one of those PRs, run the command and put its output in the description.
+- To try again, use the button (`workflow_dispatch`) on `master`. "Re-run" repeats the commit of that run, not the current one.
 
 ## Before opening the PR
 
@@ -68,7 +80,7 @@ Commit first: the command below does not see uncommitted or new files, and the f
 2. Run the flows of the table once, with the final code. If app code changes afterwards, run again the flows of what changed.
 3. In the PR, say which flows ran and their result, which did not and why. If the PR changes something in the last column, say how it was checked or that it is unchecked on Android. Tick "Dispositivo / build de prueba" only for what a flow really checked.
 
-`/release` runs all the flows before a version is published. If one finds a bug that a PR missed, correct the table.
+`/release` needs all the flows to pass on the code that is published. If one finds a bug that a PR missed, correct the table.
 
 ## When a flow fails
 
