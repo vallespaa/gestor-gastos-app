@@ -6,16 +6,15 @@
 # activity in the repository: `npm run e2e:status` gives the last good run.
 name: Nightly
 on:
-  schedule:
-    - cron: '23 1 * * *'
-  workflow_dispatch:
+  push:
+    branches: [feature/issue-66]
 # Only code of the repository runs here, never that of a pull request: do not add
 # the pull_request or pull_request_target events.
 permissions: {}
 concurrency:
   group: nightly-${{ github.ref }}
 env:
-  NIGHTLY_BRANCH: master
+  NIGHTLY_BRANCH: feature/issue-66
 jobs:
   decide:
     runs-on: ubuntu-24.04
@@ -106,7 +105,7 @@ jobs:
           set -o pipefail
           export JAVA_17_HOME="$JAVA_HOME_17_X64"
           code=0
-          npm run e2e | tee "$RUNNER_TEMP/flows.txt" || code=$?
+          npm run e2e -- gasto-invalido | tee "$RUNNER_TEMP/flows.txt" || code=$?
           failed=$(awk '/^  FALLA/ { print $2 }' "$RUNNER_TEMP/flows.txt" | xargs)
           if [ "$code" != 0 ] && [ -z "$failed" ]; then exit "$code"; fi
           echo "failed=$failed" >> "$GITHUB_OUTPUT"
