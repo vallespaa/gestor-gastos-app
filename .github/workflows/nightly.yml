@@ -1,7 +1,7 @@
 # Runs all the Android flows on master each night, if it has changed since the
-# last complete run. If one fails, or the run cannot be done, it opens an issue,
+# last complete run. If a flow fails, or the run cannot be done, it opens an issue,
 # and closes it when a run is good again. scripts/nightly.js decides and
-# notifies, and finds the job "battery" and its step "Run all the flows" by name.
+# notifies, and finds the jobs and two of their steps by name.
 # GitHub can delay or skip a night, and stops the schedule after 60 days without
 # activity in the repository: `npm run e2e:status` gives the last good run.
 name: Nightly
@@ -33,6 +33,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/nightly.js decide
+      # Tells a night with nothing to test from one that could not start.
+      - name: There are flows to run
+        if: steps.decide.outputs.run == 'true'
+        run: echo 'Se pasan todos los flujos.'
 
   battery:
     needs: decide
@@ -49,6 +53,7 @@ jobs:
       EXPO_GO_SHA256: a194ab6c85685d2b6fb9443dc760e903952cb429066445e4dc0682e468aa2c15
     outputs:
       failed: ${{ steps.flows.outputs.failed }}
+      complete: ${{ steps.flows.outputs.complete }}
       artifact: ${{ steps.results.outputs.artifact-url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -107,9 +112,7 @@ jobs:
           export JAVA_17_HOME="$JAVA_HOME_17_X64"
           code=0
           npm run e2e | tee "$RUNNER_TEMP/flows.txt" || code=$?
-          failed=$(awk '/^  FALLA/ { print $2 }' "$RUNNER_TEMP/flows.txt" | xargs)
-          if [ "$code" != 0 ] && [ -z "$failed" ]; then exit "$code"; fi
-          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+          node scripts/nightly.js result "$code" "$RUNNER_TEMP/flows.txt"
 
       - name: Check that they passed
         if: steps.flows.outputs.failed != ''
@@ -147,5 +150,6 @@ jobs:
           RUN: ${{ needs.decide.outputs.run }}
           BATTERY: ${{ needs.battery.result }}
           FAILED: ${{ needs.battery.outputs.failed }}
+          COMPLETE: ${{ needs.battery.outputs.complete }}
           ARTIFACT: ${{ needs.battery.outputs.artifact }}
         run: node scripts/nightly.js notify

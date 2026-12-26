@@ -6,13 +6,15 @@
 //   node scripts/nightly.js release          does it count to publish HEAD?
 //   node scripts/nightly.js same-code <c>    is HEAD the code tested in <c>?
 //
-// The workflow uses `decide` and `notify`. Every command needs `gh`, except
-// same-code.
+// The workflow uses `decide`, `result` and `notify`. Only `same-code` and
+// `result` work without `gh`.
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 
-// These three must match the workflow file.
+// These must match the workflow file.
 const WORKFLOW = 'nightly.yml';
+const DECIDE_JOB = 'decide';
+const RUN_STEP = 'There are flows to run';
 const BATTERY_JOB = 'battery';
 const COMPLETE_STEP = 'Run all the flows';
 
@@ -39,36 +41,65 @@ const gh = (path, body, method = 'POST') =>
 
 // --- History ---------------------------------------------------------------
 
+const stepPassed = (job, step) =>
+  (job.steps ?? []).some(
+    ({ name, conclusion }) => name === step && conclusion === 'success',
+  );
+
 // What each attempt of a run says about the commit it tested. A run can be
-// green with the battery skipped, so only that job counts, never the run.
-const readBatteries = (run, jobs) =>
-  jobs
-    .filter(
-      ({ name, conclusion }) =>
-        name === BATTERY_JOB && conclusion !== 'skipped',
-    )
-    .sort((a, b) => b.run_attempt - a.run_attempt)
-    .map((job) => {
-      const complete = (job.steps ?? []).some(
-        ({ name, conclusion }) =>
-          name === COMPLETE_STEP && conclusion === 'success',
-      );
-      return {
-        number: run.run_number,
-        sha: run.head_sha,
-        url: run.html_url,
-        date: job.completed_at,
-        finished: job.status === 'completed',
-        // All the flows ran to the end, whatever their result.
-        complete,
-        good: complete && job.conclusion === 'success',
-      };
+// green with the battery skipped, so only the jobs count, never the run.
+const readBatteries = (run, jobs) => {
+  const about = {
+    number: run.run_number,
+    sha: run.head_sha,
+    url: run.html_url,
+  };
+  const broken = (date) => ({
+    ...about,
+    date,
+    finished: true,
+    complete: false,
+    good: false,
+  });
+  // Cancelled in the queue, or a workflow file that GitHub cannot read.
+  if (!jobs.length)
+    return run.status === 'completed' ? [broken(run.updated_at)] : [];
+
+  const attempts = [...new Set(jobs.map((job) => job.run_attempt))];
+  return attempts
+    .sort((a, b) => b - a)
+    .flatMap((attempt) => {
+      const find = (name) =>
+        jobs.find((job) => job.run_attempt === attempt && job.name === name);
+      const battery = find(BATTERY_JOB);
+      if (battery && battery.conclusion !== 'skipped') {
+        const complete = stepPassed(battery, COMPLETE_STEP);
+        return [
+          {
+            ...about,
+            date: battery.completed_at,
+            finished: battery.status === 'completed',
+            // All the flows ran to the end, whatever their result.
+            complete,
+            good: complete && battery.conclusion === 'success',
+          },
+        ];
+      }
+      // Skipped: there was nothing to test, or it had to run and could not.
+      const decide = find(DECIDE_JOB);
+      if (decide?.status !== 'completed') return [];
+      const hadToRun =
+        decide.conclusion !== 'success' ||
+        (battery && stepPassed(decide, RUN_STEP));
+      return hadToRun ? [broken(decide.completed_at)] : [];
     });
+};
 
 // The batteries of the branch from the newest to the oldest, until a good one.
 // Repeating an old run keeps its number and its commit, so it stays in its
 // place: that is why the order is never the date. Nor does it erase what the
-// earlier attempts proved.
+// earlier attempts proved. Only the last 100 runs are read: with no good one
+// among them, a single good run is enough to put it right.
 const readHistory = (api, branch) => {
   const { workflow_runs: runs } = api(
     `actions/workflows/${WORKFLOW}/runs?branch=${encodeURIComponent(branch)}&per_page=100`,
@@ -86,20 +117,49 @@ const readHistory = (api, branch) => {
   return {
     batteries,
     last: finished[0],
-    lastComplete: finished.find((battery) => battery.complete),
     lastGood: finished.find((battery) => battery.good),
   };
 };
 
 // --- decide ----------------------------------------------------------------
 
-// Each night, only if the branch has changed since the last complete run. One
-// that could not finish is tried again. A person who asks for it gets it.
-const shouldRun = ({ event, attempt, sha }, { lastComplete }) =>
+// Each night, only if the branch has changed since the last run. One that could
+// not finish is tried again. A person who asks for it gets it.
+const shouldRun = ({ event, attempt, sha }, { last }) =>
   event !== 'schedule' ||
   Number(attempt) > 1 ||
-  !lastComplete ||
-  lastComplete.sha !== sha;
+  !last?.complete ||
+  last.sha !== sha;
+
+// --- result ----------------------------------------------------------------
+
+// What the output of scripts/e2e.sh and its exit code say. It is complete only
+// if every flow has a result, and the code agrees with them.
+const readResult = (code, output, flows) => {
+  const results = new Map(
+    [...output.matchAll(/^ {2}(OK|FALLA) +(\S+) \(/gm)].map(
+      ([, result, flow]) => [flow, result],
+    ),
+  );
+  const failed = [...results.keys()].filter(
+    (flow) => results.get(flow) === 'FALLA',
+  );
+  const missing = flows.filter((flow) => !results.has(flow));
+  return {
+    failed,
+    missing,
+    complete:
+      flows.length > 0 &&
+      !missing.length &&
+      Number(code) === (failed.length ? 1 : 0),
+  };
+};
+
+const listFlows = () =>
+  fs
+    .readdirSync('.maestro')
+    .filter((file) => file.endsWith('.yaml'))
+    .map((file) => file.replace(/\.yaml$/, ''));
 
 // --- notify ----------------------------------------------------------------
 
@@ -134,21 +194,34 @@ const describeChanges = (api, lastGood, sha) => {
   return `Desde la última buena ([${good}](${lastGood.url})):\n\n${listChanges(api, lastGood.sha, sha)}`;
 };
 
-const failureBody = (api, lastGood, { sha, failed, artifact, runUrl }) =>
+// The notice matters more than its details: without them it is opened anyway.
+const orElse = (read, instead) => {
+  try {
+    return read();
+  } catch (error) {
+    console.error(error.message);
+    return instead;
+  }
+};
+
+const failureBody = (changes, { sha, failed, complete, artifact, runUrl }) =>
   [
     MARK,
     `Commit: ${sha}`,
-    failed
-      ? `**Flujos que fallan:** ${failed.trim().split(/\s+/).map(asCode).join(', ')}`
-      : '**La pasada no ha podido terminar:** la causa está en la ejecución.',
+    failed &&
+      `**Flujos que fallan:** ${failed.trim().split(/\s+/).map(asCode).join(', ')}`,
+    !complete &&
+      '**La pasada no ha podido terminar:** la causa está en la ejecución.',
     `- [Ejecución](${runUrl})`,
     artifact
       ? `- [Capturas y registros](${artifact}): caducan a los 90 días y hay que iniciar sesión.`
       : '- No hay capturas.',
     '## Qué ha entrado',
-    describeChanges(api, lastGood, sha),
+    changes,
     'Mientras siga en rojo no se fusionan más PR que toquen algo común, salvo el que lo arregla. No se abre otro aviso hasta que una pasada salga bien, y entonces este se cierra solo.',
-  ].join('\n\n');
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 
 // Anyone can open an issue with the same title or text in a public repository.
 const findOwnIssues = (api) =>
@@ -163,17 +236,22 @@ const notify = (api, branch, input) => {
   const outcome = readOutcome(input);
   if (outcome === 'skipped') return 'sin pasada: nada que avisar';
 
-  const { batteries, lastGood } = readHistory(api, branch);
+  const read = () => readHistory(api, branch);
+  const history = outcome === 'bad' ? orElse(read, null) : read();
   // An old run that somebody repeats says nothing about the branch today.
-  if (batteries[0]?.number > input.number)
+  if (history?.batteries[0]?.number > input.number)
     return 'hay una pasada más nueva: no se avisa de esta';
 
   const open = findOwnIssues(api);
   if (outcome === 'bad') {
     if (open.length) return `ya hay un aviso abierto: #${open[0].number}`;
+    const changes = orElse(
+      () => describeChanges(api, history.lastGood, input.sha),
+      'No se ha podido leer desde la última pasada buena.',
+    );
     const { number } = api('issues', {
       title: TITLE,
-      body: failureBody(api, lastGood, input),
+      body: failureBody(changes, input),
     });
     return `aviso abierto: #${number}`;
   }
@@ -266,7 +344,7 @@ const checkRelease = (history) => {
 
 const append = (file, text) => file && fs.appendFileSync(file, `${text}\n`);
 
-const main = ([command, commit], env) => {
+const main = ([command, ...args], env) => {
   const branch = env.NIGHTLY_BRANCH || 'master';
   const print = ({ ok, text }) => {
     console.log(text);
@@ -289,6 +367,26 @@ const main = ([command, commit], env) => {
       append(env.GITHUB_OUTPUT, `run=${run}`);
       return;
     }
+    // result <exit code of e2e.sh> <file with its output>
+    case 'result': {
+      const [code, file] = args;
+      const { failed, missing, complete } = readResult(
+        code,
+        fs.readFileSync(file, 'utf8'),
+        listFlows(),
+      );
+      append(
+        env.GITHUB_OUTPUT,
+        `failed=${failed.join(' ')}\ncomplete=${complete}`,
+      );
+      // The step is green if they all ran: another one looks at the failures.
+      return print({
+        ok: complete,
+        text: complete
+          ? `Pasada completa, con ${failed.length} fallos.`
+          : `La pasada no ha terminado bien: código ${code}, sin resultado: ${missing.join(', ') || 'ninguno'}.`,
+      });
+    }
     case 'notify':
       // The button also works on other branches: those say nothing of this one.
       if (env.GITHUB_REF !== `refs/heads/${branch}`) {
@@ -301,6 +399,7 @@ const main = ([command, commit], env) => {
           run: env.RUN,
           battery: env.BATTERY,
           failed: env.FAILED,
+          complete: env.COMPLETE === 'true',
           artifact: env.ARTIFACT,
           number: Number(env.GITHUB_RUN_NUMBER),
           sha: env.GITHUB_SHA,
@@ -313,11 +412,11 @@ const main = ([command, commit], env) => {
     case 'release':
       return print(checkRelease(readHistory(gh, branch)));
     case 'same-code':
-      if (commit) return print(checkSameCode(commit));
+      if (args[0]) return print(checkSameCode(args[0]));
     // falls through
     default:
       console.error(
-        'uso: nightly.js status | release | same-code <commit> | decide | notify',
+        'uso: nightly.js status | release | same-code <commit> | decide | result <código> <salida> | notify',
       );
       process.exitCode = 2;
   }
@@ -328,10 +427,11 @@ if (require.main === module) main(process.argv.slice(2), process.env);
 module.exports = {
   BATTERY_JOB,
   COMPLETE_STEP,
-  checkRelease,
-  checkSameCode,
+  DECIDE_JOB,
+  RUN_STEP,
   describeStatus,
   notify,
   readHistory,
+  readResult,
   shouldRun,
 };
