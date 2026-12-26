@@ -11,6 +11,7 @@
     "lint:fix": "eslint . --fix",
     "test": "jest",
     "e2e": "scripts/e2e.sh",
+    "e2e:status": "node scripts/nightly.js status",
     "check": "eslint . && jest",
     "prepare": "git config core.hooksPath .githooks || true"
   },

@@ -1,30 +1,55 @@
-# Trial: does the Android emulator with Expo Go work on GitHub's machines, and
-# how long does each part take?
+# Runs all the Android flows on master each night, if it has changed since the
+# last complete run. If one fails, or the run cannot be done, it opens an issue,
+# and closes it when a run is good again. scripts/nightly.js decides and
+# notifies, and finds the job "battery" and its step "Run all the flows" by name.
+# GitHub can delay or skip a night, and stops the schedule after 60 days without
+# activity in the repository: `npm run e2e:status` gives the last good run.
 name: Nightly
 on:
-  push:
-    branches: [feature/issue-66]
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
+# Only code of the repository runs here, never that of a pull request: do not add
+# the pull_request or pull_request_target events.
 permissions: {}
 concurrency:
   group: nightly-${{ github.ref }}
-  cancel-in-progress: true
+env:
+  NIGHTLY_BRANCH: master
 jobs:
-  flows:
+  decide:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/nightly.js decide
+
+  battery:
+    needs: decide
+    if: needs.decide.outputs.run == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        # Empty: all of them.
-        flows: [gasto-invalido, gasto, transferencia, '']
     env:
       MAESTRO_VERSION: 2.14.0
       MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
       # The last Expo Go for SDK 53.
       EXPO_GO_VERSION: 2.33.22
       EXPO_GO_SHA256: a194ab6c85685d2b6fb9443dc760e903952cb429066445e4dc0682e468aa2c15
+    outputs:
+      failed: ${{ steps.flows.outputs.failed }}
+      artifact: ${{ steps.results.outputs.artifact-url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,16 +98,54 @@ jobs:
           until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done
           adb -s emulator-5554 install "$RUNNER_TEMP/expo-go.apk"
 
-      - name: Run the flows
-        env:
-          FLOWS: ${{ matrix.flows }}
+      # Green if they all ran, even if some failed: that counts as a complete run.
+      - id: flows
+        name: Run all the flows
+        timeout-minutes: 90
         run: |
+          set -o pipefail
           export JAVA_17_HOME="$JAVA_HOME_17_X64"
-          # Unquoted: a list of names, or nothing for all the flows.
-          npm run e2e -- $FLOWS
+          code=0
+          npm run e2e | tee "$RUNNER_TEMP/flows.txt" || code=$?
+          failed=$(awk '/^  FALLA/ { print $2 }' "$RUNNER_TEMP/flows.txt" | xargs)
+          if [ "$code" != 0 ] && [ -z "$failed" ]; then exit "$code"; fi
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
 
-      - if: ${{ !cancelled() }}
+      - name: Check that they passed
+        if: steps.flows.outputs.failed != ''
+        env:
+          FAILED: ${{ steps.flows.outputs.failed }}
+        run: |
+          echo "::error::Fallan: $FAILED"
+          exit 1
+
+      - id: results
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: resultados-${{ matrix.flows || 'todos' }}
+          name: resultados
           path: e2e-results/
+
+  # The only job that can write, and only issues. It does not install anything
+  # or run the app.
+  notify:
+    needs: [decide, battery]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          DECIDE: ${{ needs.decide.result }}
+          RUN: ${{ needs.decide.outputs.run }}
+          BATTERY: ${{ needs.battery.result }}
+          FAILED: ${{ needs.battery.outputs.failed }}
+          ARTIFACT: ${{ needs.battery.outputs.artifact }}
+        run: node scripts/nightly.js notify
