@@ -20,6 +20,8 @@ const RESULTS = {
   good: { status: 'completed', conclusion: 'success', step: 'success' },
   // The flows ran to the end and some failed.
   bad: { status: 'completed', conclusion: 'failure', step: 'success' },
+  // Green without having run the flows, as if the step had another name.
+  noFlows: { status: 'completed', conclusion: 'success', step: 'skipped' },
   // The setup failed, or it ran out of time.
   broken: { status: 'completed', conclusion: 'failure', step: 'failure' },
   cancelled: { status: 'completed', conclusion: 'cancelled', step: null },
@@ -92,7 +94,7 @@ describe('the state of the branch', () => {
     expect(describeStatus(history()).ok).toBe(false);
   });
 
-  it.each(['bad', 'broken', 'cancelled'])(
+  it.each(['bad', 'broken', 'cancelled', 'noFlows'])(
     'is red when the last one is %s, and keeps the last good one',
     (result) => {
       const { ok, text } = describeStatus(
@@ -256,8 +258,11 @@ describe('the notice', () => {
     bodyOf({}, { ...run, ...input });
   });
 
-  it('does nothing on a night with no battery', () => {
-    const { api, calls } = github(RUNS, { issues: [ownIssue()] });
+  it.each([
+    ['open', () => [ownIssue()]],
+    ['closed', () => []],
+  ])('stays %s on a night with no battery', (_case, issues) => {
+    const { api, calls } = github(RUNS, { issues: issues() });
     notify(api, 'master', { ...run, run: 'false', battery: 'skipped' });
     expect(calls).toEqual([]);
   });
@@ -350,6 +355,7 @@ describe('the code to publish', () => {
     git('init', '-q');
     packages('1.0.0');
     write('app/a.js', 'a');
+    write('x/package.json', json({ version: '1.0.0' }));
     write('docs/CHANGELOG.md', 'a');
     tested = commit();
     process.chdir(dir);
@@ -386,6 +392,15 @@ describe('the code to publish', () => {
       'a file moved to docs',
       'app/a.js',
       () => fs.renameSync(path.join(dir, 'app/a.js'), path.join(dir, 'docs/a')),
+    ],
+    [
+      'a document moved to the app',
+      'app/c.js',
+      () =>
+        fs.renameSync(
+          path.join(dir, 'docs/CHANGELOG.md'),
+          path.join(dir, 'app/c.js'),
+        ),
     ],
     ['a flow', '.maestro/a.yaml', () => write('.maestro/a.yaml', 'b')],
     ['a test', '__tests__/a.js', () => write('__tests__/a.js', 'b')],
