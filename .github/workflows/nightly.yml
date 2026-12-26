@@ -58,7 +58,7 @@ jobs:
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
           echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           mkdir -p "$ANDROID_AVD_HOME"
-          echo no | "$tools/avdmanager" create avd --name gestor --package "$image" --device pixel_7a
+          echo no | "$tools/avdmanager" create avd --name gestor --package "$image" --device pixel_6
           config="$ANDROID_AVD_HOME/gestor.avd/config.ini"
           sed -i -E '/^(hw\.ramSize|hw\.cpu\.ncore|hw\.keyboard|hw\.gpu\.(enabled|mode)) *=/d' "$config"
           printf '%s\n' hw.ramSize=4096 hw.cpu.ncore=4 hw.keyboard=no hw.gpu.enabled=yes hw.gpu.mode=swangle >> "$config"
