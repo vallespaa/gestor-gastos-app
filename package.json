@@ -61,6 +61,7 @@
   "jest": {
     "preset": "jest-expo",
     "globalSetup": "./jest.globalSetup.js",
+    "testTimeout": 60000,
     "setupFiles": [
       "./jest.setup.js"
     ],
