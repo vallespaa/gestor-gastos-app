@@ -54,7 +54,7 @@ review() { # review <cases file> <case id> <pass> <output folder>
     cp "$dir/flows" "$dir/repo/ANDROID_FLOWS.md" || return
     flows='ANDROID_FLOWS.md is the probar-app skill of the default branch, with its table of Android flows.'
   else
-    flows='The default branch has no table of Android flows: the rule about a missing flow does not apply.'
+    flows='There is no ANDROID_FLOWS.md yet, so do not report flows that were not run. Review the flows in the diff like any other test.'
   fi
 
   local command

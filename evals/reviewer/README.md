@@ -8,7 +8,7 @@ evals/reviewer/run.sh 28-rename-account  # one case
 evals/reviewer/run.sh --reserved         # reserved cases: only the totals
 ```
 
-It needs `claude`, `jq` and a reviewer template: a Markdown file whose frontmatter has the `command` to run, with the prompt as its body. Set its path in `REVIEWER_TEMPLATE`. The reviewer gets a throwaway copy of the code with `REVIEW.md` from this checkout, `CLAUDE.md` from before the change, `PR.md` and `PR.diff`. `.claude` is removed, but the `probar-app` skill from before the change is copied as `ANDROID_FLOWS.md`, for the rule about missing flows. If it had no table yet, nothing is copied and the prompt says that the rule does not apply. It spends Claude quota, so it is not in CI.
+It needs `claude`, `jq` and a reviewer template: a Markdown file whose frontmatter has the `command` to run, with the prompt as its body. Set its path in `REVIEWER_TEMPLATE`. The reviewer gets a throwaway copy of the code with `REVIEW.md` from this checkout, `CLAUDE.md` from before the change, `PR.md` and `PR.diff`. `.claude` is removed, but the `probar-app` skill from before the change is copied as `ANDROID_FLOWS.md`, for the rule about missing flows. If it had no table yet, nothing is copied and the prompt asks not to report flows that were not run. It spends Claude quota, so it is not in CI.
 
 ## Files
 

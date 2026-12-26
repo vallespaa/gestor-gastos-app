@@ -46,8 +46,8 @@ Commit first: the command below does not see uncommitted or new files, and the f
 |---|---|---|
 | `ui/features/overview/`, except `FloatingAddButton.js` | `gasto`, `gasto-invalido` | Any period but `Mes`, changing the date, income, chart, and the amount and percentage bar of each category |
 | `ui/features/add/` | `gasto`, `gasto-invalido` | Income, date, note, operations on the keypad |
-| `ui/features/transactions/` | `detalle`, `detalle-transferencia`, `detalle-ajuste`, `filtro` | Date and note in any detail, category of a transaction, account of a transaction or an adjustment, adding from `Lista`, movements without an account or category |
-| `ui/features/accounts/` | `borrar-cuenta`, `doble-pulsacion`, `importes` | Renaming an account, repeated or empty name, movements without an account |
+| `ui/features/transactions/` | `detalle`, `detalle-transferencia`, `detalle-ajuste`, `filtro`, `borrar-cuenta` | Amount in the row of a transaction, date and note in any detail, category of a transaction, account of a transaction or an adjustment, adding from `Lista`, movements without an account or category |
+| `ui/features/accounts/` | `borrar-cuenta`, `doble-pulsacion`, `importes`, `transferencia` | A `TOTAL:` other than 0, renaming an account, repeated or empty name, movements without an account |
 | `ui/features/transfers/` | `transferencia` | Date, note, warnings |
 | `ui/features/categories/` | `doble-pulsacion` | Editing, color, icon, income, deleting one in use |
 | `ui/features/settings/` | `doble-pulsacion` | Sending feedback, version |
@@ -59,7 +59,7 @@ Commit first: the command below does not see uncommitted or new files, and the f
 | Anything else | All | |
 
 - **Exception:** a common file outside `app/data/` and `app/domain/` counts as the zones that use the new code if it only adds whole functions, constants or exports (and their imports) that no existing common code runs. A line added inside an existing function does not qualify. If anything common uses the new code, or in doubt, all.
-- A flow that only crosses a screen to prepare its data is not listed for it.
+- A flow is listed for a zone if it checks something that the zone computes or shows, even if its aim is another, unless the flows already listed check the same. `transferencia` is the only one that checks the number of `TOTAL:`, and `borrar-cuenta` the only one that proves the amount in the row of an adjustment.
 - A PR that adds a flow or a folder updates this table.
 
 ## Before opening the PR
