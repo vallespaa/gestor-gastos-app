@@ -8,7 +8,7 @@ description: Test the app on a real Android (emulator + Expo Go) with Maestro - 
 `npm run e2e` runs the flows in `.maestro/` against this checkout. It starts the emulator and Metro if needed, empties the app's data before each flow, and at the end stops only what it started.
 
 ```bash
-npm run e2e                    # all flows, about 10 minutes
+npm run e2e                    # all flows, about 35 minutes
 npm run e2e -- gasto filtro    # only these
 npm run e2e -- --keep gasto    # leave the emulator and Metro running, to explore
 ```
@@ -20,7 +20,7 @@ Run it in the background: it takes longer than a normal command timeout. Exit co
 Do not run Jest, `npm run check` or `git push` (which runs it) while the emulator is on: they compete for the machine and the tests time out. `git push` stops if it finds one.
 
 1. While coding: the tests of what you change, with the emulator off.
-2. After a UI change: the flows, and wait for them to end.
+2. After changing the app: the flows it needs (see below), and wait for them to end.
 3. To deliver: commit and `git push`, with the emulator off. It runs the whole check and can take more than a minute. After `--keep`, turn the emulator off first with `adb emu kill`.
 
 ## Flows
@@ -38,11 +38,37 @@ Do not run Jest, `npm run check` or `git push` (which runs it) while the emulato
 | `importes` | A balance typed as `1.234,56` is saved as such, and `1.234` shows the native alert and stores nothing |
 | `filtro` | Swiping the chips does not open the drawer; the filter resets on restart |
 
-## After a UI change
+## Which flows to run
 
-1. Run the flows that touch the changed screens; run all of them before opening the PR.
-2. If the change adds behavior a user can see, add or extend a flow.
-3. In the PR, say which flows ran and their result. Tick "Dispositivo / build de prueba" only for what a flow really checked, and list what is still unchecked.
+Look up every file the PR changes (`git diff --name-only origin/master...`) and run all the flows that come out, together.
+
+| Changed file | Flows | Not in any flow |
+|---|---|---|
+| `ui/features/overview/`, except `FloatingAddButton.js` | `gasto`, `gasto-invalido` | Any period but `Mes`, changing the date, income |
+| `ui/features/add/` | `gasto`, `gasto-invalido` | Income, date, note, operations on the keypad |
+| `ui/features/transactions/` | `detalle`, `detalle-transferencia`, `detalle-ajuste`, `filtro` | Date, note and category in a detail, adding from `Lista`, movements without an account or category |
+| `ui/features/accounts/` | `borrar-cuenta`, `doble-pulsacion`, `importes` | Movements without an account, repeated or empty name |
+| `ui/features/transfers/` | `transferencia` | Date, note, warnings |
+| `ui/features/categories/` | `doble-pulsacion` | Editing, color, icon, income, deleting one in use |
+| `ui/features/settings/` | `doble-pulsacion` | Sending feedback, version |
+| `.maestro/<flow>.yaml`, new or changed | That flow | |
+| `.maestro/comun/` | The flows that use the changed file | |
+| Common: `App.js`, `index.js`, `app/`, `shared/`, `ui/components/`, `ui/hooks/`, `ui/utils/`, `ui/navigation/`, `ui/features/overview/components/FloatingAddButton.js` | All | Native calendar, notice of a failed load |
+| Setup: `app.config.js`, `eas.json`, `assets/`, dependencies in `package.json` or `package-lock.json`, `scripts/e2e.sh` | All | Icon, splash and the real build |
+| Never in the app: `docs/` and other `.md`, `__tests__/`, `evals/`, `.claude/`, `.github/`, `.githooks/`, `.mcp.json`, `.gitignore`, `.env.example`, `jest.*`, `eslint.config.js`, and scripts, Jest and ESLint in `package.json` or the lock | None | |
+| Anything else | All | |
+
+- **Exception:** a common file counts as the zones that use the new code if it only adds something, no existing line changes (except the imports the addition needs) and only files of the zones above use it. If anything common uses it, or in doubt, all.
+- A flow that only crosses a screen to prepare its data is not listed for it.
+- A PR that adds a flow or a folder updates this table.
+
+## Before opening the PR
+
+1. If the change adds behavior a user can see, add or extend a flow.
+2. Run the flows of the table once, with the final code. If app code changes afterwards, run again the flows of what changed.
+3. In the PR, say which flows ran and their result, which did not and why. If the PR changes something in the last column, say how it was checked or that it is unchecked on Android. Tick "Dispositivo / build de prueba" only for what a flow really checked.
+
+`/release` runs all the flows before a version is published. If one finds a bug that a PR missed, correct the table.
 
 ## When a flow fails
 

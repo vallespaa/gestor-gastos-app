@@ -6,7 +6,7 @@ Personal expense/income tracker for mobile (Expo 53 / React Native 0.79, plain J
 - `npm start` / `npm run android|ios|web` — dev server (`web` serves on `http://localhost:8081`)
 - `npm run check` — **must pass before declaring any work done**: ESLint (Prettier enforced as an error) + Jest. `git push` and the CI run the same command. **Never run it, or Jest, with the Android emulator on**: the tests time out.
 - `npm test` — Jest only (`jest-expo`, AsyncStorage mocked in `jest.setup.js`, time zone fixed to Madrid in `jest.globalSetup.js`; tests live in `__tests__/`, in-memory repositories for use-case tests in `__tests__/helpers/`)
-- `npm run e2e` — Maestro flows (`.maestro/`) in Expo Go on the Android emulator; about 10 minutes, not in CI. Use the `probar-app` skill.
+- `npm run e2e` — Maestro flows (`.maestro/`) in Expo Go on the Android emulator; all of them take about 35 minutes, not in CI. Each PR runs only the ones its files need, and `/release` runs all: see the table in the `probar-app` skill.
 - `npm run lint` / `npm run lint:fix` — ESLint alone
 - No build script. Builds go through EAS (`eas.json`); never run `eas` commands without asking.
 
@@ -15,7 +15,7 @@ Personal expense/income tracker for mobile (Expo 53 / React Native 0.79, plain J
 - While you code, each edited `.js` file is linted, and you run the tests you need. `git push` runs `npm run check` (`.githooks/pre-push`, turned on by `npm ci`), so it can take more than a minute: give the command a longer timeout or run it in the background. It stops if there are uncommitted changes, if you push another commit than the current one, or if the emulator is on.
 - Never skip that hook: no `git push --no-verify`, no other `core.hooksPath` (with `-c`, `git config` or `GIT_CONFIG_*`). If it stops you, fix the cause. The CI is the guarantee.
 - For logic in `app/` (entities, use cases, repositories) write or update a Jest test; reproduce a bug with a failing test before fixing it.
-- For UI changes, run `npm run web` and check the flow in the browser (Playwright MCP, Firefox). Web is not native: the date picker (`@react-native-community/datetimepicker`), document picker, sharing, file system, gestures and safe areas can differ or not work. Check native behavior with `npm run e2e` (skill `probar-app`), and state in the PR what still needs a device/beta check.
+- For UI changes, run `npm run web` and check the flow in the browser (Playwright MCP, Firefox). Web is not native: the date picker (`@react-native-community/datetimepicker`), document picker, sharing, file system, gestures and safe areas can differ or not work. Check native behavior with `npm run e2e` (skill `probar-app`), and state in the PR which flows ran, which did not and why, and what still needs a device/beta check.
 - Ask before changing the shape of stored data (there are no migrations), adding a dependency, or touching `eas.json`/`app.config.js`.
 - When you finish a feature or fix, re-read this file and `docs/ARCHITECTURE.md`; correct anything that became stale or add what a newcomer would trip over. Keep this file short.
 
