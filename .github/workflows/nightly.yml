@@ -6,15 +6,16 @@
 # activity in the repository: `npm run e2e:status` gives the last good run.
 name: Nightly
 on:
-  push:
-    branches: [feature/issue-66]
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
 # Only code of the repository runs here, never that of a pull request: do not add
 # the pull_request or pull_request_target events.
 permissions: {}
 concurrency:
   group: nightly-${{ github.ref }}
 env:
-  NIGHTLY_BRANCH: feature/issue-66
+  NIGHTLY_BRANCH: master
 jobs:
   decide:
     runs-on: ubuntu-24.04
