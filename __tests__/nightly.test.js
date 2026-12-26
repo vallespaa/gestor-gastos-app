@@ -4,6 +4,7 @@ import os from 'os';
 import path from 'path';
 import {
   BATTERY_JOB,
+  CHECK_STEP,
   COMPLETE_STEP,
   DECIDE_JOB,
   RUN_STEP,
@@ -35,10 +36,14 @@ const RESULTS = {
     conclusion: 'skipped',
     step: null,
   },
+  // Green with failures, because the step that looks at them is gone.
+  unchecked: { status: 'completed', conclusion: 'success', step: 'success' },
   running: { status: 'in_progress', conclusion: null, step: null },
 };
 
 const DECISIONS = { undecided: 'failure', undecidedCancelled: 'cancelled' };
+// The step that looks at the failures is skipped if there are none.
+const CHECKS = { good: 'skipped', bad: 'failure' };
 const jobsOfAttempt = (result, i) => [
   {
     name: DECIDE_JOB,
@@ -60,14 +65,27 @@ const jobsOfAttempt = (result, i) => [
     status: RESULTS[result].status,
     conclusion: RESULTS[result].conclusion,
     completed_at: `attempt ${i + 1}`,
-    steps: [{ name: COMPLETE_STEP, conclusion: RESULTS[result].step }],
+    steps: [
+      { name: COMPLETE_STEP, conclusion: RESULTS[result].step },
+      ...(CHECKS[result]
+        ? [{ name: CHECK_STEP, conclusion: CHECKS[result] }]
+        : []),
+    ],
   },
 ];
+// What `decide` sees of its own run while it reads the history.
+const DECIDING = {
+  name: DECIDE_JOB,
+  run_attempt: 1,
+  status: 'in_progress',
+  conclusion: null,
+  steps: [],
+};
 
 // What GitHub answers to each call, by the start of its address.
 const routes = (
   runs,
-  { issues = [], commits = [], branch = 'master' } = {},
+  { issues = [], commits = [], more = 0, branch = 'master' } = {},
 ) => [
   [
     'actions/workflows/nightly.yml/runs',
@@ -79,19 +97,22 @@ const routes = (
         head_branch: options?.branch ?? branch,
         status: options?.status ?? 'completed',
         // What the list of runs shows: green even with no battery.
-        conclusion: 'success',
+        conclusion: options?.conclusion ?? 'success',
         html_url: `https://run/${number}`,
       })),
     },
   ],
   ...runs.map(([number, , attempts]) => [
     `actions/runs/${number}/jobs?filter=all`,
-    { jobs: attempts.flatMap(jobsOfAttempt) },
+    {
+      jobs:
+        attempts === 'deciding' ? [DECIDING] : attempts.flatMap(jobsOfAttempt),
+    },
   ]),
   [
     'compare/',
     {
-      total_commits: commits.length,
+      total_commits: commits.length + more,
       commits: commits.map((message) => ({
         sha: 'abcdef0123',
         commit: { message },
@@ -133,6 +154,7 @@ describe('the state of the branch', () => {
     'broken',
     'cancelled',
     'noFlows',
+    'unchecked',
     'notStarted',
     'undecided',
     'undecidedCancelled',
@@ -159,11 +181,12 @@ describe('the state of the branch', () => {
   });
 
   it.each([
-    ['is red if it was cancelled in the queue', 'completed', false],
-    ['waits while it is in the queue', 'queued', true],
-  ])('with a run without jobs %s', (_case, status, ok) => {
+    ['is red if GitHub could not read it', 'completed', 'failure', false],
+    ['ignores it if it was cancelled', 'completed', 'cancelled', true],
+    ['ignores it while it is in the queue', 'queued', null, true],
+  ])('with a run without jobs %s', (_case, status, conclusion, ok) => {
     const state = history(
-      [2, 'bbbbbbb', [], { status }],
+      [2, 'bbbbbbb', [], { status, conclusion }],
       [1, 'aaaaaaa', ['good']],
     );
     expect(describeStatus(state).ok).toBe(ok);
@@ -265,6 +288,13 @@ describe('deciding whether to run tonight', () => {
     expect(shouldRun(tonight, history(...runs))).toBe(expected);
   });
 
+  // It reads the history from inside its own run.
+  it('does not count itself as a run that could not finish', () => {
+    const state = history([2, 'bbbbbbb', 'deciding'], [1, 'bbbbbbb', ['good']]);
+    expect(state.last).toMatchObject({ number: 1, good: true });
+    expect(shouldRun(tonight, state)).toBe(false);
+  });
+
   it.each([
     ['the button', { ...tonight, event: 'workflow_dispatch' }],
     ['a repeated run', { ...tonight, attempt: '2' }],
@@ -315,6 +345,27 @@ describe('the notice', () => {
     expect(body).toContain('- #62 `feat: one (#62)`');
     expect(body).toContain('- #63 `Merge pull request #63 from x`');
     expect(body).toContain('- abcdef0 `x`');
+  });
+
+  it('says how many commits do not fit', () => {
+    expect(bodyOf({ commits: ['x'], more: 3 })).toContain('- Y 3 commits más.');
+    expect(bodyOf({ commits: ['x'] })).not.toContain('commits más');
+  });
+
+  it('is opened even if a newer run was cancelled in the queue', () => {
+    const cancelled = { status: 'completed', conclusion: 'cancelled' };
+    const { api, calls } = github([[6, 'fffffff', [], cancelled], ...RUNS]);
+    notify(api, 'master', run);
+    expect(calls).toHaveLength(1);
+  });
+
+  it.each([
+    ['some flow failed', { failed: 'gasto' }],
+    ['it is not complete', { complete: false }],
+  ])('is not closed by a green battery if %s', (_case, input) => {
+    const { api, calls } = github(RUNS, { issues: [ownIssue()] });
+    notify(api, 'master', { ...good, ...input });
+    expect(calls).toEqual([]);
   });
 
   it('cannot mention anyone through the title of a pull request', () => {
@@ -835,6 +886,27 @@ console.log(JSON.stringify(route[1]));
     expect(status).toBe(2);
     expect(error).toContain('uso:');
   });
+});
+
+// Without this step, a battery with failures would be a green job.
+it('fails the battery of the workflow if some flow failed', () => {
+  const workflow = fs.readFileSync(
+    path.resolve('.github/workflows/nightly.yml'),
+    'utf8',
+  );
+  const battery = workflow.match(/^ {2}battery:\n(?:(?: {4}.*)?\n)+/m)[0];
+  const steps = battery.split(/^ {6}- /m);
+  const find = (name) => steps.findIndex((s) => s.includes(`name: ${name}\n`));
+  const runs = find(COMPLETE_STEP);
+  const checks = find(CHECK_STEP);
+  expect(runs).toBeGreaterThan(0);
+  expect(steps[runs]).toMatch(/^id: flows$/m);
+  expect(checks).toBeGreaterThan(runs);
+  expect(steps[checks]).toMatch(
+    /^ {8}if: steps\.flows\.outputs\.failed != ''$/m,
+  );
+  expect(steps[checks]).toMatch(/^ {10}exit 1$/m);
+  expect(battery).not.toContain('continue-on-error');
 });
 
 // The script finds the jobs and the steps by their names.

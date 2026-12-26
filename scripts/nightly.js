@@ -17,6 +17,8 @@ const DECIDE_JOB = 'decide';
 const RUN_STEP = 'There are flows to run';
 const BATTERY_JOB = 'battery';
 const COMPLETE_STEP = 'Run all the flows';
+// It only runs, and fails the job, if some flow has failed.
+const CHECK_STEP = 'Check that they passed';
 
 const BOT = 'github-actions[bot]';
 const MARK = '<!-- nightly-android-battery -->';
@@ -41,9 +43,9 @@ const gh = (path, body, method = 'POST') =>
 
 // --- History ---------------------------------------------------------------
 
-const stepPassed = (job, step) =>
+const stepEnded = (job, step, as) =>
   (job.steps ?? []).some(
-    ({ name, conclusion }) => name === step && conclusion === 'success',
+    ({ name, conclusion }) => name === step && conclusion === as,
   );
 
 // What each attempt of a run says about the commit it tested. A run can be
@@ -61,9 +63,12 @@ const readBatteries = (run, jobs) => {
     complete: false,
     good: false,
   });
-  // Cancelled in the queue, or a workflow file that GitHub cannot read.
+  // Without jobs, one that waits or was cancelled in the queue tested nothing
+  // and replaces no other. Any other is a workflow file that GitHub cannot read.
   if (!jobs.length)
-    return run.status === 'completed' ? [broken(run.updated_at)] : [];
+    return run.status === 'completed' && run.conclusion !== 'cancelled'
+      ? [broken(run.updated_at)]
+      : [];
 
   const attempts = [...new Set(jobs.map((job) => job.run_attempt))];
   return attempts
@@ -73,7 +78,7 @@ const readBatteries = (run, jobs) => {
         jobs.find((job) => job.run_attempt === attempt && job.name === name);
       const battery = find(BATTERY_JOB);
       if (battery && battery.conclusion !== 'skipped') {
-        const complete = stepPassed(battery, COMPLETE_STEP);
+        const complete = stepEnded(battery, COMPLETE_STEP, 'success');
         return [
           {
             ...about,
@@ -81,16 +86,21 @@ const readBatteries = (run, jobs) => {
             finished: battery.status === 'completed',
             // All the flows ran to the end, whatever their result.
             complete,
-            good: complete && battery.conclusion === 'success',
+            // Without the step that looks at the failures, none is good.
+            good:
+              complete &&
+              battery.conclusion === 'success' &&
+              stepEnded(battery, CHECK_STEP, 'skipped'),
           },
         ];
       }
       // Skipped: there was nothing to test, or it had to run and could not.
       const decide = find(DECIDE_JOB);
+      // This also leaves out the run that is deciding now.
       if (decide?.status !== 'completed') return [];
       const hadToRun =
         decide.conclusion !== 'success' ||
-        (battery && stepPassed(decide, RUN_STEP));
+        (battery && stepEnded(decide, RUN_STEP, 'success'));
       return hadToRun ? [broken(decide.completed_at)] : [];
     });
 };
@@ -163,10 +173,10 @@ const listFlows = () =>
 
 // --- notify ----------------------------------------------------------------
 
-const readOutcome = ({ decide, run, battery }) => {
+const readOutcome = ({ decide, run, battery, complete, failed }) => {
   if (decide !== 'success') return 'bad';
   if (run !== 'true') return 'skipped';
-  return battery === 'success' ? 'good' : 'bad';
+  return battery === 'success' && complete && !failed ? 'good' : 'bad';
 };
 
 // Titles come from pull requests: as code they cannot mention anyone, and
@@ -426,6 +436,7 @@ if (require.main === module) main(process.argv.slice(2), process.env);
 
 module.exports = {
   BATTERY_JOB,
+  CHECK_STEP,
   COMPLETE_STEP,
   DECIDE_JOB,
   RUN_STEP,
