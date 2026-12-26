@@ -20,12 +20,15 @@ A release is two passes: prepare a release PR, then tag `master` after the user 
    - `npm version X.Y.Z --no-git-tag-version` (`app.config.js` reads the version from `package.json`)
    - Append a section at the end of `docs/CHANGELOG.md`, in Spanish, matching the existing ones: `---`, a blank line, `## [X.Y.Z] - YYYY-MM-DD`, then `### Añadido` / `### Cambiado` / `### Corregido` as needed.
    - Remove the released items from `docs/ROADMAP.md`.
-7. Show the diff, commit `chore: release vX.Y.Z`, and ask before pushing and opening the PR.
+7. Show the diff and commit `chore: release vX.Y.Z`.
+8. With the emulator off, run `npm ci`, so that the flows use the dependencies that will be published. Then run all the Android flows on that commit: `npm run e2e`, with no arguments and in the background, because it takes about 35 minutes. Nothing else that is heavy at the same time (see the `probar-app` skill). If it ends with any code other than 0, stop: do not push or open the PR, and tell the user which flow failed and why, or that the setup did (code 2, no flow ran). Never repeat it just to get a pass. A fix goes in its own PR, and then the release starts again from the new `master`.
+9. With the emulator off, ask before pushing and opening the PR. In its description, give the tested commit and the result and time of each flow.
 
 ## 2. Tag after the merge
 
 Once the user says the PR is merged:
 
 1. `git switch master && git pull`, and check that `package.json` has the new version.
-2. Ask before pushing, then run `git tag -a vX.Y.Z -m "vX.Y.Z"` and `git push origin vX.Y.Z`.
-3. Give the user the Actions run link (`gh run list --workflow release.yml --limit 1`). The workflow fails early if the tag doesn't match `package.json` or the CHANGELOG has no section for the version.
+2. Check that this is the code the flows tested: `git diff --stat <tested commit> HEAD`. If it lists anything that reaches the app, run `npm ci` with the emulator off and all the flows again on `master`, with the same rule: if one fails, do not tag.
+3. Ask before pushing, then run `git tag -a vX.Y.Z -m "vX.Y.Z"` and `git push origin vX.Y.Z`.
+4. Give the user the Actions run link (`gh run list --workflow release.yml --limit 1`). The workflow fails early if the tag doesn't match `package.json` or the CHANGELOG has no section for the version.
