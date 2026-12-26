@@ -36,6 +36,9 @@
       "Bash(git stash drop *)",
       "Bash(git push --force*)",
       "Bash(git push * --force*)",
+      "Bash(git push --no-veri*)",
+      "Bash(git push * --no-veri*)",
+      "Bash(git * push *--no-veri*)",
       "Bash(git push --tags*)",
       "Bash(git push * --tags*)",
       "Bash(gh pr merge *)",
@@ -58,17 +61,6 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/lint-file.sh"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/on-stop.sh",
-            "timeout": 300
           }
         ]
       }

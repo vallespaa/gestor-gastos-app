@@ -29,6 +29,7 @@ ui/ (screens, components, hooks)
 - `ui/features/accounts/` — `MovementsPanel` and `useMovementsQuestion` ask whether to move or delete some movements, and ask again if the data changed. Deleting an account and resolving the movements without one share them.
 - `ui/utils/askToDelete.js` — the native question before deleting; resolves with the first answer only.
 - `docs/behavior/` — what the app does and why, in Spanish, one file per area.
+- `.githooks/pre-push` — runs `npm run check` before each push. `npm ci` sets `core.hooksPath` for the whole repository, worktrees included; a branch without the file pushes with no check.
 - `.maestro/`, `scripts/e2e.sh` — end-to-end flows on Android and the script that runs them (`npm run e2e`).
 
 ## Data flow of a mutation
