@@ -146,6 +146,12 @@ describe('pre-push hook', () => {
       expect(checksRun()).toBeNull();
     });
 
+    it('if git cannot tell whether there are changes', () => {
+      fs.writeFileSync(path.join(repo, '.git', 'index'), 'broken');
+      expectStopped(push('main'), /no se puede leer el estado/);
+      expect(checksRun()).toBeNull();
+    });
+
     it('if one of the branches is not at the current commit', () => {
       git('branch', 'old', 'HEAD~1');
       expectStopped(push('main', 'old'), /old.*no es el commit actual/);
