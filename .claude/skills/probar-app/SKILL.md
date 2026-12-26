@@ -40,11 +40,11 @@ Do not run Jest, `npm run check` or `git push` (which runs it) while the emulato
 
 ## Which flows to run
 
-Look up every file the PR changes (`git diff --name-only origin/master...`) and run all the flows that come out, together.
+Commit first: the command below does not see uncommitted or new files, and the flows should test what is delivered. Then look up every file the PR changes (`git diff --name-only origin/master...`) and run all the flows that come out, together.
 
 | Changed file | Flows | Not in any flow |
 |---|---|---|
-| `ui/features/overview/`, except `FloatingAddButton.js` | `gasto`, `gasto-invalido` | Any period but `Mes`, changing the date, income |
+| `ui/features/overview/`, except `FloatingAddButton.js` | `gasto`, `gasto-invalido` | Any period but `Mes`, changing the date, income, chart, and the amount and percentage bar of each category |
 | `ui/features/add/` | `gasto`, `gasto-invalido` | Income, date, note, operations on the keypad |
 | `ui/features/transactions/` | `detalle`, `detalle-transferencia`, `detalle-ajuste`, `filtro` | Date and note in any detail, category of a transaction, account of a transaction or an adjustment, adding from `Lista`, movements without an account or category |
 | `ui/features/accounts/` | `borrar-cuenta`, `doble-pulsacion`, `importes` | Renaming an account, repeated or empty name, movements without an account |

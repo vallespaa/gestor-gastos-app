@@ -32,7 +32,7 @@ Naming, structure, small duplication, literals instead of the tokens in `shared/
 
 - Formatting or anything ESLint and Prettier already check.
 - Problems that were there before and the diff does not touch. Mention at most one, marked `Pre-existing`.
-- What the PR lists as out of scope, or as only checked on web.
+- What the PR lists as out of scope, or as only checked on web. This does not excuse a missing Android flow.
 
 ## Risk level
 
