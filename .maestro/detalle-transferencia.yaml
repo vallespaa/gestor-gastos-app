@@ -1,5 +1,6 @@
 # Editar y borrar una transferencia desde su detalle. «Atrás» lo cierra sin
-# guardar, y cancelar el borrado lo deja abierto con lo escrito.
+# guardar. Con el teclado abierto, un solo toque basta para eliminar y para
+# actualizar, y cancelar el borrado conserva lo escrito.
 appId: host.exp.exponent
 name: Editar y borrar una transferencia
 ---
@@ -69,11 +70,32 @@ name: Editar y borrar una transferencia
 - runFlow: comun/reabrir.yaml
 - tapOn: 'Show navigation menu'
 - tapOn: 'Lista'
+
+# Con el teclado abierto: sin hideKeyboard antes de pulsar los botones.
 - tapOn: '50\.50€'
-- tapOn: 'Eliminar transferencia'
+- tapOn: '50,5'
+- eraseText
+- inputText: '60,75'
+- takeScreenshot: teclado-antes-de-eliminar
+- tapOn:
+    text: 'Eliminar transferencia'
+    retryTapIfNoChange: false
 - assertVisible: '¿Estás seguro que deseas eliminar esta transferencia\?.*'
 - tapOn: '(?i)cancelar'
-- assertVisible: '50,5'
+- assertVisible: '60,75'
+- tapOn: '60,75'
+- takeScreenshot: teclado-antes-de-actualizar
+- tapOn:
+    text: 'ACTUALIZAR TRANSFERENCIA'
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    notVisible: 'ACTUALIZAR TRANSFERENCIA'
+    timeout: 15000
+- runFlow: comun/reabrir.yaml
+- tapOn: 'Show navigation menu'
+- tapOn: 'Lista'
+- tapOn: '60\.75€'
+- assertVisible: '60,75'
 - tapOn: 'Eliminar transferencia'
 - tapOn: '(?i)eliminar'
 - extendedWaitUntil:

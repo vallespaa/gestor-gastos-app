@@ -505,6 +505,7 @@ describe('the date', () => {
 
   it.each([
     ['of a transfer', ofTransfer, transfer, NEW_DATE.toISOString()],
+    ['of a transaction', kinds.transaction, expense, NEW_DATE.toISOString()],
     ['of an adjustment', ofAdjustment, adjustment, NEW_DATE.getTime()],
     [
       'of an adjustment stored as text',
