@@ -32,7 +32,7 @@ export default class AdjustmentAsyncStorageRepository extends AdjustmentReposito
   async update(updatedAdjustment) {
     const currentAdjustments = await this.getAll();
     const updatedAdjustments = currentAdjustments.map((a) =>
-      a.id === updatedAdjustments.id ? updatedAdjustment : a,
+      a.id === updatedAdjustment.id ? updatedAdjustment : a,
     );
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updatedAdjustments));
   }

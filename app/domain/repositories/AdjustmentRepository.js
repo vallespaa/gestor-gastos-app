@@ -1,4 +1,8 @@
 export default class AdjustmentRepository {
+  async getAll() {
+    throw new Error('getAll() not implemented');
+  }
+
   async getByAccount(accountId) {
     throw new Error('getByAccount() not implemented');
   }

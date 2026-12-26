@@ -25,6 +25,11 @@ name: Editar y borrar desde el detalle
 - assertVisible: '20,75'
 - takeScreenshot: detalle
 - tapOn: 'Eliminar transacción'
+- assertVisible: '¿Estás seguro que deseas eliminar esta transacción\?.*'
+- tapOn: '(?i)cancelar'
+- assertVisible: 'ACTUALIZAR TRANSACCIÓN'
+- tapOn: 'Eliminar transacción'
+- tapOn: '(?i)eliminar'
 - extendedWaitUntil:
     visible: 'No hay transacciones registradas\.'
     timeout: 15000

@@ -107,6 +107,10 @@ const openDetail = async () => {
   expect(isDetailOpen(screen)).toBe(true);
   return screen;
 };
+const deleteTransaction = async (screen) => {
+  await screen.pressWithoutWaiting('Eliminar transacción');
+  await pressAlert('Eliminar');
+};
 const deleteCategory = async (screen) => {
   await screen.press('Eliminar categoría');
   await pressAlert('Eliminar');
@@ -194,7 +198,7 @@ const operations = {
     list: 'transactions',
     open: openDetail,
     fill: () => {},
-    submit: (screen) => screen.press('Eliminar transacción'),
+    submit: deleteTransaction,
     typed: (screen) => screen.input(AMOUNT).props.value === '10',
     result: { transactions: [bill] },
     hidden: '-10.00€',
@@ -709,6 +713,7 @@ describe('pressing twice', () => {
       'Eliminar transacción',
       'ACTUALIZAR TRANSACCIÓN',
     );
+    await pressAlert('Eliminar');
 
     expect(await stored('transactions')).toEqual([bill]);
     expect(countWrites()).toBe(1);

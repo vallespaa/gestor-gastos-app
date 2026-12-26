@@ -1,0 +1,104 @@
+# Editar y borrar una transferencia desde su detalle. «Atrás» lo cierra sin
+# guardar. Con el teclado abierto, un solo toque basta para eliminar y para
+# actualizar, y cancelar el borrado conserva lo escrito.
+appId: host.exp.exponent
+name: Editar y borrar una transferencia
+---
+- runFlow: comun/abrir-limpia.yaml
+- runFlow: comun/ir-a-cuentas.yaml
+- tapOn: 'Nueva transferencia'
+- tapOn: 'Cantidad \(€\)'
+- inputText: '30'
+- hideKeyboard
+- tapOn:
+    id: 'cuenta-origen'
+- tapOn: 'Tarjeta'
+- tapOn:
+    id: 'cuenta-destino'
+- tapOn: 'Efectivo'
+- tapOn: '(?i)agregar'
+- assertVisible: 'TOTAL:'
+- runFlow: comun/reabrir.yaml
+- tapOn: 'Show navigation menu'
+- tapOn: 'Lista'
+
+# «Atrás» cierra el detalle y no guarda lo escrito.
+- tapOn: '30\.00€'
+- assertVisible: 'ACTUALIZAR TRANSFERENCIA'
+- tapOn: '30'
+- eraseText
+- inputText: '7'
+- hideKeyboard
+- back
+- extendedWaitUntil:
+    notVisible: 'ACTUALIZAR TRANSFERENCIA'
+    timeout: 15000
+- assertVisible: '30\.00€'
+
+# Cambiar el importe y dar la vuelta a las cuentas.
+- tapOn: '30\.00€'
+- tapOn: '30'
+- eraseText
+- inputText: '50,5'
+- takeScreenshot: transferencia-con-teclado
+- assertVisible: 'ACTUALIZAR TRANSFERENCIA'
+- hideKeyboard
+- tapOn:
+    id: 'detalle-cuenta-origen'
+- tapOn: 'Efectivo'
+- tapOn: 'ACTUALIZAR TRANSFERENCIA'
+- assertVisible: 'La cuenta origen y destino deben ser diferentes'
+- tapOn: 'OK'
+- tapOn:
+    id: 'detalle-cuenta-destino'
+- tapOn: 'Tarjeta'
+- takeScreenshot: detalle-transferencia
+- tapOn: 'ACTUALIZAR TRANSFERENCIA'
+- extendedWaitUntil:
+    notVisible: 'ACTUALIZAR TRANSFERENCIA'
+    timeout: 15000
+- assertVisible: '50\.50€'
+- runFlow: comun/reabrir.yaml
+- runFlow: comun/ir-a-cuentas.yaml
+- assertVisible:
+    id: 'saldo-Tarjeta'
+    text: '50\.50 €'
+- assertVisible:
+    id: 'saldo-Efectivo'
+    text: '-50\.50 €'
+
+- runFlow: comun/reabrir.yaml
+- tapOn: 'Show navigation menu'
+- tapOn: 'Lista'
+
+# Con el teclado abierto: sin hideKeyboard antes de pulsar los botones.
+- tapOn: '50\.50€'
+- tapOn: '50,5'
+- eraseText
+- inputText: '60,75'
+- takeScreenshot: teclado-antes-de-eliminar
+- tapOn:
+    text: 'Eliminar transferencia'
+    retryTapIfNoChange: false
+- assertVisible: '¿Estás seguro que deseas eliminar esta transferencia\?.*'
+- tapOn: '(?i)cancelar'
+- assertVisible: '60,75'
+- tapOn: '60,75'
+- takeScreenshot: teclado-antes-de-actualizar
+- tapOn:
+    text: 'ACTUALIZAR TRANSFERENCIA'
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    notVisible: 'ACTUALIZAR TRANSFERENCIA'
+    timeout: 15000
+- runFlow: comun/reabrir.yaml
+- tapOn: 'Show navigation menu'
+- tapOn: 'Lista'
+- tapOn: '60\.75€'
+- assertVisible: '60,75'
+- tapOn: 'Eliminar transferencia'
+- tapOn: '(?i)eliminar'
+- extendedWaitUntil:
+    visible: 'No hay transacciones registradas\.'
+    timeout: 15000
+- assertNotVisible: 'ACTUALIZAR TRANSFERENCIA'

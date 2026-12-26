@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { Pressable, View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
   COLORS,
@@ -7,9 +7,17 @@ import {
   BORDER_RADIUS,
 } from '../../../../shared/styles/global';
 
-export default function TransferRow({ transfer, fromAccount, toAccount }) {
+export default function TransferRow({
+  transfer,
+  fromAccount,
+  toAccount,
+  onPress,
+}) {
   return (
-    <View style={styles.row}>
+    <Pressable
+      onPress={() => onPress(transfer)}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
       <View style={[styles.iconContainer, { backgroundColor: COLORS.white }]}>
         <Ionicons
           name="swap-horizontal-outline"
@@ -24,7 +32,7 @@ export default function TransferRow({ transfer, fromAccount, toAccount }) {
       <Text style={[styles.amount, { color: COLORS.black }]}>
         {transfer.amount.toFixed(2)}€
       </Text>
-    </View>
+    </Pressable>
   );
 }
 
@@ -55,5 +63,8 @@ const styles = StyleSheet.create({
   amount: {
     fontSize: FONT_SIZES.md,
     fontWeight: '600',
+  },
+  pressed: {
+    opacity: 0.5,
   },
 });

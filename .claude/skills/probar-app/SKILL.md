@@ -22,7 +22,9 @@ Run it in the background: it takes longer than a normal command timeout. Exit co
 | `gasto` | An expense of 12,50 reaches the balance and the account, and survives a restart |
 | `gasto-invalido` | Saving with no amount shows the native alert and stores nothing |
 | `transferencia` | A transfer of 10,25 moves money and keeps the total |
-| `detalle` | A transaction edited and deleted from its detail closes it, and both changes survive a restart |
+| `detalle` | A transaction edited and deleted from its detail, after cancelling once, closes it, and both changes survive a restart |
+| `detalle-transferencia` | A transfer edited (amount and accounts) and deleted from its detail; back closes it without saving. With the keyboard open, one tap deletes or updates, and cancelling the deletion keeps what was typed |
+| `detalle-ajuste` | An adjustment changed to a negative amount and deleted from its detail; 0 shows the native alert |
 | `borrar-cuenta` | An account is deleted with its movements, keeping the balance of the others, or after moving them; back cancels, and both survive a restart |
 | `doble-pulsacion` | Double taps on save and delete in an account and a category do it once, and cancelling the question unlocks the form. The second tap arrives after the button is disabled, so the instant lock is only proved in `pressTwice.test.js` |
 | `importes` | A balance typed as `1.234,56` is saved as such, and `1.234` shows the native alert and stores nothing |

@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { Pressable, View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
   COLORS,
@@ -7,9 +7,12 @@ import {
   BORDER_RADIUS,
 } from '../../../../shared/styles/global';
 
-export default function AdjustmentRow({ adjustment, account }) {
+export default function AdjustmentRow({ adjustment, account, onPress }) {
   return (
-    <View style={styles.row}>
+    <Pressable
+      onPress={() => onPress(adjustment)}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
       <View style={[styles.iconContainer, { backgroundColor: COLORS.white }]}>
         <Ionicons name="pencil-outline" size={24} color={COLORS.black} />
       </View>
@@ -22,7 +25,7 @@ export default function AdjustmentRow({ adjustment, account }) {
       >
         {adjustment.amount.toFixed(2)}€
       </Text>
-    </View>
+    </Pressable>
   );
 }
 
@@ -49,5 +52,8 @@ const styles = StyleSheet.create({
   amount: {
     fontSize: FONT_SIZES.md,
     fontWeight: '600',
+  },
+  pressed: {
+    opacity: 0.5,
   },
 });

@@ -55,3 +55,15 @@ it('stores the accounts that come with the app', async () => {
   expect(JSON.parse(await AsyncStorage.getItem('accounts'))).toEqual(accounts);
   expect(await getAllAccounts(repository)).toEqual(accounts);
 });
+
+// Every other adjustment must stay as it was, byte by byte.
+it('updates only the stored adjustment with that id', async () => {
+  const other = { id: '1', accountId: 'a1', amount: 5, date: 1 };
+  const twin = { ...other, id: '2' };
+  await AsyncStorage.setItem('adjustments', JSON.stringify([other, twin]));
+  await new AdjustmentAsyncStorageRepository().update({ ...twin, amount: -8 });
+  expect(JSON.parse(await AsyncStorage.getItem('adjustments'))).toEqual([
+    other,
+    { ...twin, amount: -8 },
+  ]);
+});

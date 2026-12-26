@@ -1,10 +1,10 @@
 # Importes escritos
 
-Cómo se lee el importe que se escribe o se pega en el balance de una cuenta, en una transferencia y en el detalle de una transacción, y por qué. Lo actualiza el PR que cambie este comportamiento. El teclado de «Añadir transacción» no sigue esta regla: ahí no se puede pegar. Qué pasa al guardar: [carga-y-guardado.md](carga-y-guardado.md).
+Cómo se lee el importe que se escribe o se pega en el balance de una cuenta, al crear una transferencia y en el detalle de cualquier movimiento, y por qué. Lo actualiza el PR que cambie este comportamiento. El teclado de «Añadir transacción» no sigue esta regla: ahí no se puede pegar. Qué pasa al guardar: [carga-y-guardado.md](carga-y-guardado.md).
 
 ## La regla
 
-**Si el texto solo se puede leer de una forma, se guarda ese importe. Si no, se avisa y no se guarda nada.** Es la misma en los tres campos.
+**Si el texto solo se puede leer de una forma, se guarda ese importe. Si no, se avisa y no se guarda nada.** Es la misma en todos esos campos.
 **Por qué:** un importe equivocado parece bueno y descuadra los saldos sin que nadie lo note. Avisar solo cuesta corregir el texto.
 
 | Texto | Resultado |
@@ -24,6 +24,8 @@ Cómo se lee el importe que se escribe o se pega en el balance de una cuenta, en
 
 - El balance admite un signo delante, también el menos tipográfico (`−`), y vacío cuenta como 0.
   **Por qué:** una cuenta puede estar en negativo o sin dinero.
+- El importe de un ajuste también admite signo, pero no vacío ni 0.
+  **Por qué:** suma o resta a la cuenta, y uno de 0 € no cambia nada. Para quitarlo está el botón de eliminar.
 - Una transferencia y una transacción no admiten signo, vacío ni 0.
   **Por qué:** el sentido lo dan las cuentas o el tipo, y un movimiento de 0 € no mueve nada.
 
@@ -37,4 +39,4 @@ Cómo se lee el importe que se escribe o se pega en el balance de una cuenta, en
 
 - Se abre redondeado a céntimos, con el mismo valor que muestran las listas.
   **Por qué:** puede tener decimales de más por sumas o por datos antiguos, y añadir una cifra detrás de ellos daría otro importe.
-- Guardar una cuenta sin tocar el balance no cambia su saldo. Guardar una transacción guarda el importe que se ve.
+- Guardar una cuenta sin tocar el balance no cambia su saldo. Guardar un movimiento desde su detalle guarda el importe que se ve.

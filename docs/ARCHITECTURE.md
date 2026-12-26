@@ -23,7 +23,8 @@ ui/ (screens, components, hooks)
 - `shared/styles/global.js` — design tokens. `shared/constants/constants.js` — category icons (Ionicons) and color palette.
 - `ui/navigation/` — `RootNavigator` (native stack) containing `DrawerNavigator` (initial route `Mes`, settings at the bottom).
 - `ui/features/<feature>/` — screens plus their own `components/`, `hooks/`, `utils/`.
-- `ui/components/`, `ui/hooks/` — shared UI pieces. `useSaveMovement` saves transactions and transfers: warnings and no double save. `useFormLock` is the lock that saving and deleting share in the account and category forms.
+- `ui/components/`, `ui/hooks/` — shared UI pieces. `useSaveMovement` saves transactions, transfers and adjustments: optional question first, warnings and no double save. `useFormLock` is the lock that saving and deleting share in the account and category forms.
+- `ui/features/transactions/` — the list and one detail per type of movement. `MovementDetailModal` is their window and buttons, and `useMovementDetail` saves, deletes and closes. The rows carry an extra `source`; the use cases drop it by building the entity.
 - `ui/features/overview/` — `useOverviewDate` is the date of each summary, and moves it when the day changes: on focus, on `AppState` changes and with a timer for midnight.
 - `ui/features/accounts/` — `MovementsPanel` and `useMovementsQuestion` ask whether to move or delete some movements, and ask again if the data changed. Deleting an account and resolving the movements without one share them.
 - `ui/utils/askToDelete.js` — the native question before deleting; resolves with the first answer only.

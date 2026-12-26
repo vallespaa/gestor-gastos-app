@@ -3,6 +3,7 @@ import Transfer from '../app/domain/entities/Transfer';
 import TransferAsyncStorageRepository from '../app/data/transfers/TransferAsyncStorageRepository';
 import {
   createTransfer,
+  deleteTransfer,
   updateTransfer,
 } from '../app/application/TransferUseCases';
 
@@ -60,5 +61,27 @@ describe('Transfer use cases', () => {
       updateTransfer(repo, { ...base, amount: -1 }),
     ).rejects.toThrow();
     expect(await repo.getAll()).toEqual([]);
+  });
+
+  it('updates only the transfer with that id, with its own fields', async () => {
+    const other = { ...base, id: '2' };
+    await createTransfer(repo, base);
+    await createTransfer(repo, other);
+    // The list adds `source` to each row.
+    const row = { ...other, note: 'cena', source: 'transfer' };
+    await updateTransfer(repo, row);
+    expect(await repo.getAll()).toEqual([
+      { ...base, note: '' },
+      { ...other, note: 'cena' },
+    ]);
+  });
+
+  it('deletes only the transfer with that id', async () => {
+    const other = { ...base, id: '2' };
+    await createTransfer(repo, base);
+    await createTransfer(repo, other);
+    await deleteTransfer(repo, 'missing');
+    await deleteTransfer(repo, '1');
+    expect(await repo.getAll()).toEqual([{ ...other, note: '' }]);
   });
 });
