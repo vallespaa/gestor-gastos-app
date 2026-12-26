@@ -11,7 +11,8 @@
     "lint:fix": "eslint . --fix",
     "test": "jest",
     "e2e": "scripts/e2e.sh",
-    "check": "eslint . && jest"
+    "check": "eslint . && jest",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "@expo/metro-runtime": "~5.0.5",

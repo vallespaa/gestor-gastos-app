@@ -15,6 +15,14 @@ npm run e2e -- --keep gasto    # leave the emulator and Metro running, to explor
 
 Run it in the background: it takes longer than a normal command timeout. Exit code 0 means everything passed, 1 that a flow failed, 2 that the setup failed (the message says why).
 
+## Never with the tests
+
+Do not run Jest, `npm run check` or `git push` (which runs it) while the emulator is on: they compete for the machine and the tests time out. `git push` stops if it finds one.
+
+1. While coding: the tests of what you change, with the emulator off.
+2. After a UI change: the flows, and wait for them to end.
+3. To deliver: commit and `git push`, with the emulator off. It runs the whole check and can take more than a minute. After `--keep`, turn the emulator off first with `adb emu kill`.
+
 ## Flows
 
 | Flow | Checks |

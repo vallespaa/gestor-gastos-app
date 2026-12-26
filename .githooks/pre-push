@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Runs `npm run check` before `git push`, and stops the push if it fails.
+# `npm ci` turns it on (the "prepare" script of package.json). It can be
+# skipped or missing: what guarantees the check is the CI.
+
+stop() { printf 'pre-push: %s\n' "$@" >&2; exit 1; }
+
+# Git sets GIT_DIR and others for its hooks. With them, any Git command that a
+# test runs in a temporary folder would act on this repository.
+unset "${!GIT_@}"
+
+# Git gives a line for each branch or tag: local name and commit, then remote.
+# Deleting one has a commit of only zeros.
+head=$(git rev-parse HEAD) || stop 'no se puede leer el commit actual.'
+pushing=0
+while read -r ref commit _; do
+  [[ $commit =~ ^0+$ ]] && continue
+  pushing=1
+  # An annotated tag has its own id: compare the commit it points to.
+  [ "$(git rev-parse "$commit^{commit}")" = "$head" ] ||
+    stop "$ref no es el commit actual, y los tests comprobarían otra cosa." \
+      'Cambia a esa rama o commit y súbelo desde ahí.'
+done
+[ "$pushing" = 1 ] || exit 0
+
+changes=$(git status --porcelain --untracked-files=normal) ||
+  stop 'no se puede leer el estado del repositorio.'
+[ -z "$changes" ] ||
+  stop 'hay cambios sin commit, y los tests comprobarían algo distinto de lo que se sube.' \
+    'Haz commit de ellos, o quítalos, y vuelve a subir (git status los muestra).'
+
+# By its process: `adb devices` would start the adb server, and misses an
+# emulator that is still booting. Other virtual machines do not count.
+if pgrep -f '^[^ ]*/emulator/qemu/[^ ]*/qemu-system-' >/dev/null; then
+  stop 'hay un emulador de Android encendido, y con él los tests fallan por lentos.' \
+    'Apágalo (adb emu kill) y vuelve a subir.'
+fi
+
+echo 'pre-push: ejecutando npm run check; puede tardar más de un minuto…' >&2
+npm run check </dev/null ||
+  stop 'npm run check ha fallado: no se ha subido nada.' \
+    'Corrige el error de arriba, haz commit y vuelve a subir.'
