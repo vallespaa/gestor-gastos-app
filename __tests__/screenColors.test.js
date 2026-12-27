@@ -35,8 +35,8 @@ const colorsIn = (node) => {
 beforeEach(fillStore);
 afterEach(closeScreens);
 
-// What react-native-modal puts behind a detail, in any theme.
-const BACKDROP = 'black';
+// What react-native-modal puts around the backdrop of a detail.
+const BACKDROP = 'transparent';
 
 const changesItsColors = async (screen, ...others) => {
   const inTheme = (colors) => {

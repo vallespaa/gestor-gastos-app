@@ -33,6 +33,7 @@ export default function TabSelector({
 
   return (
     <View
+      accessibilityRole="tablist"
       style={styles.tabContainer}
       onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
     >
@@ -43,6 +44,8 @@ export default function TabSelector({
         return (
           <Pressable
             key={tabName}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isActive }}
             style={[styles.tab, { width: tabWidth }]}
             onPress={() => handlePress(tabName, index)}
           >

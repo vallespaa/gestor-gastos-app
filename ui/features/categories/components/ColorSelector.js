@@ -8,6 +8,7 @@ import {
   getCategoryBorder,
   getOnCategoryColor,
 } from '../../../../shared/styles/category';
+import { CATEGORY_COLOR_NAMES } from '../../../../shared/constants/constants';
 import { SPACING } from '../../../../shared/styles/global';
 
 export default function ColorSelector({
@@ -19,6 +20,9 @@ export default function ColorSelector({
   const styles = useStyles();
   const renderColorItem = ({ item: color }) => (
     <Pressable
+      accessibilityRole="radio"
+      accessibilityLabel={CATEGORY_COLOR_NAMES[color]}
+      aria-checked={selectedColor === color}
       style={[
         styles.colorItem,
         { backgroundColor: color, borderColor: color },
@@ -38,7 +42,11 @@ export default function ColorSelector({
   );
 
   return (
-    <View style={styles.container}>
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel="Color"
+      style={styles.container}
+    >
       <FlatList
         data={colors}
         keyExtractor={(item) => item}

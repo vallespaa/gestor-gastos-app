@@ -14,6 +14,7 @@ export function useAddTransactionHeader({ navigation, isLoading, onSave }) {
   const renderSaveButton = useCallback(() => {
     return (
       <Pressable
+        accessibilityRole="button"
         style={({ pressed }) => [
           styles.headerButton,
           { opacity: pressed ? 0.5 : 1 },

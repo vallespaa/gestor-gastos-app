@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import Text from '../../../components/ThemedText';
 import { MOVEMENTS } from '../../../../app/application/deleteAccount';
+import { sayAmount } from '../../../utils/sayAmount';
 import { roundAsShown } from '../../../../shared/utils/calculator';
 import {
   createThemedStyles,
@@ -49,6 +50,7 @@ function Destination({ account, isSelected, onPress, disabled }) {
         pressed && styles.dimmed,
       ]}
       accessibilityRole="radio"
+      accessibilityLabel={`${account.name}, ${sayAmount(euros(account.balance))}`}
       accessibilityState={{ checked: isSelected }}
       onPress={onPress}
       disabled={disabled}
@@ -198,7 +200,12 @@ export default function MovementsPanel({
       onRequestClose={onCancel}
     >
       <View style={styles.backdrop}>
-        <Pressable style={styles.outside} onPress={onCancel} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cerrar"
+          style={styles.outside}
+          onPress={onCancel}
+        />
         <View style={styles.panel}>
           {/* Con datos nuevos se empieza de cero, sin nada elegido */}
           {question && (

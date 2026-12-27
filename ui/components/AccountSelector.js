@@ -25,11 +25,13 @@ export default function AccountSelector({
     setShowModal(false);
   };
 
-  const getAccountName = (id) =>
-    accounts?.find((a) => a.id === id)?.name || 'Selecciona cuenta';
+  const selectedName = accounts?.find((a) => a.id === selectedAccount)?.name;
 
   const renderItem = ({ item }) => (
     <Pressable
+      accessibilityRole="radio"
+      accessibilityLabel={item.name}
+      aria-checked={item.id === selectedAccount}
       style={({ pressed }) => [
         styles.accountItem,
         pressed && { opacity: 0.5 },
@@ -45,6 +47,8 @@ export default function AccountSelector({
   return (
     <>
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Cuenta: ${selectedName || 'sin elegir'}`}
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}
         onPress={() => setShowModal(true)}
       >
@@ -54,7 +58,7 @@ export default function AccountSelector({
             numberOfLines={1}
             ellipsizeMode="tail"
           >
-            {getAccountName(selectedAccount)}
+            {selectedName || 'Selecciona cuenta'}
           </Text>
         </View>
         <MaterialIcons
@@ -71,6 +75,8 @@ export default function AccountSelector({
         onRequestClose={() => setShowModal(false)}
       >
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cerrar"
           style={styles.backdrop}
           onPress={() => setShowModal(false)}
         />
@@ -87,6 +93,7 @@ export default function AccountSelector({
             <LoadNotice load={load} />
           )}
           <Pressable
+            accessibilityRole="button"
             style={styles.closeButton}
             onPress={() => setShowModal(false)}
           >
