@@ -31,6 +31,7 @@ ui/ (screens, components, hooks)
 - `docs/behavior/` — what the app does and why, in Spanish, one file per area.
 - `.githooks/pre-push` — runs `npm run check` before each push. `npm ci` sets `core.hooksPath` for the whole repository, worktrees included; a branch without the file pushes with no check.
 - `.maestro/`, `scripts/e2e.sh` — end-to-end flows on Android and the script that runs them (`npm run e2e`).
+- `.github/workflows/nightly.yml`, `scripts/nightly.js` — all those flows on `master` each night. The script decides whether to run, opens and closes the notice, and says whether a run counts to publish. The history is the one GitHub Actions keeps; the script finds the job and the step by name.
 
 ## Data flow of a mutation
 1. A screen calls a context function, e.g. `addTransaction(data)`.

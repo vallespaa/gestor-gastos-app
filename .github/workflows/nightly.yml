@@ -1,0 +1,155 @@
+# Runs all the Android flows on master each night, if it has changed since the
+# last complete run. If a flow fails, or the run cannot be done, it opens an issue,
+# and closes it when a run is good again. scripts/nightly.js decides and
+# notifies, and finds the jobs and two of their steps by name.
+# GitHub can delay or skip a night, and stops the schedule after 60 days without
+# activity in the repository: `npm run e2e:status` gives the last good run.
+name: Nightly
+on:
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
+# Only code of the repository runs here, never that of a pull request: do not add
+# the pull_request or pull_request_target events.
+permissions: {}
+concurrency:
+  group: nightly-${{ github.ref }}
+env:
+  NIGHTLY_BRANCH: master
+jobs:
+  decide:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/nightly.js decide
+      # Tells a night with nothing to test from one that could not start.
+      - name: There are flows to run
+        if: steps.decide.outputs.run == 'true'
+        run: echo 'Se pasan todos los flujos.'
+
+  battery:
+    needs: decide
+    if: needs.decide.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    env:
+      MAESTRO_VERSION: 2.14.0
+      MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+      # The last Expo Go for SDK 53.
+      EXPO_GO_VERSION: 2.33.22
+      EXPO_GO_SHA256: a194ab6c85685d2b6fb9443dc760e903952cb429066445e4dc0682e468aa2c15
+    outputs:
+      failed: ${{ steps.flows.outputs.failed }}
+      complete: ${{ steps.flows.outputs.complete }}
+      artifact: ${{ steps.results.outputs.artifact-url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Install Maestro and download Expo Go
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfL --retry 3 -o maestro.zip "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          curl -sSfL --retry 3 -o expo-go.apk "https://github.com/expo/expo-go-releases/releases/download/Expo-Go-$EXPO_GO_VERSION/Expo-Go-$EXPO_GO_VERSION.apk"
+          echo "$MAESTRO_SHA256  maestro.zip" | sha256sum -c
+          echo "$EXPO_GO_SHA256  expo-go.apk" | sha256sum -c
+          unzip -q maestro.zip
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Create the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image='system-images;android-35;google_apis;x86_64'
+          yes | "$tools/sdkmanager" --licenses >/dev/null || true
+          "$tools/sdkmanager" --install platform-tools emulator "$image" >/dev/null
+          # Fixed, because the two tools do not look in the same folder by default.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$tools/avdmanager" create avd --name gestor --package "$image" --device pixel_6
+          config="$ANDROID_AVD_HOME/gestor.avd/config.ini"
+          sed -i -E '/^(hw\.ramSize|hw\.cpu\.ncore|hw\.keyboard|hw\.gpu\.(enabled|mode)) *=/d' "$config"
+          printf '%s\n' hw.ramSize=4096 hw.cpu.ncore=4 hw.keyboard=no hw.gpu.enabled=yes hw.gpu.mode=swangle >> "$config"
+
+      - name: Start the emulator and install Expo Go
+        timeout-minutes: 15
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          mkdir -p e2e-results
+          nohup emulator -avd gestor -no-window -no-snapshot -no-audio -no-boot-anim -port 5554 > e2e-results/emulator.log 2>&1 &
+          adb -s emulator-5554 wait-for-device
+          until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done
+          adb -s emulator-5554 install "$RUNNER_TEMP/expo-go.apk"
+
+      # Green if they all ran, even if some failed: that counts as a complete run.
+      - id: flows
+        name: Run all the flows
+        timeout-minutes: 90
+        run: |
+          set -o pipefail
+          export JAVA_17_HOME="$JAVA_HOME_17_X64"
+          code=0
+          npm run e2e | tee "$RUNNER_TEMP/flows.txt" || code=$?
+          node scripts/nightly.js result "$code" "$RUNNER_TEMP/flows.txt"
+
+      - name: Check that they passed
+        if: steps.flows.outputs.failed != ''
+        env:
+          FAILED: ${{ steps.flows.outputs.failed }}
+        run: |
+          echo "::error::Fallan: $FAILED"
+          exit 1
+
+      - id: results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: resultados
+          path: e2e-results/
+
+  # The only job that can write, and only issues. It does not install anything
+  # or run the app.
+  notify:
+    needs: [decide, battery]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          DECIDE: ${{ needs.decide.result }}
+          RUN: ${{ needs.decide.outputs.run }}
+          BATTERY: ${{ needs.battery.result }}
+          FAILED: ${{ needs.battery.outputs.failed }}
+          COMPLETE: ${{ needs.battery.outputs.complete }}
+          ARTIFACT: ${{ needs.battery.outputs.artifact }}
+        run: node scripts/nightly.js notify
