@@ -38,6 +38,7 @@ Do not run Jest, `npm run check` or `git push` (which runs it) while the emulato
 | `doble-pulsacion` | Double taps on save and delete in an account and a category do it once, and cancelling the question unlocks the form. The second tap arrives after the button is disabled, so the instant lock is only proved in `pressTwice.test.js` |
 | `importes` | A balance typed as `1.234,56` is saved as such, and `1.234` shows the native alert and stores nothing |
 | `fecha` | An expense added with the day 15 of last year, and moved to another day from its detail: back or a touch outside closes only the calendar and keeps what was typed, and both days survive a restart |
+| `tema` | «Oscuro» stays chosen in Ajustes after a restart, whatever the theme of the emulator. It does not check any color |
 | `filtro` | Swiping the chips does not open the drawer; the filter resets on restart |
 
 ## Which flows to run
@@ -52,7 +53,8 @@ Commit first: the command below does not see uncommitted or new files, and the f
 | `ui/features/accounts/` | `borrar-cuenta`, `doble-pulsacion`, `importes`, `transferencia` | A `TOTAL:` other than 0, renaming an account, repeated or empty name, movements without an account |
 | `ui/features/transfers/` | `transferencia` | Date, note, warnings |
 | `ui/features/categories/` | `doble-pulsacion` | Editing, color, icon, income, deleting one in use |
-| `ui/features/settings/` | `doble-pulsacion` | Sending feedback, version |
+| `ui/features/settings/` | `doble-pulsacion`, `tema` | Sending feedback, version |
+| The theme: `shared/context/ThemeContext.js`, `app/domain/theme.js`, `app/application/getTheme.js` and `updateTheme.js` | `tema`, and those of the common row | Every color, following the phone, a failed save |
 | `.maestro/<flow>.yaml`, new or changed | That flow | |
 | `.maestro/comun/` | The flows that use the changed file | |
 | Stored data: `app/data/` | All | Notice of a failed load |

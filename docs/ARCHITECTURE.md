@@ -11,16 +11,17 @@ ui/ (screens, components, hooks)
 ```
 
 ## Directory map
-- `App.js`, `index.js` — entry; providers nest `FinancialProvider` → `AccountsProvider` → `CategoriesProvider` → `NavigationContainer`.
+- `App.js`, `index.js` — entry; providers nest `ThemeProvider` → `FinancialProvider` → `AccountsProvider` → `CategoriesProvider` → `NavigationContainer`.
 - `app/domain/entities/` — `Account`, `Adjustment`, `Category`, `Transaction`, `Transfer` (classes with `isValid()` for what each one knows by itself, and `isIncome()`/`isExpense()` on transactions).
 - `app/domain/validation/` — rules for accounts and categories, including the unique name, which needs the stored list.
 - `app/domain/movements/` — the balance of an account, and what happens to its movements when it is deleted (`moveMovements`, `removeMovements`). `orphanMovements.js` applies the same rules to the movements without an account, as if they all belonged to one deleted account. Its inner id is a `Symbol` and is never stored.
 - `app/domain/errors/` — `ValidationError` and `DeletionBlockedError`, whose Spanish message the forms show as is, and `DeletionOutdatedError`, which makes the form ask again; any other error gets a generic warning.
 - `app/domain/repositories/` — abstract classes that throw "not implemented".
+- `app/domain/theme.js` — the three options of «Apariencia». `ThemeAsyncStorageRepository` keeps the chosen one as plain text, not JSON.
 - `app/data/<entity>/` — `*AsyncStorageRepository.js`; accounts and categories also have `Default*`/`Static*` seed data.
 - `app/application/` — `createX`, `getAllX`, `updateX`, `deleteX`, one per file. Transfers are grouped in `TransferUseCases.js`.
 - `shared/context/` — `FinancialContext` (transactions, transfers, adjustments, balances), `AccountsContext`, `CategoriesContext`. `useStoredList` is the list and load status they share.
-- `shared/styles/global.js` — design tokens, with the colors in `LIGHT_COLORS` (see [Colors](#colors)). `shared/constants/constants.js` — category icons (Ionicons) and color palette.
+- `shared/styles/global.js` — design tokens, with the colors in `LIGHT_COLORS` and `DARK_COLORS` (see [Colors](#colors)). `shared/styles/category.js` — the icon and the border on the color of a category. `shared/constants/constants.js` — category icons (Ionicons) and color palette.
 - `shared/utils/calendar.js` — the weeks of a month, and changing the day of a date without its time. Tested in three time zones (`__tests__/helpers/calendarCases.js`).
 - `ui/navigation/` — `RootNavigator` (native stack) containing `DrawerNavigator` (initial route `Mes`, settings at the bottom).
 - `ui/features/<feature>/` — screens plus their own `components/`, `hooks/`, `utils/`.
@@ -57,14 +58,19 @@ Lists start empty and load later, and a load can fail. An empty list does not me
 - `deleteAndReplaceMovements` writes accounts, transactions, transfers and adjustments in a single write, and `replaceMovements` the last three. On Android a failure cannot leave some changed and others not; on iOS and web it could (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
 
 ## Colors
-A component gets its colors from `shared/context/ThemeContext.js`, so that they can change while it is open. Without a provider they are the light ones.
+A component gets its colors from `shared/context/ThemeContext.js`, so that they can change while it is open. Without a provider they are the light ones. What the user sees: [behavior/apariencia.md](behavior/apariencia.md).
+- `ThemeProvider` reads the chosen theme, draws nothing until then (one second at most), and asks Android to follow it with `Appearance.setColorScheme`, for alerts and lists. `useTheme` gives the option, `isDark` and `chooseTheme`; only Ajustes and the navigation need it.
+- `ui/navigation/navigationTheme.js` gives React Navigation its colors: headers and drawer.
+- A new color goes in both palettes, and its pair with each background in `__tests__/contrast.test.js`.
 - Styles with colors: `const useStyles = createThemedStyles((COLORS) => ({ … }))` at the end of the file, and `const styles = useStyles();` in the component. They are created once per theme. Without colors, use `StyleSheet.create`.
 - A color outside the styles, such as in an icon: `const COLORS = useColors();`.
 - Pick the name by use, not by how it looks: `background` and `surface` are both white, but one is a screen and the other a window over it. A mistake does not show in the light theme.
-- Use `ThemedText` and `ThemedTextInput` from `ui/components/` instead of `Text` and `TextInput`: they always have a color.
+- Use `ThemedText` and `ThemedTextInput` from `ui/components/` instead of `Text` and `TextInput`: they always have a color. A `ThemedText` inside another does not inherit its color: say it again in its style.
+- On the color of a category use `getOnCategoryColor` for the icon and `getCategoryBorder`: white cannot be read on some of them.
+- A `Picker` needs `color`, `dropdownIconColor`, and a color and background in each `Picker.Item`.
 - A header set with `navigation.setOptions` needs `COLORS` or `styles` in the dependencies of its effect, or it keeps the old colors.
 
-ESLint rejects loose colors, the `Text` of React Native and icons without a color. It misses a color name outside a `…color` property, such as `const c = 'white'`. `__tests__/screenColors.test.js` changes the colors of each screen and window while open: add new ones to it.
+ESLint rejects loose colors, the palettes in `ui/`, the `Text` of React Native and icons without a color. It misses a color name outside a `…color` property, such as `const c = 'white'`, or inside more than three conditions. `__tests__/screenColors.test.js` changes the colors of each screen and window while open: add new ones to it. `__tests__/navigationColors.test.js` does the same with the real headers and drawer.
 
 ## Adding an entity or feature
 1. Entity in `app/domain/entities/` and abstract repository in `app/domain/repositories/`.
