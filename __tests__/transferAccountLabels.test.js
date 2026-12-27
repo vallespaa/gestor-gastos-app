@@ -51,6 +51,11 @@ const fields = (screen) => {
   return found.filter((name, i) => name !== found[i - 1]);
 };
 
+const pickerOf = (screen, testID) =>
+  screen.root.findAll(
+    ({ props }) => props.testID === testID && props.onValueChange,
+  )[0];
+
 describe.each([
   ['the new transfer form', TransferFormScreen, ''],
   ['the detail of a transfer', Detail, 'detalle-'],
@@ -70,6 +75,21 @@ describe.each([
     expect(fields(screen)).toEqual(expected);
   });
 
+  it('each picker shows and changes its own account', async () => {
+    const screen = await openScreen(Screen);
+    const chosen = () =>
+      ['cuenta-origen', 'cuenta-destino'].map(
+        (id) => pickerOf(screen, `${prefix}${id}`).props.selectedValue,
+      );
+    const [, destination] = chosen();
+
+    await screen.pick(`${prefix}cuenta-origen`, 'a2');
+    expect(chosen()).toEqual(['a2', destination]);
+
+    await screen.pick(`${prefix}cuenta-destino`, 'a1');
+    expect(chosen()).toEqual(['a2', 'a1']);
+  });
+
   it('a screen reader finds each name only in its picker', async () => {
     const screen = await openScreen(Screen);
     const texts = screen.root.findAll(
@@ -79,9 +99,7 @@ describe.each([
     texts.forEach((text) => expect(isHidden(text)).toBe(true));
 
     const nameOf = (testID) =>
-      screen.root.findAll(
-        ({ props }) => props.testID === testID && props.onValueChange,
-      )[0].props.accessibilityLabel;
+      pickerOf(screen, testID).props.accessibilityLabel;
     expect(nameOf(`${prefix}cuenta-origen`)).toBe('Cuenta de origen');
     expect(nameOf(`${prefix}cuenta-destino`)).toBe('Cuenta de destino');
   });
