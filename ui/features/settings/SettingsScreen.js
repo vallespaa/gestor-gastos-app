@@ -1,7 +1,8 @@
 import { useNavigation } from '@react-navigation/native';
-import { View, Pressable, Linking } from 'react-native';
+import { View, Pressable, ScrollView, Linking } from 'react-native';
 import Text from '../../components/ThemedText';
 import ThemedView from '../../components/ThemedView';
+import ThemeSelector from './components/ThemeSelector';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import {
@@ -26,55 +27,64 @@ export default function SettingsScreen() {
 
   return (
     <ThemedView>
-      <Text style={styles.sectionTitle}>CATEGORÍAS</Text>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.sectionTitle}>CATEGORÍAS</Text>
 
-      <Pressable
-        style={styles.item}
-        onPress={() => navigation.navigate('Categories')}
-      >
-        <Ionicons
-          name="shapes-outline"
-          size={24}
-          color={COLORS.text}
-          style={styles.icon}
-        />
-        <Text style={styles.itemText}>Categorías</Text>
-      </Pressable>
+        <Pressable
+          style={styles.item}
+          onPress={() => navigation.navigate('Categories')}
+        >
+          <Ionicons
+            name="shapes-outline"
+            size={24}
+            color={COLORS.text}
+            style={styles.icon}
+          />
+          <Text style={styles.itemText}>Categorías</Text>
+        </Pressable>
 
-      <Pressable
-        style={styles.item}
-        onPress={() => navigation.navigate('Accounts')}
-      >
-        <Ionicons
-          name="wallet-outline"
-          size={24}
-          color={COLORS.text}
-          style={styles.icon}
-        />
-        <Text style={styles.itemText}>Cuentas</Text>
-      </Pressable>
+        <Pressable
+          style={styles.item}
+          onPress={() => navigation.navigate('Accounts')}
+        >
+          <Ionicons
+            name="wallet-outline"
+            size={24}
+            color={COLORS.text}
+            style={styles.icon}
+          />
+          <Text style={styles.itemText}>Cuentas</Text>
+        </Pressable>
 
-      <Text style={styles.sectionTitle}>CONTACTO</Text>
+        <Text style={styles.sectionTitle}>APARIENCIA</Text>
+        <ThemeSelector />
 
-      <Pressable style={styles.item} onPress={handleFeedback}>
-        <Ionicons
-          name="chatbox-outline"
-          size={24}
-          color={COLORS.text}
-          style={styles.icon}
-        />
-        <Text style={styles.itemText}>Enviar Feedback</Text>
-      </Pressable>
+        <Text style={styles.sectionTitle}>CONTACTO</Text>
 
-      <View style={styles.footer}>
-        <Text style={styles.footerText}>Versión de la app:</Text>
-        <Text style={styles.footerText}>{Constants.expoConfig.version}</Text>
-      </View>
+        <Pressable style={styles.item} onPress={handleFeedback}>
+          <Ionicons
+            name="chatbox-outline"
+            size={24}
+            color={COLORS.text}
+            style={styles.icon}
+          />
+          <Text style={styles.itemText}>Enviar Feedback</Text>
+        </Pressable>
+
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>Versión de la app:</Text>
+          <Text style={styles.footerText}>{Constants.expoConfig.version}</Text>
+        </View>
+      </ScrollView>
     </ThemedView>
   );
 }
 
 const useStyles = createThemedStyles((COLORS) => ({
+  content: {
+    // Si no cabe se desplaza; si sobra sitio, la versión queda abajo
+    flexGrow: 1,
+  },
   sectionTitle: {
     color: COLORS.textMuted,
     fontWeight: '600',

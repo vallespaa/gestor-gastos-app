@@ -6,6 +6,10 @@ import {
   useColors,
 } from '../../../../shared/context/ThemeContext';
 import {
+  getCategoryBorder,
+  getOnCategoryColor,
+} from '../../../../shared/styles/category';
+import {
   FONT_SIZES,
   SPACING,
   BORDER_RADIUS,
@@ -23,7 +27,11 @@ export default function CategoryCard({ category, onPress }) {
     >
       <View style={styles.card}>
         <View style={[styles.iconContainer, { backgroundColor: color }]}>
-          <Ionicons name={icon} size={48} color={COLORS.onCategory} />
+          <Ionicons
+            name={icon}
+            size={48}
+            color={getOnCategoryColor(COLORS, color)}
+          />
         </View>
         <Text style={styles.title} numberOfLines={1} ellipsizeMode="tail">
           {name || 'Nombre de categoría'}
@@ -44,6 +52,7 @@ const useStyles = createThemedStyles((COLORS) => ({
     margin: SPACING.sm,
   },
   iconContainer: {
+    ...getCategoryBorder(COLORS),
     width: 88,
     height: 88,
     borderRadius: BORDER_RADIUS.lg,

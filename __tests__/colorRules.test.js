@@ -37,6 +37,13 @@ const BAD = [
   'export const j = (x) => <Ionicons name="add" color={x ? x : \'white\'} />;',
   'export const k = <Ionicons name="add" size={24} />;',
   'export const l = <MaterialIcons name="add" size={24} />;',
+  // Palettes, and names inside several conditions or in a template
+  "import { LIGHT_COLORS } from '../../shared/styles/global';",
+  "import { SPACING, DARK_COLORS } from '../../../shared/styles/global';",
+  "export const o = (a, b) => ({ color: a ? b : b ? 'white' : a });",
+  "export const p = (a, b) => ({ color: a ? (b ? (a ?? 'red') : a) : b });",
+  'export const q = { color: `white` };',
+  'export const r = (a) => <Ionicons name="add" color={a ? a : `white`} />;',
 ];
 
 const GOOD = [
@@ -49,6 +56,9 @@ const GOOD = [
   "export const e = 'Nota #74';",
   'export const f = (x) => `Nota #123456: ${x}`;',
   'export const g = (x) => `${x} #123`;',
+  "import { SPACING } from '../../shared/styles/global';",
+  'export const h = { backgroundColor: `transparent` };',
+  "export const i = (x, a) => ({ color: a ? a : x === 'GASTOS' ? a : x });",
 ];
 
 it('rejects loose colors, and texts and icons without one', () => {
@@ -59,18 +69,19 @@ it('accepts the colors of the theme', () => {
   expect(lint('ui/components/Example.js', GOOD)).toEqual([]);
 });
 
-// Part of #74: `warning` never existed, and is added with the dark theme.
 it('every color that the screens ask for exists', () => {
-  const asked = readdirSync('ui', { recursive: true })
+  const files = readdirSync('ui', { recursive: true })
     .filter((file) => file.endsWith('.js'))
+    .map((file) => `ui/${file}`);
+  const asked = [...files, 'shared/styles/category.js']
     .flatMap((file) => [
-      ...readFileSync(`ui/${file}`, 'utf8').matchAll(/COLORS\.(\w+)/g),
+      ...readFileSync(file, 'utf8').matchAll(/\bCOLORS\.(\w+)/g),
     ])
     .map(([, name]) => name);
   const missing = asked.filter((name) => !(name in LIGHT_COLORS));
 
   expect(asked.length).toBeGreaterThan(100);
-  expect(new Set(missing)).toEqual(new Set(['warning']));
+  expect(missing).toEqual([]);
   // Nor is any left without use.
   expect(Object.keys(LIGHT_COLORS).filter((c) => !asked.includes(c))).toEqual(
     [],

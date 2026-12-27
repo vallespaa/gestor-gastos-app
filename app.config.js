@@ -8,7 +8,7 @@ export default {
     version: pkg.version,
     orientation: 'portrait',
     icon: './assets/ios-light.png',
-    userInterfaceStyle: 'light',
+    userInterfaceStyle: 'automatic',
     newArchEnabled: true,
     splash: {
       image: './assets/splash-icon.png',

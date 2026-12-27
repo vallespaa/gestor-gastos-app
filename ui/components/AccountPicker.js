@@ -1,7 +1,10 @@
 import { View } from 'react-native';
 import Text from './ThemedText';
 import { Picker } from '@react-native-picker/picker';
-import { createThemedStyles } from '../../shared/context/ThemeContext';
+import {
+  createThemedStyles,
+  useColors,
+} from '../../shared/context/ThemeContext';
 import { SPACING, BORDER_RADIUS, FONT_SIZES } from '../../shared/styles/global';
 
 // `label` se ve encima del selector y es también su nombre accesible.
@@ -13,6 +16,7 @@ export default function AccountPicker({
   accessibilityLabel,
   testID,
 }) {
+  const COLORS = useColors();
   const styles = useStyles();
   return (
     <>
@@ -29,10 +33,16 @@ export default function AccountPicker({
           selectedValue={selectedAccount}
           onValueChange={(itemValue) => onAccountChange(itemValue)}
           style={styles.picker}
+          dropdownIconColor={COLORS.pickerArrow}
         >
-          <Picker.Item label="Selecciona una cuenta" value="" />
+          <Picker.Item
+            style={styles.option}
+            label="Selecciona una cuenta"
+            value=""
+          />
           {accounts.map((account) => (
             <Picker.Item
+              style={styles.option}
               key={account.id}
               label={account.name}
               value={account.id}
@@ -55,10 +65,19 @@ const useStyles = createThemedStyles((COLORS) => ({
     borderColor: COLORS.border,
     borderRadius: BORDER_RADIUS.md,
     marginBottom: SPACING.md,
+    // Android pinta el fondo de la opción también aquí, sobre las esquinas
+    backgroundColor: COLORS.surface,
+    overflow: 'hidden',
   },
   picker: {
     // Sin alto fijo: el texto nativo se corta si no cabe con su relleno.
     minHeight: 48,
     width: '100%',
+    color: COLORS.inputText,
+  },
+  // Sin esto, la lista desplegada tiene los colores del móvil
+  option: {
+    color: COLORS.plainText,
+    backgroundColor: COLORS.surface,
   },
 }));

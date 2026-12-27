@@ -1,0 +1,34 @@
+# «Oscuro» sigue elegido al reabrir la app. No depende del tema del emulador, ni
+# comprueba los colores: eso se mira en las capturas.
+appId: host.exp.exponent
+name: Elegir el tema
+---
+- runFlow: comun/abrir-limpia.yaml
+- tapOn: 'Show navigation menu'
+- tapOn: 'Ajustes'
+- assertVisible:
+    text: 'Como el móvil'
+    checked: true
+- assertVisible:
+    text: 'Oscuro'
+    checked: false
+- tapOn: 'Oscuro'
+- assertVisible:
+    text: 'Oscuro'
+    checked: true
+- assertVisible:
+    text: 'Como el móvil'
+    checked: false
+- runFlow: comun/reabrir.yaml
+- tapOn: 'Show navigation menu'
+- tapOn: 'Ajustes'
+- assertVisible:
+    text: 'Oscuro'
+    checked: true
+- assertVisible:
+    text: 'Como el móvil'
+    checked: false
+- assertVisible:
+    text: 'Claro'
+    checked: false
+- takeScreenshot: tema

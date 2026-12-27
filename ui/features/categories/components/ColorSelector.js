@@ -4,6 +4,10 @@ import {
   createThemedStyles,
   useColors,
 } from '../../../../shared/context/ThemeContext';
+import {
+  getCategoryBorder,
+  getOnCategoryColor,
+} from '../../../../shared/styles/category';
 import { SPACING } from '../../../../shared/styles/global';
 
 export default function ColorSelector({
@@ -18,12 +22,17 @@ export default function ColorSelector({
       style={[
         styles.colorItem,
         { backgroundColor: color, borderColor: color },
+        styles.colorBorder,
         selectedColor === color && styles.selectedColorItem,
       ]}
       onPress={() => onColorSelect(color)}
     >
       {selectedColor === color && (
-        <Ionicons name="checkmark" size={20} color={COLORS.onCategory} />
+        <Ionicons
+          name="checkmark"
+          size={20}
+          color={getOnCategoryColor(COLORS, color)}
+        />
       )}
     </Pressable>
   );
@@ -58,7 +67,11 @@ const useStyles = createThemedStyles((COLORS) => ({
     alignItems: 'center',
     borderWidth: 2,
   },
+  colorBorder: {
+    ...getCategoryBorder(COLORS),
+  },
   selectedColorItem: {
+    borderWidth: 2,
     borderColor: COLORS.text,
   },
 }));

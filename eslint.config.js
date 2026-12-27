@@ -3,8 +3,11 @@ import prettierPlugin from 'eslint-plugin-prettier';
 import globals from 'globals';
 
 const ICONS = '/^(Ionicons|MaterialIcons)$/';
-// Un color puede ir solo o dentro de una condición: `a ? 'white' : b`
-const COLOR_NAME = `Literal[value=/^(?!transparent$)[a-z]+$/i]`;
+// Entre comillas o en una plantilla
+const NAME = '/^(?!transparent$)[a-z]+$/i';
+const COLOR_NAME = `:matches(Literal[value=${NAME}], TemplateLiteral[expressions.length=0]:has(> TemplateElement[value.raw=${NAME}]))`;
+// Un color puede ir solo o dentro de hasta tres condiciones: `a ? 'white' : b`
+const CHOICE = ':matches(ConditionalExpression, LogicalExpression) > ';
 const COLOR_PLACES = [
   'Property[key.name=/color$/i]',
   'JSXAttribute[name.name=/color$/i]',
@@ -27,10 +30,11 @@ const colorRules = [
       'TemplateElement:first-child[value.raw=/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i]',
     message: 'Usa un color de shared/styles/global.js.',
   },
-  ...COLOR_PLACES.flatMap((place) => [
-    `${place} > ${COLOR_NAME}`,
-    `${place} > :matches(ConditionalExpression, LogicalExpression) > ${COLOR_NAME}`,
-  ]).map((selector) => ({
+  ...COLOR_PLACES.flatMap((place) =>
+    [0, 1, 2, 3].map(
+      (depth) => `${place} > ${CHOICE.repeat(depth)}${COLOR_NAME}`,
+    ),
+  ).map((selector) => ({
     selector,
     message: 'Usa un color de shared/styles/global.js.',
   })),
@@ -39,6 +43,17 @@ const colorRules = [
     message: 'Di el color del icono: sin él sale negro en todos los temas.',
   },
 ];
+
+const NATIVE_TEXTS = {
+  name: 'react-native',
+  importNames: ['Text', 'TextInput'],
+  message: 'Usa ui/components/ThemedText o ThemedTextInput: ya llevan color.',
+};
+const PALETTES = {
+  group: ['**/styles/global'],
+  importNames: ['LIGHT_COLORS', 'DARK_COLORS'],
+  message: 'Usa createThemedStyles o useColors: siguen al tema.',
+};
 
 export default [
   {
@@ -63,25 +78,17 @@ export default [
   },
   {
     files: ['App.js', 'ui/**'],
-    ignores: [
-      'ui/components/ThemedText.js',
-      'ui/components/ThemedTextInput.js',
-    ],
     rules: {
       'no-restricted-imports': [
         'error',
-        {
-          paths: [
-            {
-              name: 'react-native',
-              importNames: ['Text', 'TextInput'],
-              message:
-                'Usa ui/components/ThemedText o ThemedTextInput: ya llevan color.',
-            },
-          ],
-        },
+        { paths: [NATIVE_TEXTS], patterns: [PALETTES] },
       ],
     },
+  },
+  // Los que envuelven a los de React Native
+  {
+    files: ['ui/components/ThemedText.js', 'ui/components/ThemedTextInput.js'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [PALETTES] }] },
   },
   {
     plugins: {
