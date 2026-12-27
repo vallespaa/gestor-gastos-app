@@ -24,7 +24,7 @@ export default function DateSelector({ date, setDate }) {
         style={({ pressed }) => [styles.option, pressed && styles.pressed]}
         onPress={() => setShow(true)}
       >
-        <MaterialIcons name="edit-calendar" size={24} color={COLORS.black} />
+        <MaterialIcons name="edit-calendar" size={24} color={COLORS.text} />
         <View style={styles.textContainer}>
           <Text style={styles.text} numberOfLines={1} ellipsizeMode="tail">
             {label}
@@ -57,6 +57,6 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: FONT_SIZES.sm,
-    color: COLORS.black,
+    color: COLORS.text,
   },
 });

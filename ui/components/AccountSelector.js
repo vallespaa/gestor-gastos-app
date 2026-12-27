@@ -42,7 +42,7 @@ export default function AccountSelector({
       ]}
       onPress={() => handleSelect(item.id)}
     >
-      <MaterialIcons name="credit-card" size={24} color={COLORS.black} />
+      <MaterialIcons name="credit-card" size={24} color={COLORS.text} />
       <Text style={styles.accountName}>{item.name}</Text>
     </Pressable>
   );
@@ -65,7 +65,7 @@ export default function AccountSelector({
         <MaterialIcons
           name="account-balance-wallet"
           size={22}
-          color={COLORS.black}
+          color={COLORS.text}
         />
       </Pressable>
 
@@ -116,17 +116,17 @@ const styles = StyleSheet.create({
   },
   accountText: {
     fontSize: FONT_SIZES.sm,
-    color: COLORS.black,
+    color: COLORS.text,
     textAlign: 'right',
   },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: COLORS.overlay,
   },
   modalContainer: {
     position: 'absolute',
     width: '100%',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     padding: SPACING.md,
     borderTopLeftRadius: BORDER_RADIUS.lg,
     borderTopRightRadius: BORDER_RADIUS.lg,
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
   },
   accountSelected: {
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: COLORS.card,
     borderRadius: BORDER_RADIUS.md,
   },
   accountName: { marginLeft: SPACING.md, fontSize: FONT_SIZES.md },
@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
     marginTop: SPACING.md,
   },
   closeButtonText: {
-    color: COLORS.white,
+    color: COLORS.onFill,
     fontSize: FONT_SIZES.md,
     fontWeight: '600',
     textAlign: 'center',

@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   noDataText: {
     marginTop: SPACING.md,
     fontSize: FONT_SIZES.md,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
   },
   summary: {
     marginTop: SPACING.lg,
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: SPACING.sm,
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: COLORS.card,
     padding: SPACING.md,
     borderRadius: BORDER_RADIUS.md,
   },
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   barContainer: {
     flex: 3,
     height: 10,
-    backgroundColor: COLORS.gray,
+    backgroundColor: COLORS.barTrack,
     borderRadius: BORDER_RADIUS.sm,
     overflow: 'hidden',
   },
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: FONT_SIZES.sm,
     fontWeight: 'bold',
-    color: COLORS.primary,
+    color: COLORS.accent,
     textAlign: 'right',
   },
   periodRow: {
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   periodText: {
     fontSize: FONT_SIZES.lg,
     fontWeight: 'bold',
-    color: COLORS.primary,
+    color: COLORS.accent,
     textAlign: 'center',
     marginHorizontal: SPACING.md,
   },
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   },
   arrowText: {
     fontSize: 24,
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontWeight: 'bold',
   },
 });

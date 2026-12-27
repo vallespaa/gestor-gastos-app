@@ -17,14 +17,14 @@ export default function CategorySelector({
           styles.iconContainer,
           { backgroundColor: color },
           pressed && styles.pressed,
-          { borderColor: isSelected ? COLORS.black : COLORS.white },
+          { borderColor: isSelected ? COLORS.text : COLORS.background },
         ]}
         onPress={() => onCategoryChange?.(id)}
         accessibilityRole="button"
         accessibilityLabel={item.name}
         accessibilityState={{ selected: isSelected }}
       >
-        <Ionicons name={icon} size={24} color="white" />
+        <Ionicons name={icon} size={24} color={COLORS.onCategory} />
       </Pressable>
     );
   };

@@ -13,8 +13,10 @@ export default function AdjustmentRow({ adjustment, account, onPress }) {
       onPress={() => onPress(adjustment)}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={[styles.iconContainer, { backgroundColor: COLORS.white }]}>
-        <Ionicons name="pencil-outline" size={24} color={COLORS.black} />
+      <View
+        style={[styles.iconContainer, { backgroundColor: COLORS.background }]}
+      >
+        <Ionicons name="pencil-outline" size={24} color={COLORS.text} />
       </View>
       <Text style={styles.label}>{account?.name ?? 'Sin cuenta'}</Text>
       <Text

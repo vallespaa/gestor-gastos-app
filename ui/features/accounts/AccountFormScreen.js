@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: FONT_SIZES.md,
     fontWeight: '600',
-    color: COLORS.black,
+    color: COLORS.text,
     marginBottom: SPACING.sm,
   },
 });

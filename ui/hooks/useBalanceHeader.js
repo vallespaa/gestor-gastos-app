@@ -34,6 +34,6 @@ const styles = StyleSheet.create({
   },
   status: {
     fontSize: FONT_SIZES.md,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
   },
 });

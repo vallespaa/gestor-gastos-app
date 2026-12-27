@@ -28,7 +28,7 @@ export default function SettingsScreen() {
         <Ionicons
           name="shapes-outline"
           size={24}
-          color={COLORS.black}
+          color={COLORS.text}
           style={styles.icon}
         />
         <Text style={styles.itemText}>Categorías</Text>
@@ -41,7 +41,7 @@ export default function SettingsScreen() {
         <Ionicons
           name="wallet-outline"
           size={24}
-          color={COLORS.black}
+          color={COLORS.text}
           style={styles.icon}
         />
         <Text style={styles.itemText}>Cuentas</Text>
@@ -53,7 +53,7 @@ export default function SettingsScreen() {
         <Ionicons
           name="chatbox-outline"
           size={24}
-          color={COLORS.black}
+          color={COLORS.text}
           style={styles.icon}
         />
         <Text style={styles.itemText}>Enviar Feedback</Text>
@@ -69,7 +69,7 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   sectionTitle: {
-    color: COLORS.gray,
+    color: COLORS.textMuted,
     fontWeight: '600',
     marginTop: SPACING.md,
     marginBottom: SPACING.sm,
@@ -94,6 +94,6 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: FONT_SIZES.sm,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
   },
 });

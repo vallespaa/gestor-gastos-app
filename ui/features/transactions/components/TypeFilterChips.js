@@ -60,9 +60,9 @@ const styles = StyleSheet.create({
   chip: {
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.md,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.background,
     borderWidth: 1,
-    borderColor: COLORS.lightGray,
+    borderColor: COLORS.border,
     borderRadius: BORDER_RADIUS.lg,
   },
   chipActive: {
@@ -70,12 +70,12 @@ const styles = StyleSheet.create({
     borderColor: COLORS.primary,
   },
   chipText: {
-    color: COLORS.black,
+    color: COLORS.text,
     fontWeight: 'bold',
     fontSize: FONT_SIZES.sm,
   },
   chipTextActive: {
-    color: COLORS.white,
+    color: COLORS.onFill,
   },
   pressed: {
     opacity: 0.5,

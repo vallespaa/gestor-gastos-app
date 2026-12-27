@@ -53,7 +53,7 @@ export default function KeyPad({ onKeyPress }) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: 'hsl(220, 13%, 95%)',
+    backgroundColor: COLORS.keypad,
     paddingBottom: SPACING.md,
     borderTopLeftRadius: BORDER_RADIUS.md,
     borderTopRightRadius: BORDER_RADIUS.md,
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   key: {
     flex: 1,
     aspectRatio: 1,
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: COLORS.card,
     padding: SPACING.md,
     borderRadius: BORDER_RADIUS.md,
     alignItems: 'center',

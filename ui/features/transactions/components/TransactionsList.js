@@ -117,6 +117,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: SPACING.md,
     fontSize: FONT_SIZES.md,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
   },
 });

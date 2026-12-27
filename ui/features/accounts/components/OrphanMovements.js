@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   text: {
     flexShrink: 1,
     fontSize: FONT_SIZES.md,
-    color: COLORS.black,
+    color: COLORS.text,
   },
   button: {
     backgroundColor: COLORS.primary,
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
   },
   buttonText: {
-    color: COLORS.white,
+    color: COLORS.onFill,
     fontSize: FONT_SIZES.md,
     fontWeight: 'bold',
   },

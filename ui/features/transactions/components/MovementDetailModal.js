@@ -64,7 +64,7 @@ export default function MovementDetailModal({
             onPress={onDelete}
             disabled={isSaving}
           >
-            <MaterialIcons name="delete" size={24} color={COLORS.white} />
+            <MaterialIcons name="delete" size={24} color={COLORS.onFill} />
           </Pressable>
         </View>
       </View>
@@ -75,7 +75,7 @@ export default function MovementDetailModal({
 export const detailStyles = StyleSheet.create({
   input: {
     borderWidth: 1,
-    borderColor: COLORS.lightGray,
+    borderColor: COLORS.border,
     marginBottom: SPACING.sm,
     padding: SPACING.sm,
     borderRadius: BORDER_RADIUS.md,
@@ -87,7 +87,7 @@ export const detailStyles = StyleSheet.create({
   hint: {
     marginBottom: SPACING.sm,
     fontSize: FONT_SIZES.sm,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
   },
 });
 
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     minHeight: screenHeight * 0.5,
     maxHeight: '100%',
     padding: SPACING.md,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     borderTopLeftRadius: BORDER_RADIUS.lg,
     borderTopRightRadius: BORDER_RADIUS.lg,
     justifyContent: 'space-between',
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   updateText: {
-    color: COLORS.white,
+    color: COLORS.onFill,
     fontWeight: 'bold',
     fontSize: 16,
     letterSpacing: 0.5,
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   deleteButton: {
     width: 50,
     height: 50,
-    backgroundColor: '#F44336',
+    backgroundColor: COLORS.deleteButton,
     paddingVertical: SPACING.md,
     borderRadius: BORDER_RADIUS.md,
     alignItems: 'center',

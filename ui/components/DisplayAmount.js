@@ -54,12 +54,12 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
   },
   displayBox: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.background,
     padding: SPACING.md,
   },
   expressionText: {
     fontSize: FONT_SIZES.lg,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
     textAlign: 'right',
     marginBottom: SPACING.sm,
   },
@@ -70,6 +70,6 @@ const styles = StyleSheet.create({
     fontSize: 48,
     fontWeight: '700',
     textAlign: 'right',
-    color: COLORS.black,
+    color: COLORS.text,
   },
 });

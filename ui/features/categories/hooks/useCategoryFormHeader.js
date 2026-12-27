@@ -31,7 +31,7 @@ export function useCategoryFormHeader({
       <Ionicons
         name="checkmark-outline"
         size={22}
-        color={isLoading ? COLORS.gray : COLORS.black}
+        color={isLoading ? COLORS.textMuted : COLORS.text}
       />
     </Pressable>
   );
@@ -53,7 +53,7 @@ export function useCategoryFormHeader({
             <Ionicons
               name="trash-outline"
               size={22}
-              color={isLoading ? COLORS.gray : COLORS.error}
+              color={isLoading ? COLORS.textMuted : COLORS.error}
             />
           </Pressable>
 

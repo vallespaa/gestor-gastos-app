@@ -45,21 +45,21 @@ const styles = StyleSheet.create({
   tab: {
     flex: 1,
     paddingVertical: SPACING.sm,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.background,
     borderWidth: 1,
-    borderColor: COLORS.lightGray,
+    borderColor: COLORS.border,
     alignItems: 'center',
   },
   tabActive: {
     backgroundColor: COLORS.primary,
   },
   tabText: {
-    color: COLORS.black,
+    color: COLORS.text,
     fontWeight: 'bold',
     fontSize: FONT_SIZES.sm,
   },
   tabTextActive: {
-    color: COLORS.white,
+    color: COLORS.onFill,
     fontWeight: 'bold',
   },
   pressed: {

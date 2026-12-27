@@ -15,7 +15,7 @@ export default function ThemedView({
       style={[
         {
           flex: 1,
-          backgroundColor: COLORS.white,
+          backgroundColor: COLORS.background,
           paddingBottom: insets.bottom,
           ...(withPadding && { paddingHorizontal: SPACING.md }),
         },

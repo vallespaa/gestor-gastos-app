@@ -21,13 +21,13 @@ export default function TransactionRow({
       <View
         style={[
           styles.iconContainer,
-          { backgroundColor: category?.color ?? COLORS.gray },
+          { backgroundColor: category?.color ?? COLORS.neutral },
         ]}
       >
         <Ionicons
           name={category?.icon ?? 'help-outline'}
           size={20}
-          color="white"
+          color={COLORS.onCategory}
         />
       </View>
       <View style={styles.texts}>
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   },
   subText: {
     fontSize: FONT_SIZES.sm,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
   },
   amount: {
     fontSize: FONT_SIZES.md,

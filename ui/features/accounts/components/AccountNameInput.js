@@ -19,7 +19,7 @@ export default function AccountNameInput({
         value={value}
         onChangeText={onChangeText}
         placeholder="Ej: Cuenta corriente, Ahorros..."
-        placeholderTextColor={COLORS.gray}
+        placeholderTextColor={COLORS.textMuted}
         maxLength={maxLength}
         autoCapitalize="words"
         returnKeyType="done"
@@ -48,21 +48,21 @@ const styles = StyleSheet.create({
   label: {
     fontSize: FONT_SIZES.sm,
     fontWeight: '600',
-    color: COLORS.black,
+    color: COLORS.text,
     marginBottom: SPACING.xs,
   },
   input: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.background,
     borderWidth: 1,
-    borderColor: COLORS.lightGray,
+    borderColor: COLORS.border,
     borderRadius: 8,
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.sm,
     fontSize: FONT_SIZES.md,
-    color: COLORS.black,
+    color: COLORS.text,
   },
   inputWithText: {
-    borderColor: COLORS.primary, // Cambia color cuando hay texto
+    borderColor: COLORS.accent, // Cambia color cuando hay texto
   },
   footer: {
     flexDirection: 'row',
@@ -72,12 +72,12 @@ const styles = StyleSheet.create({
   },
   helperText: {
     fontSize: FONT_SIZES.xs,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
     flex: 1,
   },
   charCounter: {
     fontSize: FONT_SIZES.xs,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
   },
   charCounterWarning: {
     color: COLORS.warning, // Color cuando quedan pocos caracteres

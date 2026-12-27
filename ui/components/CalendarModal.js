@@ -37,7 +37,7 @@ function Stepper({ title, unit, onStep }) {
       style={({ pressed }) => [styles.arrow, pressed && styles.pressed]}
       onPress={() => onStep(amount)}
     >
-      <MaterialIcons name={icon} size={28} color={COLORS.black} />
+      <MaterialIcons name={icon} size={28} color={COLORS.text} />
     </Pressable>
   );
 
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: COLORS.black,
+    backgroundColor: COLORS.calendarOverlay,
     opacity: 0.4,
   },
   card: {
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     maxWidth: 400,
     maxHeight: '100%',
     padding: SPACING.sm,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     borderRadius: BORDER_RADIUS.lg,
   },
   month: {
@@ -207,13 +207,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: FONT_SIZES.md,
     fontWeight: '600',
-    color: COLORS.black,
+    color: COLORS.text,
     textAlign: 'center',
   },
   weekday: {
     flex: 1,
     fontSize: FONT_SIZES.sm,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
     textAlign: 'center',
   },
   cell: {
@@ -234,14 +234,14 @@ const styles = StyleSheet.create({
   },
   dayText: {
     fontSize: FONT_SIZES.sm,
-    color: COLORS.black,
+    color: COLORS.text,
   },
   todayText: {
     fontWeight: 'bold',
     textDecorationLine: 'underline',
   },
   selectedDayText: {
-    color: COLORS.white,
+    color: COLORS.onFill,
   },
   todayButton: {
     minHeight: TOUCH_SIZE,
@@ -252,6 +252,6 @@ const styles = StyleSheet.create({
   todayButtonText: {
     fontSize: FONT_SIZES.md,
     fontWeight: '600',
-    color: COLORS.primary,
+    color: COLORS.accent,
   },
 });

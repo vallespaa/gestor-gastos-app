@@ -17,7 +17,7 @@ export default function ColorSelector({
       onPress={() => onColorSelect(color)}
     >
       {selectedColor === color && (
-        <Ionicons name="checkmark" size={20} color="white" />
+        <Ionicons name="checkmark" size={20} color={COLORS.onCategory} />
       )}
     </Pressable>
   );
@@ -53,6 +53,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   selectedColorItem: {
-    borderColor: COLORS.black,
+    borderColor: COLORS.text,
   },
 });

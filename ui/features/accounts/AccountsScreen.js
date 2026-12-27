@@ -38,7 +38,7 @@ export default function AccountsScreen({ navigation }) {
             accessibilityLabel="Nueva transferencia"
             onPress={() => navigation.navigate('TransferForm')}
           >
-            <Ionicons name="swap-horizontal" size={22} color={COLORS.black} />
+            <Ionicons name="swap-horizontal" size={22} color={COLORS.text} />
           </Pressable>
 
           <Pressable
@@ -50,7 +50,7 @@ export default function AccountsScreen({ navigation }) {
             accessibilityLabel="Nueva cuenta"
             onPress={() => navigation.navigate('AccountForm')}
           >
-            <Ionicons name="add" size={22} color={COLORS.black} />
+            <Ionicons name="add" size={22} color={COLORS.text} />
           </Pressable>
         </View>
       ),
@@ -106,12 +106,12 @@ const styles = StyleSheet.create({
     marginVertical: SPACING.xl,
   },
   totalLabel: {
-    color: COLORS.gray,
+    color: COLORS.textMuted,
     fontSize: FONT_SIZES.sm,
     fontWeight: '600',
   },
   totalValue: {
-    color: COLORS.black,
+    color: COLORS.text,
     fontSize: FONT_SIZES.xl,
     fontWeight: 'bold',
     marginLeft: SPACING.xs,

@@ -101,7 +101,7 @@ function Question({ title, question, texts, isBusy, onConfirm, onCancel }) {
           )}
           <Button
             label="Borrar los movimientos"
-            color={COLORS.error}
+            color={COLORS.danger}
             onPress={() => setChoice(MOVEMENTS.DELETE)}
             disabled={isBusy}
           />
@@ -157,7 +157,7 @@ function Question({ title, question, texts, isBusy, onConfirm, onCancel }) {
           ))}
           <Button
             label={texts.confirmDelete}
-            color={COLORS.error}
+            color={COLORS.danger}
             onPress={() => onConfirm({ movements: choice })}
             disabled={isBusy}
           />
@@ -166,7 +166,7 @@ function Question({ title, question, texts, isBusy, onConfirm, onCancel }) {
 
       <Button
         label="Cancelar"
-        color={COLORS.gray}
+        color={COLORS.neutral}
         onPress={onCancel}
         disabled={isBusy}
       />
@@ -219,14 +219,14 @@ const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: COLORS.overlay,
   },
   outside: {
     flex: 1,
   },
   panel: {
     maxHeight: '85%',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     borderTopLeftRadius: BORDER_RADIUS.lg,
     borderTopRightRadius: BORDER_RADIUS.lg,
   },
@@ -240,11 +240,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: FONT_SIZES.lg,
     fontWeight: '600',
-    color: COLORS.black,
+    color: COLORS.text,
   },
   text: {
     fontSize: FONT_SIZES.md,
-    color: COLORS.black,
+    color: COLORS.text,
   },
   warning: {
     color: COLORS.error,
@@ -260,17 +260,17 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     borderRadius: BORDER_RADIUS.md,
     borderWidth: 1,
-    borderColor: COLORS.lightGray,
+    borderColor: COLORS.border,
   },
   destinationSelected: {
-    borderColor: COLORS.primary,
-    backgroundColor: COLORS.lightGray,
+    borderColor: COLORS.accent,
+    backgroundColor: COLORS.card,
   },
   destinationName: {
     flexShrink: 1,
     fontSize: FONT_SIZES.md,
     fontWeight: '600',
-    color: COLORS.black,
+    color: COLORS.text,
   },
   destinationBalance: {
     marginLeft: 'auto',
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.md,
   },
   buttonText: {
-    color: COLORS.white,
+    color: COLORS.onFill,
     fontSize: FONT_SIZES.md,
     fontWeight: '600',
     textAlign: 'center',

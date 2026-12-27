@@ -27,7 +27,7 @@ export default function CategoriesScreen({ navigation }) {
           accessibilityLabel="Nueva categoría"
           onPress={() => navigation.navigate('CategoryForm')}
         >
-          <Ionicons name="add" size={24} color={COLORS.black} />
+          <Ionicons name="add" size={24} color={COLORS.text} />
         </Pressable>
       ),
     });
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     marginTop: SPACING.lg,
     marginBottom: SPACING.xl,
     textAlign: 'center',
-    color: COLORS.gray,
+    color: COLORS.textMuted,
     fontWeight: '600',
     fontSize: FONT_SIZES.sm,
   },

@@ -62,7 +62,7 @@ export default function TransferFormScreen({ navigation }) {
       <TextInput
         style={styles.amountInput}
         placeholder="Cantidad (€)"
-        placeholderTextColor={COLORS.gray}
+        placeholderTextColor={COLORS.textMuted}
         value={amount}
         onChangeText={setAmount}
         keyboardType="numeric"
@@ -95,7 +95,7 @@ export default function TransferFormScreen({ navigation }) {
       <TextInput
         style={styles.noteInput}
         placeholder="Notas"
-        placeholderTextColor={COLORS.gray}
+        placeholderTextColor={COLORS.textMuted}
         value={note}
         onChangeText={setNote}
         multiline
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   amountInput: {
     height: 48,
     borderWidth: 1,
-    borderColor: COLORS.lightGray,
+    borderColor: COLORS.border,
     marginVertical: SPACING.md,
     padding: SPACING.sm,
     borderRadius: BORDER_RADIUS.md,
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   noteInput: {
     height: 48,
     borderWidth: 1,
-    borderColor: COLORS.lightGray,
+    borderColor: COLORS.border,
     marginBottom: SPACING.md,
     padding: SPACING.sm,
     borderRadius: BORDER_RADIUS.md,

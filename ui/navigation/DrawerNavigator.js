@@ -44,7 +44,7 @@ export default function DrawerNavigator() {
       drawerContent={(props) => <CustomDrawerContent {...props} />}
       initialRouteName="Mes"
       screenOptions={{
-        headerTintColor: COLORS.black,
+        headerTintColor: COLORS.text,
         headerTitleStyle: { fontWeight: 'bold' },
         headerTitleAlign: 'center',
         headerShadowVisible: false,

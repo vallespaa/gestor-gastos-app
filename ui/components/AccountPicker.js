@@ -50,11 +50,11 @@ const styles = StyleSheet.create({
   label: {
     marginBottom: SPACING.xs,
     fontSize: FONT_SIZES.sm,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
   },
   pickerContainer: {
     borderWidth: 1,
-    borderColor: COLORS.lightGray,
+    borderColor: COLORS.border,
     borderRadius: BORDER_RADIUS.md,
     marginBottom: SPACING.md,
   },

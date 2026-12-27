@@ -24,7 +24,7 @@ export default function IconSelector({ selectedIcon, onIconSelect, icons }) {
           <Ionicons
             name={icon}
             size={24}
-            color={selectedIcon === icon ? COLORS.white : COLORS.gray}
+            color={selectedIcon === icon ? COLORS.onFill : COLORS.textMuted}
           />
         </Pressable>
       ))}
@@ -48,9 +48,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     margin: ITEM_MARGIN,
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: COLORS.card,
   },
   selectedIconItem: {
-    backgroundColor: COLORS.gray,
+    backgroundColor: COLORS.neutral,
   },
 });

@@ -38,6 +38,6 @@ const styles = {
   headerButtonText: {
     fontWeight: 'bold',
     fontSize: 18,
-    color: COLORS.black,
+    color: COLORS.text,
   },
 };

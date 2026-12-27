@@ -21,7 +21,7 @@ export default function FloatingAddButton() {
         alignItems: 'center',
         justifyContent: 'center',
         elevation: 5,
-        shadowColor: '#000',
+        shadowColor: COLORS.shadow,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.25,
         shadowRadius: 3.84,
@@ -30,7 +30,7 @@ export default function FloatingAddButton() {
       accessibilityLabel="Añadir movimiento"
       onPress={() => navigation.navigate('AddTransaction')}
     >
-      <Ionicons name="add" size={24} color={COLORS.white} />
+      <Ionicons name="add" size={24} color={COLORS.onFill} />
     </Pressable>
   );
 }

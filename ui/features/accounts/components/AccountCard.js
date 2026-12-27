@@ -11,7 +11,7 @@ export default function AccountCard({ account, balance, onPress }) {
   const { name } = account;
   const hasBalance = balance !== null;
   const signColor = balance >= 0 ? COLORS.success : COLORS.error;
-  const balanceColor = hasBalance ? signColor : COLORS.gray;
+  const balanceColor = hasBalance ? signColor : COLORS.textMuted;
 
   return (
     <Pressable
@@ -35,7 +35,7 @@ export default function AccountCard({ account, balance, onPress }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: COLORS.card,
     width: '100%',
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.lg,

@@ -33,7 +33,7 @@ export default function BalanceInput({ value, onChangeText, isEditing, load }) {
           onBlur={handleBlur}
           keyboardType="numeric"
           placeholder={isAvailable ? '0.00' : '—'}
-          placeholderTextColor={COLORS.gray}
+          placeholderTextColor={COLORS.textMuted}
         />
       </View>
       {isAvailable ? (
@@ -60,32 +60,32 @@ const styles = StyleSheet.create({
   label: {
     fontSize: FONT_SIZES.sm,
     fontWeight: '600',
-    color: COLORS.black,
+    color: COLORS.text,
     marginBottom: SPACING.xs,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.background,
     borderWidth: 1,
-    borderColor: COLORS.lightGray,
+    borderColor: COLORS.border,
     borderRadius: 8,
     paddingHorizontal: SPACING.sm,
   },
   currencySymbol: {
     fontSize: FONT_SIZES.md,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
     marginRight: SPACING.xs,
   },
   input: {
     flex: 1,
     fontSize: FONT_SIZES.md,
-    color: COLORS.black,
+    color: COLORS.text,
     paddingVertical: SPACING.sm,
   },
   helperText: {
     fontSize: FONT_SIZES.xs,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
     marginTop: SPACING.xs,
   },
 });

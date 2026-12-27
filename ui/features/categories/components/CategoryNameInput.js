@@ -18,7 +18,7 @@ export default function CategoryNameInput({
         value={value}
         onChangeText={onChangeText}
         placeholder="Ingresa el nombre de la categoría"
-        placeholderTextColor={COLORS.gray}
+        placeholderTextColor={COLORS.textMuted}
         maxLength={maxLength}
       />
       <Text style={styles.charCount}>
@@ -30,16 +30,16 @@ export default function CategoryNameInput({
 
 const styles = StyleSheet.create({
   textInput: {
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: COLORS.card,
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.md,
     fontSize: FONT_SIZES.md,
-    color: COLORS.black,
+    color: COLORS.text,
     marginBottom: SPACING.xs,
   },
   charCount: {
     textAlign: 'right',
     fontSize: FONT_SIZES.sm,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
   },
 });

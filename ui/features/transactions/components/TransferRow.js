@@ -18,18 +18,20 @@ export default function TransferRow({
       onPress={() => onPress(transfer)}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={[styles.iconContainer, { backgroundColor: COLORS.white }]}>
+      <View
+        style={[styles.iconContainer, { backgroundColor: COLORS.background }]}
+      >
         <Ionicons
           name="swap-horizontal-outline"
           size={20}
-          color={COLORS.black}
+          color={COLORS.text}
         />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.subText}>{toAccount?.name ?? 'Sin cuenta'}</Text>
         <Text style={styles.label}>↳ {fromAccount?.name ?? 'Sin cuenta'}</Text>
       </View>
-      <Text style={[styles.amount, { color: COLORS.black }]}>
+      <Text style={[styles.amount, { color: COLORS.text }]}>
         {transfer.amount.toFixed(2)}€
       </Text>
     </Pressable>
@@ -58,7 +60,7 @@ const styles = StyleSheet.create({
   },
   subText: {
     fontSize: FONT_SIZES.md - 2,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
   },
   amount: {
     fontSize: FONT_SIZES.md,

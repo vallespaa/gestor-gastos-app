@@ -26,7 +26,7 @@ export default function CategoryPicker({
 const styles = StyleSheet.create({
   pickerContainer: {
     borderWidth: 1,
-    borderColor: COLORS.gray,
+    borderColor: COLORS.borderStrong,
     borderRadius: BORDER_RADIUS.md,
     marginBottom: SPACING.md,
   },

@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: FONT_SIZES.md,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
     textAlign: 'center',
   },
   button: {
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
   },
   buttonText: {
-    color: COLORS.white,
+    color: COLORS.onFill,
     fontSize: FONT_SIZES.md,
     fontWeight: 'bold',
   },

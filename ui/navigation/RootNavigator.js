@@ -14,7 +14,7 @@ export default function RootNavigator() {
   return (
     <Stack.Navigator
       screenOptions={{
-        headerTintColor: COLORS.black,
+        headerTintColor: COLORS.text,
         headerTitleStyle: { fontWeight: 'bold' },
         headerTitleAlign: 'center',
         headerShadowVisible: false,

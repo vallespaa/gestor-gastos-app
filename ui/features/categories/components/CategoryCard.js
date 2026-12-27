@@ -17,7 +17,7 @@ export default function CategoryCard({ category, onPress }) {
     >
       <View style={styles.card}>
         <View style={[styles.iconContainer, { backgroundColor: color }]}>
-          <Ionicons name={icon} size={48} color="white" />
+          <Ionicons name={icon} size={48} color={COLORS.onCategory} />
         </View>
         <Text style={styles.title} numberOfLines={1} ellipsizeMode="tail">
           {name || 'Nombre de categoría'}
@@ -29,7 +29,7 @@ export default function CategoryCard({ category, onPress }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: COLORS.card,
     width: 96,
     height: 120,
     borderRadius: BORDER_RADIUS.lg,
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   },
   title: {
     maxWidth: '100%',
-    color: COLORS.black,
+    color: COLORS.text,
     fontWeight: '500',
     fontSize: FONT_SIZES.sm,
     lineHeight: 16,

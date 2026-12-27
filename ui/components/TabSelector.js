@@ -78,11 +78,11 @@ const styles = StyleSheet.create({
   },
   tabText: {
     fontSize: FONT_SIZES.sm,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
   },
   tabTextActive: {
     fontSize: FONT_SIZES.sm,
-    color: COLORS.black,
+    color: COLORS.text,
   },
   baseIndicator: {
     position: 'absolute',
@@ -90,14 +90,14 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 2,
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: COLORS.border,
     zIndex: 1,
   },
   indicator: {
     position: 'absolute',
     bottom: 1,
     height: 2,
-    backgroundColor: COLORS.black,
+    backgroundColor: COLORS.text,
     zIndex: 2,
   },
 });
