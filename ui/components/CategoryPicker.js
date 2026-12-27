@@ -31,7 +31,8 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   picker: {
-    height: SPACING.xl,
+    // Sin alto fijo: el texto nativo se corta si no cabe con su relleno.
+    minHeight: 48,
     width: '100%',
   },
 });

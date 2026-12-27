@@ -73,7 +73,7 @@ export default function TransferFormScreen({ navigation }) {
           <AccountPicker
             accounts={accounts}
             testID="cuenta-origen"
-            accessibilityLabel="Cuenta de origen"
+            label="Cuenta de origen"
             selectedAccount={fromAccountId}
             onAccountChange={setFromAccountId}
           />
@@ -81,7 +81,7 @@ export default function TransferFormScreen({ navigation }) {
           <AccountPicker
             accounts={accounts}
             testID="cuenta-destino"
-            accessibilityLabel="Cuenta de destino"
+            label="Cuenta de destino"
             selectedAccount={toAccountId}
             onAccountChange={setToAccountId}
           />

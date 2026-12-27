@@ -1,37 +1,57 @@
-import { View, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
-import { COLORS, SPACING, BORDER_RADIUS } from '../../shared/styles/global';
+import {
+  COLORS,
+  SPACING,
+  BORDER_RADIUS,
+  FONT_SIZES,
+} from '../../shared/styles/global';
 
+// `label` se ve encima del selector y es también su nombre accesible.
 export default function AccountPicker({
   accounts,
   selectedAccount,
   onAccountChange,
+  label,
   accessibilityLabel,
   testID,
 }) {
   return (
-    <View style={styles.pickerContainer}>
-      <Picker
-        testID={testID}
-        accessibilityLabel={accessibilityLabel}
-        selectedValue={selectedAccount}
-        onValueChange={(itemValue) => onAccountChange(itemValue)}
-        style={styles.picker}
-      >
-        <Picker.Item label="Selecciona una cuenta" value="" />
-        {accounts.map((account) => (
-          <Picker.Item
-            key={account.id}
-            label={account.name}
-            value={account.id}
-          />
-        ))}
-      </Picker>
-    </View>
+    <>
+      {label && (
+        // El lector de pantalla ya lee el nombre en el selector.
+        <View aria-hidden>
+          <Text style={styles.label}>{label}</Text>
+        </View>
+      )}
+      <View style={styles.pickerContainer}>
+        <Picker
+          testID={testID}
+          accessibilityLabel={label ?? accessibilityLabel}
+          selectedValue={selectedAccount}
+          onValueChange={(itemValue) => onAccountChange(itemValue)}
+          style={styles.picker}
+        >
+          <Picker.Item label="Selecciona una cuenta" value="" />
+          {accounts.map((account) => (
+            <Picker.Item
+              key={account.id}
+              label={account.name}
+              value={account.id}
+            />
+          ))}
+        </Picker>
+      </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
+  label: {
+    marginBottom: SPACING.xs,
+    fontSize: FONT_SIZES.sm,
+    color: COLORS.gray,
+  },
   pickerContainer: {
     borderWidth: 1,
     borderColor: COLORS.lightGray,
@@ -39,7 +59,8 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   picker: {
-    height: 48,
+    // Sin alto fijo: el texto nativo se corta si no cabe con su relleno.
+    minHeight: 48,
     width: '100%',
   },
 });
