@@ -5,6 +5,9 @@ Qué se puede hacer con una transacción, una transferencia o un ajuste ya guard
 ## El detalle
 
 - Al tocar un movimiento en la Lista se abre su detalle, y ahí se puede cambiar todo menos el tipo.
+- Los selectores de cuenta y de categoría crecen con el tamaño de letra del móvil. Un nombre que no cabe a lo ancho acaba en «…», sin tapar la flecha.
+- En una transferencia, «Cuenta de origen» y «Cuenta de destino» se ven encima de cada selector, también con la cuenta ya elegida. Es igual al crearla.
+  **Por qué:** los dos selectores son iguales, y sin el texto es fácil hacerla al revés.
 - Un ajuste se corrige por su importe, que es lo que suma o resta a la cuenta, no por el saldo que dejó. El detalle lo dice.
   **Por qué:** ese saldo depende de los demás movimientos, y solo se guarda la diferencia.
 - Un ajuste no tiene nota.
