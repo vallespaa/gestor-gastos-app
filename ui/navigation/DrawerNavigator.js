@@ -3,6 +3,7 @@ import {
   DrawerContentScrollView,
   DrawerItemList,
   DrawerItem,
+  DrawerToggleButton,
 } from '@react-navigation/drawer';
 import { View, StyleSheet } from 'react-native';
 import Text from '../components/ThemedText';
@@ -14,6 +15,17 @@ import { useColors } from '../../shared/context/ThemeContext';
 import { FONT_SIZES, SPACING } from '../../shared/styles/global';
 
 const Drawer = createDrawerNavigator();
+
+// Oculto para el lector de pantalla: si no, el nombre de cada opción empieza por
+// el carácter del icono.
+const renderIcon = (name) =>
+  function DrawerIcon({ color }) {
+    return (
+      <View aria-hidden>
+        <MaterialIcons name={name} size={24} color={color} />
+      </View>
+    );
+  };
 
 function CustomDrawerContent(props) {
   return (
@@ -32,9 +44,7 @@ function CustomDrawerContent(props) {
       <DrawerItem
         label="Ajustes"
         onPress={() => props.navigation.navigate('Ajustes')}
-        icon={({ color, size }) => (
-          <MaterialIcons name="settings" color={color} size={size} />
-        )}
+        icon={renderIcon('settings')}
       />
     </DrawerContentScrollView>
   );
@@ -51,6 +61,11 @@ export default function DrawerNavigator() {
         headerTitleStyle: { fontWeight: 'bold' },
         headerTitleAlign: 'center',
         headerShadowVisible: false,
+        // Sin esto, React Navigation los nombra en inglés.
+        headerLeft: (props) => (
+          <DrawerToggleButton {...props} accessibilityLabel="Abrir menú" />
+        ),
+        overlayAccessibilityLabel: 'Cerrar menú',
         drawerStyle: { backgroundColor: COLORS.surface },
       }}
     >
@@ -58,9 +73,7 @@ export default function DrawerNavigator() {
         name="Lista"
         component={TransactionsScreen}
         options={{
-          drawerIcon: ({ color }) => (
-            <MaterialIcons name="view-agenda" size={24} color={color} />
-          ),
+          drawerIcon: renderIcon('view-agenda'),
         }}
       />
       <Drawer.Screen
@@ -68,9 +81,7 @@ export default function DrawerNavigator() {
         component={OverviewScreen}
         initialParams={{ period: 'DAY' }}
         options={{
-          drawerIcon: ({ color }) => (
-            <MaterialIcons name="calendar-view-day" size={24} color={color} />
-          ),
+          drawerIcon: renderIcon('calendar-view-day'),
         }}
       />
       <Drawer.Screen
@@ -78,9 +89,7 @@ export default function DrawerNavigator() {
         component={OverviewScreen}
         initialParams={{ period: 'WEEK' }}
         options={{
-          drawerIcon: ({ color }) => (
-            <MaterialIcons name="calendar-view-week" size={24} color={color} />
-          ),
+          drawerIcon: renderIcon('calendar-view-week'),
         }}
       />
       <Drawer.Screen
@@ -88,9 +97,7 @@ export default function DrawerNavigator() {
         component={OverviewScreen}
         initialParams={{ period: 'MONTH' }}
         options={{
-          drawerIcon: ({ color }) => (
-            <MaterialIcons name="calendar-view-month" size={24} color={color} />
-          ),
+          drawerIcon: renderIcon('calendar-view-month'),
         }}
       />
       <Drawer.Screen
@@ -98,9 +105,7 @@ export default function DrawerNavigator() {
         component={OverviewScreen}
         initialParams={{ period: 'YEAR' }}
         options={{
-          drawerIcon: ({ color }) => (
-            <MaterialIcons name="calendar-month" size={24} color={color} />
-          ),
+          drawerIcon: renderIcon('calendar-month'),
         }}
       />
       <Drawer.Screen

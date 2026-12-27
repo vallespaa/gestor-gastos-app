@@ -68,6 +68,7 @@ export default function TransferFormScreen({ navigation }) {
     <ThemedView>
       <TextInput
         style={styles.amountInput}
+        name="Cantidad (€)"
         placeholder="Cantidad (€)"
         placeholderTextColor={COLORS.textMuted}
         value={amount}
@@ -101,6 +102,7 @@ export default function TransferFormScreen({ navigation }) {
 
       <TextInput
         style={styles.noteInput}
+        name="Notas"
         placeholder="Notas"
         placeholderTextColor={COLORS.textMuted}
         value={note}

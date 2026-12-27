@@ -34,7 +34,7 @@ export default function BalanceInput({ value, onChangeText, isEditing, load }) {
         <Text style={styles.currencySymbol}>€</Text>
         <TextInput
           style={styles.input}
-          accessibilityLabel="Balance"
+          name="Balance"
           editable={isAvailable}
           value={value ?? ''}
           onChangeText={onChangeText}

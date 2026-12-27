@@ -89,6 +89,7 @@ export default function AdjustmentDetailModal({
     >
       <TextInput
         style={detailStyles.input}
+        name="Importe del ajuste (€)"
         placeholder="Importe del ajuste (€)"
         value={amount}
         onChangeText={setAmount}

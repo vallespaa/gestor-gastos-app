@@ -37,6 +37,46 @@ const CATEGORY_ICONS = [
   'settings-outline',
 ];
 
+// Los nombres que lee el lector de pantalla. No se guardan.
+const CATEGORY_ICON_NAMES = {
+  'cart-outline': 'Carrito',
+  'restaurant-outline': 'Cubiertos',
+  'cafe-outline': 'Taza',
+  'home-outline': 'Casa',
+  'flame-outline': 'Fuego',
+  'water-outline': 'Gota',
+  'flash-outline': 'Rayo',
+  'wifi-outline': 'Wifi',
+  'car-outline': 'Coche',
+  'bus-outline': 'Autobús',
+  'train-outline': 'Tren',
+  'bicycle-outline': 'Bicicleta',
+  'briefcase-outline': 'Maletín',
+  'school-outline': 'Estudios',
+  'laptop-outline': 'Portátil',
+  'book-outline': 'Libro',
+  'fitness-outline': 'Pulso',
+  'medkit-outline': 'Botiquín',
+  'heart-outline': 'Corazón',
+  'happy-outline': 'Cara feliz',
+  'cut-outline': 'Tijeras',
+  'game-controller-outline': 'Mando de juegos',
+  'musical-notes-outline': 'Música',
+  'film-outline': 'Película',
+  'beer-outline': 'Cerveza',
+  'wine-outline': 'Copa',
+  'gift-outline': 'Regalo',
+  'camera-outline': 'Cámara',
+  'airplane-outline': 'Avión',
+  'cash-outline': 'Billetes',
+  'wallet-outline': 'Cartera',
+  'card-outline': 'Tarjeta',
+  'trending-down-outline': 'Flecha que baja',
+  'trending-up-outline': 'Flecha que sube',
+  'ellipsis-horizontal-outline': 'Puntos',
+  'settings-outline': 'Engranaje',
+};
+
 const CATEGORY_COLORS = [
   'hsl(0, 70%, 50%)',
   'hsl(30, 70%, 50%)',
@@ -52,4 +92,25 @@ const CATEGORY_COLORS = [
   'hsl(330, 70%, 50%)',
 ];
 
-export { CATEGORY_ICONS, CATEGORY_COLORS };
+// Igual que los de los iconos.
+const CATEGORY_COLOR_NAMES = {
+  'hsl(0, 70%, 50%)': 'Rojo',
+  'hsl(30, 70%, 50%)': 'Naranja',
+  'hsl(60, 70%, 50%)': 'Amarillo',
+  'hsl(90, 70%, 50%)': 'Verde lima',
+  'hsl(120, 70%, 50%)': 'Verde',
+  'hsl(150, 70%, 50%)': 'Verde menta',
+  'hsl(180, 70%, 50%)': 'Cian',
+  'hsl(210, 70%, 50%)': 'Azul claro',
+  'hsl(240, 70%, 50%)': 'Azul',
+  'hsl(270, 70%, 50%)': 'Violeta',
+  'hsl(300, 70%, 50%)': 'Magenta',
+  'hsl(330, 70%, 50%)': 'Rosa',
+};
+
+export {
+  CATEGORY_ICONS,
+  CATEGORY_ICON_NAMES,
+  CATEGORY_COLORS,
+  CATEGORY_COLOR_NAMES,
+};

@@ -31,7 +31,15 @@ export default function MovementDetailModal({
   return (
     <Modal
       isVisible={isVisible}
-      onBackdropPress={onClose}
+      // El fondo de la librería se puede pulsar, pero no admite nombre.
+      customBackdrop={
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cerrar"
+          style={styles.backdrop}
+          onPress={onClose}
+        />
+      }
       onBackButtonPress={onClose}
       onSwipeComplete={onClose}
       swipeDirection="down"
@@ -49,6 +57,7 @@ export default function MovementDetailModal({
 
         <View style={styles.buttonRow}>
           <Pressable
+            accessibilityRole="button"
             style={[styles.updateButton, isSaving && styles.disabled]}
             onPress={onUpdate}
             disabled={isSaving}
@@ -91,6 +100,10 @@ export const useDetailStyles = createThemedStyles((COLORS) => ({
 }));
 
 const useStyles = createThemedStyles((COLORS) => ({
+  backdrop: {
+    flex: 1,
+    backgroundColor: COLORS.detailOverlay,
+  },
   modal: {
     justifyContent: 'flex-end',
     margin: 0,

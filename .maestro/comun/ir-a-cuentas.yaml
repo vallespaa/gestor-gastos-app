@@ -1,6 +1,6 @@
 appId: host.exp.exponent
 ---
-- tapOn: 'Show navigation menu'
+- tapOn: 'Abrir menú'
 - tapOn: 'Ajustes'
 - tapOn: 'Cuentas'
 - assertVisible: 'TOTAL:'

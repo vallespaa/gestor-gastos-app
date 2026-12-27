@@ -4,6 +4,7 @@ import {
   createThemedStyles,
   useColors,
 } from '../../../../shared/context/ThemeContext';
+import { CATEGORY_ICON_NAMES } from '../../../../shared/constants/constants';
 import { SPACING, BORDER_RADIUS } from '../../../../shared/styles/global';
 
 const ITEM_SIZE = 48;
@@ -13,10 +14,17 @@ export default function IconSelector({ selectedIcon, onIconSelect, icons }) {
   const COLORS = useColors();
   const styles = useStyles();
   return (
-    <View style={[styles.iconList]}>
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel="Icono"
+      style={[styles.iconList]}
+    >
       {icons.map((icon) => (
         <Pressable
           key={icon}
+          accessibilityRole="radio"
+          accessibilityLabel={CATEGORY_ICON_NAMES[icon]}
+          aria-checked={selectedIcon === icon}
           style={[
             styles.iconItem,
             selectedIcon === icon && styles.selectedIconItem,

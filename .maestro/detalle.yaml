@@ -5,7 +5,7 @@ name: Editar y borrar desde el detalle
 ---
 - runFlow: comun/abrir-limpia.yaml
 - runFlow: comun/anadir-gasto.yaml
-- tapOn: 'Show navigation menu'
+- tapOn: 'Abrir menú'
 - tapOn: 'Lista'
 - tapOn: 'Alimentación'
 - tapOn: '12,5'
@@ -19,7 +19,7 @@ name: Editar y borrar desde el detalle
 - assertVisible: 'Alimentación'
 - runFlow: comun/reabrir.yaml
 - assertVisible: '-20\.75€'
-- tapOn: 'Show navigation menu'
+- tapOn: 'Abrir menú'
 - tapOn: 'Lista'
 - tapOn: 'Alimentación'
 - assertVisible: '20,75'

@@ -7,11 +7,11 @@ appId: host.exp.exponent
 - repeat:
     times: 3
     while:
-      notVisible: 'Show navigation menu'
+      notVisible: 'Abrir menú'
     commands:
       - openLink: ${APP_URL}
       - extendedWaitUntil:
-          visible: 'Show navigation menu'
+          visible: 'Abrir menú'
           timeout: 25000
           optional: true
-- assertVisible: 'Show navigation menu'
+- assertVisible: 'Abrir menú'

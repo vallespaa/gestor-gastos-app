@@ -51,6 +51,13 @@ describe.each(PICKERS)('the list of %s', (_, picker) => {
       });
     }
   });
+
+  it.each(THEMES)('says those of its text and arrow in %s', async (__, C) => {
+    await show(C, picker);
+    const { style, dropdownIconColor } = renderer.root.findByType(Picker).props;
+    expect(StyleSheet.flatten(style).color).toBe(C.inputText);
+    expect(dropdownIconColor).toBe(C.pickerArrow);
+  });
 });
 
 describe('the chart', () => {

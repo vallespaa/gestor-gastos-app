@@ -31,6 +31,8 @@ export default function SettingsScreen() {
         <Text style={styles.sectionTitle}>CATEGORÍAS</Text>
 
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Categorías"
           style={styles.item}
           onPress={() => navigation.navigate('Categories')}
         >
@@ -44,6 +46,8 @@ export default function SettingsScreen() {
         </Pressable>
 
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cuentas"
           style={styles.item}
           onPress={() => navigation.navigate('Accounts')}
         >
@@ -61,7 +65,12 @@ export default function SettingsScreen() {
 
         <Text style={styles.sectionTitle}>CONTACTO</Text>
 
-        <Pressable style={styles.item} onPress={handleFeedback}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Enviar Feedback"
+          style={styles.item}
+          onPress={handleFeedback}
+        >
           <Ionicons
             name="chatbox-outline"
             size={24}

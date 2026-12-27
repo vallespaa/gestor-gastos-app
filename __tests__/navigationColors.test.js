@@ -3,6 +3,7 @@ import { act, create } from 'react-test-renderer';
 import 'react-native-gesture-handler/jestSetup';
 import App from '../App';
 import { DARK_COLORS, LIGHT_COLORS } from '../shared/styles/global';
+import { controlsIn, nameOf, problemsIn } from './helpers/accessibility';
 import { resetPhone, setPhone } from './helpers/phoneTheme';
 import { resetStorage } from './helpers/storageFaults';
 
@@ -116,5 +117,32 @@ it('so do the headers of the screens that open over it', async () => {
     backgroundColor: DARK_COLORS.background,
     color: DARK_COLORS.text,
     titleColor: DARK_COLORS.text,
+  });
+});
+
+describe('for a screen reader', () => {
+  const names = () =>
+    controlsIn(renderer.toJSON()).map(({ node }) => nameOf(node));
+
+  it('the headers and the menu have names, in Spanish', async () => {
+    expect(problemsIn(renderer.toJSON())).toEqual([]);
+    expect(names()).toEqual(
+      expect.arrayContaining([
+        'Abrir menú',
+        'Cerrar menú',
+        'Lista',
+        'Día',
+        'Semana',
+        'Mes',
+        'Año',
+        'Ajustes',
+      ]),
+    );
+    expect(names().join()).not.toMatch(/\b(menu|drawer|back|close|show)\b/i);
+
+    await press('Ajustes');
+    await press('Cuentas');
+    expect(names()).toContain('Nueva cuenta');
+    expect(names().join()).not.toMatch(/\b(menu|drawer|back|close|show)\b/i);
   });
 });

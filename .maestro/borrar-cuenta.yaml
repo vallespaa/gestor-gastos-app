@@ -85,7 +85,7 @@ name: Borrar cuentas
 
 - runFlow: comun/reabrir.yaml
 - assertVisible: '115\.25€'
-- tapOn: 'Show navigation menu'
+- tapOn: 'Abrir menú'
 - tapOn: 'Lista'
 - assertVisible: '100\.00€'
 - assertVisible: '10\.25€'

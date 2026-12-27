@@ -32,6 +32,8 @@ export default function NoteInput({ note, onChangeNote }) {
         onRequestClose={() => setShowModal(false)}
       >
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cerrar"
           style={styles.backdrop}
           onPress={() => setShowModal(false)}
         />
@@ -39,6 +41,7 @@ export default function NoteInput({ note, onChangeNote }) {
           <Text style={styles.modalTitle}>Escribe una nota</Text>
           <TextInput
             style={styles.input}
+            name="Notas"
             placeholder="Notas"
             placeholderTextColor={COLORS.textMuted}
             onChangeText={onChangeNote}
@@ -47,6 +50,7 @@ export default function NoteInput({ note, onChangeNote }) {
             value={note}
           />
           <Pressable
+            accessibilityRole="button"
             style={styles.closeButton}
             onPress={() => setShowModal(false)}
           >

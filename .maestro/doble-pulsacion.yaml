@@ -32,7 +32,7 @@ name: Doble pulsación
 - tapOn: 'OK'
 - assertVisible: 'TOTAL:'
 
-# Una categoría nueva, y después eliminarla.
+# Una categoría nueva, con su color y su icono, y después eliminarla.
 - back
 # El primero es el título de la sección.
 - tapOn:
@@ -42,6 +42,14 @@ name: Doble pulsación
 - tapOn: 'Ingresa el nombre de la categoría'
 - inputText: 'Viajes'
 - hideKeyboard
+- tapOn: 'Verde'
+- assertVisible:
+    text: 'Verde'
+    checked: true
+- tapOn: 'Coche'
+- assertVisible:
+    text: 'Coche'
+    checked: true
 - doubleTapOn: 'Guardar categoría'
 - assertVisible: 'Categoría creada correctamente'
 - tapOn: 'OK'
@@ -60,7 +68,7 @@ name: Doble pulsación
 # Lo guardado es un solo ajuste.
 - runFlow: comun/reabrir.yaml
 - assertVisible: '150\.00€'
-- tapOn: 'Show navigation menu'
+- tapOn: 'Abrir menú'
 - tapOn: 'Lista'
 - assertVisible: '150\.00€'
 - takeScreenshot: un-solo-ajuste

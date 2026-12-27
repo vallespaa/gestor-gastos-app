@@ -26,7 +26,7 @@ name: Elegir la fecha en el calendario
 - assertVisible: '-9\.00€'
 # No es de este mes.
 - assertVisible: 'No hay datos para mostrar\.'
-- tapOn: 'Show navigation menu'
+- tapOn: 'Abrir menú'
 - tapOn: 'Lista'
 - assertVisible: '.*, 15 de .* de .*'
 
@@ -66,7 +66,7 @@ name: Elegir la fecha en el calendario
     timeout: 15000
 - runFlow: comun/reabrir.yaml
 - assertVisible: '-20\.75€'
-- tapOn: 'Show navigation menu'
+- tapOn: 'Abrir menú'
 - tapOn: 'Lista'
 - assertVisible: '.*, 10 de .* de .*'
 - assertNotVisible: '.*, 15 de .* de .*'

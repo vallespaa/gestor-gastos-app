@@ -13,9 +13,14 @@ export default function CategoryPicker({
 }) {
   const COLORS = useColors();
   const styles = useStyles();
+  const selectedName = categories.find(
+    ({ id }) => id === selectedCategory,
+  )?.name;
   return (
     <View style={styles.pickerContainer}>
       <Picker
+        // Con lo elegido, como en AccountPicker
+        accessibilityLabel={`Categoría: ${selectedName ?? 'sin elegir'}`}
         selectedValue={selectedCategory}
         onValueChange={(itemValue) => onCategoryChange(itemValue)}
         style={styles.picker}
