@@ -45,6 +45,15 @@ name: Elegir la fecha en el calendario
 - assertVisible: 'ACTUALIZAR TRANSACCIÓN'
 - assertVisible: '20,75'
 - tapOn: 'Fecha: .*'
+- assertVisible: 'Mes anterior'
+# Arriba del fondo: su centro queda debajo del calendario.
+- tapOn:
+    text: 'Cerrar calendario'
+    point: '50%,5%'
+- assertNotVisible: 'Mes anterior'
+- assertVisible: 'ACTUALIZAR TRANSACCIÓN'
+- assertVisible: '20,75'
+- tapOn: 'Fecha: .*'
 - tapOn: 'Mes anterior'
 - tapOn: 'Año anterior'
 - tapOn: '(?!Fecha)[^,]+, 10 de .*'

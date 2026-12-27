@@ -28,7 +28,7 @@ Qué se puede hacer con una transacción, una transferencia o un ajuste ya guard
   **Por qué:** así se distinguen también sin ver los colores.
 - Tocar un día lo elige y cierra el calendario. «Hoy» hace lo mismo con el día de hoy.
 - «Atrás» o tocar fuera cierra solo el calendario, sin cambiar la fecha. Un detalle abierto debajo sigue abierto, con lo escrito.
-- Elegir un día conserva la hora. Si ese día no tiene esa hora, porque se adelanta el reloj, queda una hora más tarde.
+- Elegir un día conserva la hora. Si ese día no tiene esa hora, porque se adelanta el reloj, queda una hora más tarde, o una hora antes si más tarde ya fuera el día siguiente.
   **Por qué:** la hora ordena los movimientos de un mismo día, y el día guardado tiene que ser siempre el elegido.
 - Elegir el día que ya tenía, también con «Hoy», no cambia nada.
 

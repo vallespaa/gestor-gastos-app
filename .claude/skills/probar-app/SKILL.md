@@ -37,7 +37,7 @@ Do not run Jest, `npm run check` or `git push` (which runs it) while the emulato
 | `borrar-cuenta` | An account is deleted with its movements, keeping the balance of the others, or after moving them; back cancels, and both survive a restart |
 | `doble-pulsacion` | Double taps on save and delete in an account and a category do it once, and cancelling the question unlocks the form. The second tap arrives after the button is disabled, so the instant lock is only proved in `pressTwice.test.js` |
 | `importes` | A balance typed as `1.234,56` is saved as such, and `1.234` shows the native alert and stores nothing |
-| `fecha` | An expense added with the day 15 of last year, and moved to another day from its detail: back closes only the calendar and keeps what was typed, and both days survive a restart |
+| `fecha` | An expense added with the day 15 of last year, and moved to another day from its detail: back or a touch outside closes only the calendar and keeps what was typed, and both days survive a restart |
 | `filtro` | Swiping the chips does not open the drawer; the filter resets on restart |
 
 ## Which flows to run

@@ -1,4 +1,4 @@
-import { isSameDay } from 'date-fns';
+import { isSameDay, subHours } from 'date-fns';
 
 // A mediodía: a medianoche hay zonas donde el cambio de hora se salta la hora.
 const dayAt = (year, month, day) => new Date(year, month, day, 12);
@@ -25,13 +25,16 @@ export const getMonthWeeks = (date) => {
 };
 
 // La fecha con otro día y su misma hora. Si esa hora no existe ese día, queda
-// una hora más tarde. El día que ya tenía la deja igual: calcularla otra vez la
-// movería una hora si es la segunda de las que se repiten en octubre.
+// una hora más tarde, o antes si más tarde ya es el día siguiente. El día que
+// ya tenía la deja igual: calcularla otra vez la movería una hora si es la
+// segunda de las que se repiten en octubre.
 export const pickDay = (date, day) => {
   if (isSameDay(date, day)) return date;
 
   // Los tres a la vez: uno a uno, un 31 o un 29 de febrero saltaría de mes.
   const picked = new Date(date);
   picked.setFullYear(day.getFullYear(), day.getMonth(), day.getDate());
-  return picked;
+
+  // En Groenlandia el reloj se adelanta a las 23:00.
+  return isSameDay(picked, day) ? picked : subHours(picked, 1);
 };

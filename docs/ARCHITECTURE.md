@@ -21,7 +21,7 @@ ui/ (screens, components, hooks)
 - `app/application/` — `createX`, `getAllX`, `updateX`, `deleteX`, one per file. Transfers are grouped in `TransferUseCases.js`.
 - `shared/context/` — `FinancialContext` (transactions, transfers, adjustments, balances), `AccountsContext`, `CategoriesContext`. `useStoredList` is the list and load status they share.
 - `shared/styles/global.js` — design tokens. `shared/constants/constants.js` — category icons (Ionicons) and color palette.
-- `shared/utils/calendar.js` — the weeks of a month, and changing the day of a date without its time. Tested in two time zones (`__tests__/helpers/calendarCases.js`).
+- `shared/utils/calendar.js` — the weeks of a month, and changing the day of a date without its time. Tested in three time zones (`__tests__/helpers/calendarCases.js`).
 - `ui/navigation/` — `RootNavigator` (native stack) containing `DrawerNavigator` (initial route `Mes`, settings at the bottom).
 - `ui/features/<feature>/` — screens plus their own `components/`, `hooks/`, `utils/`.
 - `ui/components/`, `ui/hooks/` — shared UI pieces. `useSaveMovement` saves transactions, transfers and adjustments: optional question first, warnings and no double save. `DateSelector` opens `CalendarModal`, which uses the `Modal` of React Native because it also opens over a detail. `useFormLock` is the lock that saving and deleting share in the account and category forms.
