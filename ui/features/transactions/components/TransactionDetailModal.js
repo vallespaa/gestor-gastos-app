@@ -2,10 +2,10 @@ import { useState, useEffect } from 'react';
 import { useFinancial } from '../../../../shared/context/FinancialContext';
 import { useCategories } from '../../../../shared/context/CategoriesContext';
 import { useAccounts } from '../../../../shared/context/AccountsContext';
-import { TextInput } from 'react-native';
+import TextInput from '../../../components/ThemedTextInput';
 import { useMovementDetail } from '../hooks/useMovementDetail';
 import { toAmountText } from '../utils/movementFields';
-import MovementDetailModal, { detailStyles } from './MovementDetailModal';
+import MovementDetailModal, { useDetailStyles } from './MovementDetailModal';
 import CategoryPicker from '../../../components/CategoryPicker';
 import AccountPicker from '../../../components/AccountPicker';
 import DateSelector from '../../../components/DateSelector';
@@ -16,6 +16,7 @@ export default function TransactionDetailModal({
   onClose,
   transaction,
 }) {
+  const detailStyles = useDetailStyles();
   const { editTransaction, removeTransaction } = useFinancial();
   const { getCategories, getCategoryById } = useCategories();
   const { accounts, getAccountById } = useAccounts();

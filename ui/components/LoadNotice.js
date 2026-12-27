@@ -1,11 +1,8 @@
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Pressable } from 'react-native';
+import Text from './ThemedText';
 import { LOAD_STATUS } from '../../shared/context/useStoredList';
-import {
-  COLORS,
-  FONT_SIZES,
-  SPACING,
-  BORDER_RADIUS,
-} from '../../shared/styles/global';
+import { createThemedStyles } from '../../shared/context/ThemeContext';
+import { FONT_SIZES, SPACING, BORDER_RADIUS } from '../../shared/styles/global';
 
 // Aviso para una pantalla cuyos datos no han cargado o no se han podido leer.
 // `compact` lo pone en una fila, para donde falta altura.
@@ -15,6 +12,7 @@ export default function LoadNotice({
   loadingText = 'Cargando…',
   errorText = 'No se han podido cargar los datos.',
 }) {
+  const styles = useStyles();
   if (load.status === LOAD_STATUS.READY) return null;
 
   if (load.status === LOAD_STATUS.LOADING) {
@@ -44,7 +42,7 @@ export default function LoadNotice({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   container: {
     alignItems: 'center',
     padding: SPACING.md,
@@ -59,7 +57,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: FONT_SIZES.md,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
     textAlign: 'center',
   },
   button: {
@@ -69,11 +67,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
   },
   buttonText: {
-    color: COLORS.white,
+    color: COLORS.onFill,
     fontSize: FONT_SIZES.md,
     fontWeight: 'bold',
   },
   pressed: {
     opacity: 0.7,
   },
-});
+}));

@@ -1,7 +1,9 @@
 import { useCategories } from '../../../../shared/context/CategoriesContext';
-import { COLORS, FONT_SIZES } from '../../../../shared/styles/global';
+import { useColors } from '../../../../shared/context/ThemeContext';
+import { FONT_SIZES } from '../../../../shared/styles/global';
 
 export const useExpenseSummary = (expenses) => {
+  const COLORS = useColors();
   const { getCategoryById } = useCategories();
 
   let total = 0;
@@ -22,7 +24,7 @@ export const useExpenseSummary = (expenses) => {
       categorySummary.set(categoryKey, {
         name: category?.name || 'Sin categoría',
         amount: amount,
-        color: category?.color || COLORS.gray,
+        color: category?.color || COLORS.neutral,
       });
     }
   });
@@ -30,7 +32,7 @@ export const useExpenseSummary = (expenses) => {
   const categories = Array.from(categorySummary.values())
     .map((categoryData) => ({
       ...categoryData,
-      legendFontColor: COLORS.gray,
+      legendFontColor: COLORS.textMuted,
       legendFontSize: FONT_SIZES.sm,
     }))
     .sort((a, b) => b.amount - a.amount);

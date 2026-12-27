@@ -1,15 +1,22 @@
 import { useState, useLayoutEffect } from 'react';
 import { useCategories } from '../../../shared/context/CategoriesContext';
 import { LOAD_STATUS } from '../../../shared/context/useStoredList';
-import { Text, FlatList, StyleSheet, Pressable } from 'react-native';
+import { FlatList, Pressable } from 'react-native';
+import Text from '../../components/ThemedText';
 import ThemedView from '../../components/ThemedView';
 import LoadNotice from '../../components/LoadNotice';
 import TabSelector from '../../components/TabSelector';
 import CategoryCard from './components/CategoryCard';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, FONT_SIZES, SPACING } from '../../../shared/styles/global';
+import {
+  createThemedStyles,
+  useColors,
+} from '../../../shared/context/ThemeContext';
+import { FONT_SIZES, SPACING } from '../../../shared/styles/global';
 
 export default function CategoriesScreen({ navigation }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const [tab, setTab] = useState('GASTOS');
   const load = useCategories();
 
@@ -27,11 +34,11 @@ export default function CategoriesScreen({ navigation }) {
           accessibilityLabel="Nueva categoría"
           onPress={() => navigation.navigate('CategoryForm')}
         >
-          <Ionicons name="add" size={24} color={COLORS.black} />
+          <Ionicons name="add" size={24} color={COLORS.text} />
         </Pressable>
       ),
     });
-  }, [navigation]);
+  }, [navigation, COLORS]);
 
   return (
     <ThemedView>
@@ -64,7 +71,7 @@ export default function CategoriesScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   list: {
     paddingVertical: SPACING.md,
     paddingHorizontal: SPACING.sm,
@@ -74,8 +81,8 @@ const styles = StyleSheet.create({
     marginTop: SPACING.lg,
     marginBottom: SPACING.xl,
     textAlign: 'center',
-    color: COLORS.gray,
+    color: COLORS.textMuted,
     fontWeight: '600',
     fontSize: FONT_SIZES.sm,
   },
-});
+}));

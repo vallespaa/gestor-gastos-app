@@ -1,7 +1,8 @@
-import { ScrollView, Text, StyleSheet, Pressable } from 'react-native';
+import { ScrollView, Pressable } from 'react-native';
+import Text from '../../../components/ThemedText';
 import { TYPE_FILTERS } from '../utils/buildSections';
+import { createThemedStyles } from '../../../../shared/context/ThemeContext';
 import {
-  COLORS,
   SPACING,
   BORDER_RADIUS,
   FONT_SIZES,
@@ -16,6 +17,7 @@ const FILTERS = [
 ];
 
 export default function TypeFilterChips({ filter, setFilter }) {
+  const styles = useStyles();
   return (
     <ScrollView
       horizontal
@@ -46,7 +48,7 @@ export default function TypeFilterChips({ filter, setFilter }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   // Sin esto, el ScrollView horizontal ocupa también el alto de la lista
   scroll: {
     flexGrow: 0,
@@ -60,9 +62,9 @@ const styles = StyleSheet.create({
   chip: {
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.md,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.background,
     borderWidth: 1,
-    borderColor: COLORS.lightGray,
+    borderColor: COLORS.border,
     borderRadius: BORDER_RADIUS.lg,
   },
   chipActive: {
@@ -70,14 +72,14 @@ const styles = StyleSheet.create({
     borderColor: COLORS.primary,
   },
   chipText: {
-    color: COLORS.black,
+    color: COLORS.text,
     fontWeight: 'bold',
     fontSize: FONT_SIZES.sm,
   },
   chipTextActive: {
-    color: COLORS.white,
+    color: COLORS.onFill,
   },
   pressed: {
     opacity: 0.5,
   },
-});
+}));

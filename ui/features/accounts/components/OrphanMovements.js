@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import Text from '../../../components/ThemedText';
 import { useAccounts } from '../../../../shared/context/AccountsContext';
+import { createThemedStyles } from '../../../../shared/context/ThemeContext';
 import {
   BORDER_RADIUS,
-  COLORS,
   FONT_SIZES,
   SPACING,
 } from '../../../../shared/styles/global';
@@ -43,6 +44,7 @@ const getTexts = ({
 // Aviso de los movimientos sin cuenta, con lo que hace falta para resolverlos.
 // No aparece si no hay, ni mientras no se sabe.
 export default function OrphanMovements({ navigation }) {
+  const styles = useStyles();
   const { orphans } = useAccounts();
   const { isBusy, panel, startResolution } = useOrphanResolution(navigation);
 
@@ -77,7 +79,7 @@ export default function OrphanMovements({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   notice: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -93,7 +95,7 @@ const styles = StyleSheet.create({
   text: {
     flexShrink: 1,
     fontSize: FONT_SIZES.md,
-    color: COLORS.black,
+    color: COLORS.text,
   },
   button: {
     backgroundColor: COLORS.primary,
@@ -102,11 +104,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
   },
   buttonText: {
-    color: COLORS.white,
+    color: COLORS.onFill,
     fontSize: FONT_SIZES.md,
     fontWeight: 'bold',
   },
   dimmed: {
     opacity: 0.5,
   },
-});
+}));

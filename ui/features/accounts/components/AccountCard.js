@@ -1,6 +1,10 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
+import Text from '../../../components/ThemedText';
 import {
-  COLORS,
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import {
   FONT_SIZES,
   SPACING,
   BORDER_RADIUS,
@@ -8,10 +12,12 @@ import {
 
 // Sin balance (null) mientras faltan datos para calcularlo
 export default function AccountCard({ account, balance, onPress }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const { name } = account;
   const hasBalance = balance !== null;
   const signColor = balance >= 0 ? COLORS.success : COLORS.error;
-  const balanceColor = hasBalance ? signColor : COLORS.gray;
+  const balanceColor = hasBalance ? signColor : COLORS.textMuted;
 
   return (
     <Pressable
@@ -33,9 +39,9 @@ export default function AccountCard({ account, balance, onPress }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   card: {
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: COLORS.card,
     width: '100%',
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.lg,
@@ -55,4 +61,4 @@ const styles = StyleSheet.create({
     opacity: 0.7,
     transform: [{ scale: 0.95 }],
   },
-});
+}));

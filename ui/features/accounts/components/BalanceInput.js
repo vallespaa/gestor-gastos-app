@@ -1,12 +1,20 @@
 import { useCallback } from 'react';
-import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { View } from 'react-native';
+import Text from '../../../components/ThemedText';
+import TextInput from '../../../components/ThemedTextInput';
 import LoadNotice from '../../../components/LoadNotice';
-import { COLORS, FONT_SIZES, SPACING } from '../../../../shared/styles/global';
+import {
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import { FONT_SIZES, SPACING } from '../../../../shared/styles/global';
 
 // `value` es el texto tal como se ha escrito: se lee al guardar, porque a medio
 // escribir no se sabe si un punto separa miles o decimales. Es null, y no se
 // puede editar, mientras no se conoce el balance real.
 export default function BalanceInput({ value, onChangeText, isEditing, load }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const isAvailable = value !== null;
 
   // Si está vacío al perder el foco, establecer como 0. Un 0 sin tocar no está
@@ -33,7 +41,7 @@ export default function BalanceInput({ value, onChangeText, isEditing, load }) {
           onBlur={handleBlur}
           keyboardType="numeric"
           placeholder={isAvailable ? '0.00' : '—'}
-          placeholderTextColor={COLORS.gray}
+          placeholderTextColor={COLORS.textMuted}
         />
       </View>
       {isAvailable ? (
@@ -53,39 +61,39 @@ export default function BalanceInput({ value, onChangeText, isEditing, load }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   container: {
     marginTop: SPACING.md,
   },
   label: {
     fontSize: FONT_SIZES.sm,
     fontWeight: '600',
-    color: COLORS.black,
+    color: COLORS.text,
     marginBottom: SPACING.xs,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.background,
     borderWidth: 1,
-    borderColor: COLORS.lightGray,
+    borderColor: COLORS.border,
     borderRadius: 8,
     paddingHorizontal: SPACING.sm,
   },
   currencySymbol: {
     fontSize: FONT_SIZES.md,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
     marginRight: SPACING.xs,
   },
   input: {
     flex: 1,
     fontSize: FONT_SIZES.md,
-    color: COLORS.black,
+    color: COLORS.text,
     paddingVertical: SPACING.sm,
   },
   helperText: {
     fontSize: FONT_SIZES.xs,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
     marginTop: SPACING.xs,
   },
-});
+}));

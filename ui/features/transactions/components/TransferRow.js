@@ -1,7 +1,11 @@
-import { Pressable, View, Text, StyleSheet } from 'react-native';
+import { Pressable, View } from 'react-native';
+import Text from '../../../components/ThemedText';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  COLORS,
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import {
   FONT_SIZES,
   SPACING,
   BORDER_RADIUS,
@@ -13,30 +17,34 @@ export default function TransferRow({
   toAccount,
   onPress,
 }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   return (
     <Pressable
       onPress={() => onPress(transfer)}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={[styles.iconContainer, { backgroundColor: COLORS.white }]}>
+      <View
+        style={[styles.iconContainer, { backgroundColor: COLORS.background }]}
+      >
         <Ionicons
           name="swap-horizontal-outline"
           size={20}
-          color={COLORS.black}
+          color={COLORS.text}
         />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.subText}>{toAccount?.name ?? 'Sin cuenta'}</Text>
         <Text style={styles.label}>↳ {fromAccount?.name ?? 'Sin cuenta'}</Text>
       </View>
-      <Text style={[styles.amount, { color: COLORS.black }]}>
+      <Text style={[styles.amount, { color: COLORS.text }]}>
         {transfer.amount.toFixed(2)}€
       </Text>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -58,7 +66,7 @@ const styles = StyleSheet.create({
   },
   subText: {
     fontSize: FONT_SIZES.md - 2,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
   },
   amount: {
     fontSize: FONT_SIZES.md,
@@ -67,4 +75,4 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.5,
   },
-});
+}));

@@ -1,15 +1,12 @@
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  Dimensions,
-  Pressable,
-} from 'react-native';
+import { View, ScrollView, Dimensions, Pressable } from 'react-native';
+import Text from '../../../components/ThemedText';
 import Modal from 'react-native-modal';
 import { MaterialIcons } from '@expo/vector-icons';
 import {
-  COLORS,
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import {
   SPACING,
   BORDER_RADIUS,
   FONT_SIZES,
@@ -18,7 +15,7 @@ import {
 const screenHeight = Dimensions.get('window').height;
 
 // La ventana y los botones del detalle de cualquier movimiento. Los campos van
-// dentro, con `detailStyles`.
+// dentro, con `useDetailStyles`.
 export default function MovementDetailModal({
   isVisible,
   onClose,
@@ -29,6 +26,8 @@ export default function MovementDetailModal({
   onDelete,
   children,
 }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   return (
     <Modal
       isVisible={isVisible}
@@ -64,7 +63,7 @@ export default function MovementDetailModal({
             onPress={onDelete}
             disabled={isSaving}
           >
-            <MaterialIcons name="delete" size={24} color={COLORS.white} />
+            <MaterialIcons name="delete" size={24} color={COLORS.onFill} />
           </Pressable>
         </View>
       </View>
@@ -72,10 +71,10 @@ export default function MovementDetailModal({
   );
 }
 
-export const detailStyles = StyleSheet.create({
+export const useDetailStyles = createThemedStyles((COLORS) => ({
   input: {
     borderWidth: 1,
-    borderColor: COLORS.lightGray,
+    borderColor: COLORS.border,
     marginBottom: SPACING.sm,
     padding: SPACING.sm,
     borderRadius: BORDER_RADIUS.md,
@@ -87,11 +86,11 @@ export const detailStyles = StyleSheet.create({
   hint: {
     marginBottom: SPACING.sm,
     fontSize: FONT_SIZES.sm,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
   },
-});
+}));
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   modal: {
     justifyContent: 'flex-end',
     margin: 0,
@@ -102,7 +101,7 @@ const styles = StyleSheet.create({
     minHeight: screenHeight * 0.5,
     maxHeight: '100%',
     padding: SPACING.md,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     borderTopLeftRadius: BORDER_RADIUS.lg,
     borderTopRightRadius: BORDER_RADIUS.lg,
     justifyContent: 'space-between',
@@ -134,7 +133,7 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   updateText: {
-    color: COLORS.white,
+    color: COLORS.onFill,
     fontWeight: 'bold',
     fontSize: 16,
     letterSpacing: 0.5,
@@ -142,10 +141,10 @@ const styles = StyleSheet.create({
   deleteButton: {
     width: 50,
     height: 50,
-    backgroundColor: '#F44336',
+    backgroundColor: COLORS.deleteButton,
     paddingVertical: SPACING.md,
     borderRadius: BORDER_RADIUS.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

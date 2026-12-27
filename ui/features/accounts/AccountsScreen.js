@@ -5,15 +5,22 @@ import {
   LOAD_STATUS,
   combineLoads,
 } from '../../../shared/context/useStoredList';
-import { View, Text, FlatList, StyleSheet, Pressable } from 'react-native';
+import { View, FlatList, Pressable } from 'react-native';
+import Text from '../../components/ThemedText';
 import ThemedView from '../../components/ThemedView';
 import LoadNotice from '../../components/LoadNotice';
 import AccountCard from './components/AccountCard';
 import OrphanMovements from './components/OrphanMovements';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, FONT_SIZES, SPACING } from '../../../shared/styles/global';
+import {
+  createThemedStyles,
+  useColors,
+} from '../../../shared/context/ThemeContext';
+import { FONT_SIZES, SPACING } from '../../../shared/styles/global';
 
 export default function AccountsScreen({ navigation }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const accountsLoad = useAccounts();
   const financial = useFinancial();
   const { accounts } = accountsLoad;
@@ -38,7 +45,7 @@ export default function AccountsScreen({ navigation }) {
             accessibilityLabel="Nueva transferencia"
             onPress={() => navigation.navigate('TransferForm')}
           >
-            <Ionicons name="swap-horizontal" size={22} color={COLORS.black} />
+            <Ionicons name="swap-horizontal" size={22} color={COLORS.text} />
           </Pressable>
 
           <Pressable
@@ -50,12 +57,12 @@ export default function AccountsScreen({ navigation }) {
             accessibilityLabel="Nueva cuenta"
             onPress={() => navigation.navigate('AccountForm')}
           >
-            <Ionicons name="add" size={22} color={COLORS.black} />
+            <Ionicons name="add" size={22} color={COLORS.text} />
           </Pressable>
         </View>
       ),
     });
-  }, [navigation]);
+  }, [navigation, COLORS, styles]);
 
   return (
     <ThemedView>
@@ -90,7 +97,7 @@ export default function AccountsScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   headerButtonsContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -106,12 +113,12 @@ const styles = StyleSheet.create({
     marginVertical: SPACING.xl,
   },
   totalLabel: {
-    color: COLORS.gray,
+    color: COLORS.textMuted,
     fontSize: FONT_SIZES.sm,
     fontWeight: '600',
   },
   totalValue: {
-    color: COLORS.black,
+    color: COLORS.text,
     fontSize: FONT_SIZES.xl,
     fontWeight: 'bold',
     marginLeft: SPACING.xs,
@@ -119,4 +126,4 @@ const styles = StyleSheet.create({
   list: {
     gap: SPACING.md,
   },
-});
+}));

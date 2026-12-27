@@ -1,11 +1,18 @@
 import { useNavigation } from '@react-navigation/native';
-import { View, Text, StyleSheet, Pressable, Linking } from 'react-native';
+import { View, Pressable, Linking } from 'react-native';
+import Text from '../../components/ThemedText';
 import ThemedView from '../../components/ThemedView';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
-import { COLORS, FONT_SIZES, SPACING } from '../../../shared/styles/global';
+import {
+  createThemedStyles,
+  useColors,
+} from '../../../shared/context/ThemeContext';
+import { FONT_SIZES, SPACING } from '../../../shared/styles/global';
 
 export default function SettingsScreen() {
+  const COLORS = useColors();
+  const styles = useStyles();
   const navigation = useNavigation();
 
   const handleFeedback = () => {
@@ -28,7 +35,7 @@ export default function SettingsScreen() {
         <Ionicons
           name="shapes-outline"
           size={24}
-          color={COLORS.black}
+          color={COLORS.text}
           style={styles.icon}
         />
         <Text style={styles.itemText}>Categorías</Text>
@@ -41,7 +48,7 @@ export default function SettingsScreen() {
         <Ionicons
           name="wallet-outline"
           size={24}
-          color={COLORS.black}
+          color={COLORS.text}
           style={styles.icon}
         />
         <Text style={styles.itemText}>Cuentas</Text>
@@ -53,7 +60,7 @@ export default function SettingsScreen() {
         <Ionicons
           name="chatbox-outline"
           size={24}
-          color={COLORS.black}
+          color={COLORS.text}
           style={styles.icon}
         />
         <Text style={styles.itemText}>Enviar Feedback</Text>
@@ -67,9 +74,9 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   sectionTitle: {
-    color: COLORS.gray,
+    color: COLORS.textMuted,
     fontWeight: '600',
     marginTop: SPACING.md,
     marginBottom: SPACING.sm,
@@ -94,6 +101,6 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: FONT_SIZES.sm,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
   },
-});
+}));

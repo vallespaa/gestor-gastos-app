@@ -1,21 +1,14 @@
 import { useState } from 'react';
-import {
-  Pressable,
-  Modal,
-  Text,
-  View,
-  FlatList,
-  StyleSheet,
-} from 'react-native';
+import { Pressable, Modal, View, FlatList } from 'react-native';
+import Text from './ThemedText';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LOAD_STATUS } from '../../shared/context/useStoredList';
 import LoadNotice from './LoadNotice';
 import {
-  COLORS,
-  SPACING,
-  BORDER_RADIUS,
-  FONT_SIZES,
-} from '../../shared/styles/global';
+  createThemedStyles,
+  useColors,
+} from '../../shared/context/ThemeContext';
+import { SPACING, BORDER_RADIUS, FONT_SIZES } from '../../shared/styles/global';
 
 export default function AccountSelector({
   accounts,
@@ -23,6 +16,8 @@ export default function AccountSelector({
   selectedAccount,
   onSelect,
 }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const [showModal, setShowModal] = useState(false);
 
   const handleSelect = (id) => {
@@ -42,7 +37,7 @@ export default function AccountSelector({
       ]}
       onPress={() => handleSelect(item.id)}
     >
-      <MaterialIcons name="credit-card" size={24} color={COLORS.black} />
+      <MaterialIcons name="credit-card" size={24} color={COLORS.text} />
       <Text style={styles.accountName}>{item.name}</Text>
     </Pressable>
   );
@@ -65,7 +60,7 @@ export default function AccountSelector({
         <MaterialIcons
           name="account-balance-wallet"
           size={22}
-          color={COLORS.black}
+          color={COLORS.text}
         />
       </Pressable>
 
@@ -103,7 +98,7 @@ export default function AccountSelector({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   button: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -116,17 +111,17 @@ const styles = StyleSheet.create({
   },
   accountText: {
     fontSize: FONT_SIZES.sm,
-    color: COLORS.black,
+    color: COLORS.text,
     textAlign: 'right',
   },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: COLORS.overlay,
   },
   modalContainer: {
     position: 'absolute',
     width: '100%',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     padding: SPACING.md,
     borderTopLeftRadius: BORDER_RADIUS.lg,
     borderTopRightRadius: BORDER_RADIUS.lg,
@@ -143,7 +138,7 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
   },
   accountSelected: {
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: COLORS.card,
     borderRadius: BORDER_RADIUS.md,
   },
   accountName: { marginLeft: SPACING.md, fontSize: FONT_SIZES.md },
@@ -154,9 +149,9 @@ const styles = StyleSheet.create({
     marginTop: SPACING.md,
   },
   closeButtonText: {
-    color: COLORS.white,
+    color: COLORS.onFill,
     fontSize: FONT_SIZES.md,
     fontWeight: '600',
     textAlign: 'center',
   },
-});
+}));

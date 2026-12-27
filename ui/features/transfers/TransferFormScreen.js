@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { TextInput, Button, StyleSheet } from 'react-native';
+import { Button } from 'react-native';
+import TextInput from '../../components/ThemedTextInput';
 import { useAccounts } from '../../../shared/context/AccountsContext';
 import { useFinancial } from '../../../shared/context/FinancialContext';
 import { LOAD_STATUS } from '../../../shared/context/useStoredList';
@@ -9,9 +10,15 @@ import LoadNotice from '../../components/LoadNotice';
 import AccountPicker from '../../components/AccountPicker';
 import DateSelector from '../../components/DateSelector';
 import { parseAmount } from '../../../shared/utils/calculator';
-import { COLORS, SPACING, BORDER_RADIUS } from '../../../shared/styles/global';
+import {
+  createThemedStyles,
+  useColors,
+} from '../../../shared/context/ThemeContext';
+import { SPACING, BORDER_RADIUS } from '../../../shared/styles/global';
 
 export default function TransferFormScreen({ navigation }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const { addTransfer } = useFinancial();
   const accountsLoad = useAccounts();
   const { accounts, getAccountById } = accountsLoad;
@@ -62,7 +69,7 @@ export default function TransferFormScreen({ navigation }) {
       <TextInput
         style={styles.amountInput}
         placeholder="Cantidad (€)"
-        placeholderTextColor={COLORS.gray}
+        placeholderTextColor={COLORS.textMuted}
         value={amount}
         onChangeText={setAmount}
         keyboardType="numeric"
@@ -95,7 +102,7 @@ export default function TransferFormScreen({ navigation }) {
       <TextInput
         style={styles.noteInput}
         placeholder="Notas"
-        placeholderTextColor={COLORS.gray}
+        placeholderTextColor={COLORS.textMuted}
         value={note}
         onChangeText={setNote}
         multiline
@@ -112,11 +119,11 @@ export default function TransferFormScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   amountInput: {
     height: 48,
     borderWidth: 1,
-    borderColor: COLORS.lightGray,
+    borderColor: COLORS.border,
     marginVertical: SPACING.md,
     padding: SPACING.sm,
     borderRadius: BORDER_RADIUS.md,
@@ -124,9 +131,9 @@ const styles = StyleSheet.create({
   noteInput: {
     height: 48,
     borderWidth: 1,
-    borderColor: COLORS.lightGray,
+    borderColor: COLORS.border,
     marginBottom: SPACING.md,
     padding: SPACING.sm,
     borderRadius: BORDER_RADIUS.md,
   },
-});
+}));

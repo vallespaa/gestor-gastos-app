@@ -1,5 +1,6 @@
-import { View, StyleSheet } from 'react-native';
-import { COLORS, SPACING, BORDER_RADIUS } from '../../shared/styles/global';
+import { View } from 'react-native';
+import { createThemedStyles } from '../../shared/context/ThemeContext';
+import { SPACING, BORDER_RADIUS } from '../../shared/styles/global';
 import DateSelector from './DateSelector';
 import NoteInput from './NoteInput';
 import AccountSelector from './AccountSelector';
@@ -14,6 +15,7 @@ export default function TransactionOptions({
   accounts,
   accountsLoad,
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.container}>
       <View style={styles.left}>
@@ -36,12 +38,12 @@ export default function TransactionOptions({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: COLORS.card,
     marginHorizontal: SPACING.md,
     marginBottom: SPACING.md,
     borderRadius: BORDER_RADIUS.md,
@@ -59,4 +61,4 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'flex-end',
   },
-});
+}));

@@ -1,12 +1,14 @@
-import { View, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
-import { COLORS, SPACING, BORDER_RADIUS } from '../../shared/styles/global';
+import { createThemedStyles } from '../../shared/context/ThemeContext';
+import { SPACING, BORDER_RADIUS } from '../../shared/styles/global';
 
 export default function CategoryPicker({
   categories,
   selectedCategory,
   onCategoryChange,
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.pickerContainer}>
       <Picker
@@ -23,10 +25,10 @@ export default function CategoryPicker({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   pickerContainer: {
     borderWidth: 1,
-    borderColor: COLORS.gray,
+    borderColor: COLORS.borderStrong,
     borderRadius: BORDER_RADIUS.md,
     marginBottom: SPACING.md,
   },
@@ -35,4 +37,4 @@ const styles = StyleSheet.create({
     minHeight: 48,
     width: '100%',
   },
-});
+}));

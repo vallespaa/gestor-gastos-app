@@ -1,20 +1,24 @@
-import { Pressable, View, Text, StyleSheet } from 'react-native';
+import { Pressable, View, StyleSheet } from 'react-native';
+import Text from '../../../components/ThemedText';
 import { Ionicons } from '@expo/vector-icons';
+import { useColors } from '../../../../shared/context/ThemeContext';
 import {
-  COLORS,
   FONT_SIZES,
   SPACING,
   BORDER_RADIUS,
 } from '../../../../shared/styles/global';
 
 export default function AdjustmentRow({ adjustment, account, onPress }) {
+  const COLORS = useColors();
   return (
     <Pressable
       onPress={() => onPress(adjustment)}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={[styles.iconContainer, { backgroundColor: COLORS.white }]}>
-        <Ionicons name="pencil-outline" size={24} color={COLORS.black} />
+      <View
+        style={[styles.iconContainer, { backgroundColor: COLORS.background }]}
+      >
+        <Ionicons name="pencil-outline" size={24} color={COLORS.text} />
       </View>
       <Text style={styles.label}>{account?.name ?? 'Sin cuenta'}</Text>
       <Text

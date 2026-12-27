@@ -6,15 +6,16 @@ import CategoryFormScreen from '../features/categories/CategoryFormScreen';
 import AccountsScreen from '../features/accounts/AccountsScreen';
 import AccountFormScreen from '../features/accounts/AccountFormScreen';
 import TransferFormScreen from '../features/transfers/TransferFormScreen';
-import { COLORS } from '../../shared/styles/global';
+import { useColors } from '../../shared/context/ThemeContext';
 
 const Stack = createNativeStackNavigator();
 
 export default function RootNavigator() {
+  const COLORS = useColors();
   return (
     <Stack.Navigator
       screenOptions={{
-        headerTintColor: COLORS.black,
+        headerTintColor: COLORS.text,
         headerTitleStyle: { fontWeight: 'bold' },
         headerTitleAlign: 'center',
         headerShadowVisible: false,

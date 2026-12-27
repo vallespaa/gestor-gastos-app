@@ -38,7 +38,7 @@ Non-obvious bits:
 ## Gotchas
 - **Excel import/export was removed on purpose** (`xlsx` vulnerability). Don't reinstall `xlsx`; `__tests__/dependencies.test.js` fails if it comes back. `expo-document-picker`, `expo-sharing` and `expo-file-system` remain in `package.json` but are currently unused.
 - Spanish everywhere user-facing, including domain enums (`'INGRESOS'`/`'GASTOS'`). There is no i18n layer; keep new strings in Spanish.
-- Use the tokens in `shared/styles/global.js` (`COLORS`, `SPACING`, …) rather than literals.
+- Use the tokens in `shared/styles/global.js` (`SPACING`, `FONT_SIZES`, …) rather than literals. Colors come from `createThemedStyles` and `useColors`, never from that file directly: see "Colors" in `docs/ARCHITECTURE.md`.
 - `FEEDBACK_EMAIL` comes from `.env` (see `.env.example`) via `app.config.js`.
 - Known bugs and inconsistencies are tracked in @docs/KNOWN_ISSUES.md. Check there before "fixing" something odd, and update it when you fix an entry.
 

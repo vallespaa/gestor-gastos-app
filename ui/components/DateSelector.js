@@ -1,11 +1,18 @@
 import { useState } from 'react';
-import { Pressable, View, Text, StyleSheet } from 'react-native';
+import { Pressable, View } from 'react-native';
+import Text from './ThemedText';
 import { MaterialIcons } from '@expo/vector-icons';
-import { COLORS, FONT_SIZES, SPACING } from '../../shared/styles/global';
+import {
+  createThemedStyles,
+  useColors,
+} from '../../shared/context/ThemeContext';
+import { FONT_SIZES, SPACING } from '../../shared/styles/global';
 import { formatRelativeDate } from '../../shared/utils/dateUtils';
 import CalendarModal from './CalendarModal';
 
 export default function DateSelector({ date, setDate }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const [show, setShow] = useState(false);
 
   const currentDate = date instanceof Date ? date : new Date();
@@ -24,7 +31,7 @@ export default function DateSelector({ date, setDate }) {
         style={({ pressed }) => [styles.option, pressed && styles.pressed]}
         onPress={() => setShow(true)}
       >
-        <MaterialIcons name="edit-calendar" size={24} color={COLORS.black} />
+        <MaterialIcons name="edit-calendar" size={24} color={COLORS.text} />
         <View style={styles.textContainer}>
           <Text style={styles.text} numberOfLines={1} ellipsizeMode="tail">
             {label}
@@ -42,7 +49,7 @@ export default function DateSelector({ date, setDate }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   option: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -57,6 +64,6 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: FONT_SIZES.sm,
-    color: COLORS.black,
+    color: COLORS.text,
   },
-});
+}));

@@ -1,15 +1,17 @@
-import { View, Pressable, StyleSheet } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  COLORS,
-  SPACING,
-  BORDER_RADIUS,
-} from '../../../../shared/styles/global';
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import { SPACING, BORDER_RADIUS } from '../../../../shared/styles/global';
 
 const ITEM_SIZE = 48;
 const ITEM_MARGIN = SPACING.xs;
 
 export default function IconSelector({ selectedIcon, onIconSelect, icons }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   return (
     <View style={[styles.iconList]}>
       {icons.map((icon) => (
@@ -24,7 +26,7 @@ export default function IconSelector({ selectedIcon, onIconSelect, icons }) {
           <Ionicons
             name={icon}
             size={24}
-            color={selectedIcon === icon ? COLORS.white : COLORS.gray}
+            color={selectedIcon === icon ? COLORS.onFill : COLORS.textMuted}
           />
         </Pressable>
       ))}
@@ -32,7 +34,7 @@ export default function IconSelector({ selectedIcon, onIconSelect, icons }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   iconList: {
     justifyContent: 'center',
     paddingVertical: SPACING.sm,
@@ -48,9 +50,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     margin: ITEM_MARGIN,
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: COLORS.card,
   },
   selectedIconItem: {
-    backgroundColor: COLORS.gray,
+    backgroundColor: COLORS.neutral,
   },
-});
+}));

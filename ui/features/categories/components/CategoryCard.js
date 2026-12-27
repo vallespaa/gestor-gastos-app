@@ -1,13 +1,19 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
+import Text from '../../../components/ThemedText';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  COLORS,
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import {
   FONT_SIZES,
   SPACING,
   BORDER_RADIUS,
 } from '../../../../shared/styles/global';
 
 export default function CategoryCard({ category, onPress }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const { name, color, icon } = category;
 
   return (
@@ -17,7 +23,7 @@ export default function CategoryCard({ category, onPress }) {
     >
       <View style={styles.card}>
         <View style={[styles.iconContainer, { backgroundColor: color }]}>
-          <Ionicons name={icon} size={48} color="white" />
+          <Ionicons name={icon} size={48} color={COLORS.onCategory} />
         </View>
         <Text style={styles.title} numberOfLines={1} ellipsizeMode="tail">
           {name || 'Nombre de categoría'}
@@ -27,9 +33,9 @@ export default function CategoryCard({ category, onPress }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   card: {
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: COLORS.card,
     width: 96,
     height: 120,
     borderRadius: BORDER_RADIUS.lg,
@@ -46,7 +52,7 @@ const styles = StyleSheet.create({
   },
   title: {
     maxWidth: '100%',
-    color: COLORS.black,
+    color: COLORS.text,
     fontWeight: '500',
     fontSize: FONT_SIZES.sm,
     lineHeight: 16,
@@ -57,4 +63,4 @@ const styles = StyleSheet.create({
     opacity: 0.7,
     transform: [{ scale: 0.95 }],
   },
-});
+}));

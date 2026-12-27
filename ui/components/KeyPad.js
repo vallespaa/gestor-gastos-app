@@ -1,10 +1,7 @@
-import { View, Text, Pressable, StyleSheet } from 'react-native';
-import {
-  COLORS,
-  FONT_SIZES,
-  SPACING,
-  BORDER_RADIUS,
-} from '../../shared/styles/global';
+import { View, Pressable } from 'react-native';
+import Text from './ThemedText';
+import { createThemedStyles } from '../../shared/context/ThemeContext';
+import { FONT_SIZES, SPACING, BORDER_RADIUS } from '../../shared/styles/global';
 
 // Nombres para el lector de pantalla de las teclas que son símbolos
 const KEY_LABELS = {
@@ -17,6 +14,7 @@ const KEY_LABELS = {
 };
 
 export default function KeyPad({ onKeyPress }) {
+  const styles = useStyles();
   const keys = [
     ['7', '8', '9', '/'],
     ['4', '5', '6', '*'],
@@ -51,9 +49,9 @@ export default function KeyPad({ onKeyPress }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   container: {
-    backgroundColor: 'hsl(220, 13%, 95%)',
+    backgroundColor: COLORS.keypad,
     paddingBottom: SPACING.md,
     borderTopLeftRadius: BORDER_RADIUS.md,
     borderTopRightRadius: BORDER_RADIUS.md,
@@ -69,7 +67,7 @@ const styles = StyleSheet.create({
   key: {
     flex: 1,
     aspectRatio: 1,
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: COLORS.card,
     padding: SPACING.md,
     borderRadius: BORDER_RADIUS.md,
     alignItems: 'center',
@@ -79,4 +77,4 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.xxl,
     fontWeight: 'bold',
   },
-});
+}));

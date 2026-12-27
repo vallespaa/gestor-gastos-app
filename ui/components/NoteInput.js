@@ -1,21 +1,17 @@
 import { useState } from 'react';
-import {
-  Pressable,
-  Modal,
-  TextInput,
-  View,
-  Text,
-  StyleSheet,
-} from 'react-native';
+import { Pressable, Modal, View } from 'react-native';
+import TextInput from './ThemedTextInput';
+import Text from './ThemedText';
 import { MaterialIcons } from '@expo/vector-icons';
 import {
-  COLORS,
-  SPACING,
-  BORDER_RADIUS,
-  FONT_SIZES,
-} from '../../shared/styles/global';
+  createThemedStyles,
+  useColors,
+} from '../../shared/context/ThemeContext';
+import { SPACING, BORDER_RADIUS, FONT_SIZES } from '../../shared/styles/global';
 
 export default function NoteInput({ note, onChangeNote }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const [showModal, setShowModal] = useState(false);
 
   return (
@@ -26,7 +22,7 @@ export default function NoteInput({ note, onChangeNote }) {
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}
         onPress={() => setShowModal(true)}
       >
-        <MaterialIcons name="create" size={24} color={COLORS.black} />
+        <MaterialIcons name="create" size={24} color={COLORS.text} />
       </Pressable>
 
       <Modal
@@ -44,7 +40,7 @@ export default function NoteInput({ note, onChangeNote }) {
           <TextInput
             style={styles.input}
             placeholder="Notas"
-            placeholderTextColor={COLORS.gray}
+            placeholderTextColor={COLORS.textMuted}
             onChangeText={onChangeNote}
             multiline
             textAlignVertical="top"
@@ -64,7 +60,7 @@ export default function NoteInput({ note, onChangeNote }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   button: {
     justifyContent: 'center',
     alignItems: 'center',
@@ -72,12 +68,12 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.5 },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: COLORS.overlay,
   },
   modalContainer: {
     position: 'absolute',
     width: '100%',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     padding: SPACING.md,
     borderTopLeftRadius: BORDER_RADIUS.lg,
     borderTopRightRadius: BORDER_RADIUS.lg,
@@ -89,12 +85,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   input: {
-    color: COLORS.black,
+    color: COLORS.text,
     minHeight: 80,
     maxHeight: 200,
     padding: SPACING.sm,
     borderWidth: 1,
-    borderColor: COLORS.lightGray,
+    borderColor: COLORS.border,
     borderRadius: BORDER_RADIUS.md,
   },
   closeButton: {
@@ -104,9 +100,9 @@ const styles = StyleSheet.create({
     marginTop: SPACING.md,
   },
   closeButtonText: {
-    color: COLORS.white,
+    color: COLORS.onFill,
     fontSize: FONT_SIZES.md,
     fontWeight: '600',
     textAlign: 'center',
   },
-});
+}));

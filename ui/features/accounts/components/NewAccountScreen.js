@@ -1,4 +1,4 @@
-import { Text } from 'react-native';
+import Text from '../../../components/ThemedText';
 import ThemedView from '../../../components/ThemedView';
 
 export default function NewAccountScreen() {

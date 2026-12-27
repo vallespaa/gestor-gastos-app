@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, SPACING } from '../../shared/styles/global';
+import { useColors } from '../../shared/context/ThemeContext';
+import { SPACING } from '../../shared/styles/global';
 
 export default function ThemedView({
   style,
@@ -8,6 +9,7 @@ export default function ThemedView({
   withPadding = true,
   ...props
 }) {
+  const COLORS = useColors();
   const insets = useSafeAreaInsets();
 
   return (
@@ -15,7 +17,7 @@ export default function ThemedView({
       style={[
         {
           flex: 1,
-          backgroundColor: COLORS.white,
+          backgroundColor: COLORS.background,
           paddingBottom: insets.bottom,
           ...(withPadding && { paddingHorizontal: SPACING.md }),
         },

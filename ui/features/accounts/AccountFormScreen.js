@@ -1,4 +1,5 @@
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { View, ScrollView } from 'react-native';
+import Text from '../../components/ThemedText';
 import ThemedView from '../../components/ThemedView';
 import AccountCard from './components/AccountCard';
 import AccountNameInput from './components/AccountNameInput';
@@ -8,9 +9,11 @@ import { useFormLock } from '../../hooks/useFormLock';
 import { useAccountDeletion } from './hooks/useAccountDeletion';
 import { useAccountForm } from './hooks/useAccountForm';
 import { useAccountFormHeader } from './hooks/useAccountFormHeader';
-import { COLORS, FONT_SIZES, SPACING } from '../../../shared/styles/global';
+import { createThemedStyles } from '../../../shared/context/ThemeContext';
+import { FONT_SIZES, SPACING } from '../../../shared/styles/global';
 
 export default function AccountFormScreen({ navigation, route }) {
+  const styles = useStyles();
   const editingAccount = route?.params?.account;
 
   // Guardar y eliminar comparten bloqueo: nunca van a la vez.
@@ -70,7 +73,7 @@ export default function AccountFormScreen({ navigation, route }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   container: {
     paddingVertical: SPACING.md,
   },
@@ -85,7 +88,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: FONT_SIZES.md,
     fontWeight: '600',
-    color: COLORS.black,
+    color: COLORS.text,
     marginBottom: SPACING.sm,
   },
-});
+}));

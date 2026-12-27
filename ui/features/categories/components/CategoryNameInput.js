@@ -1,6 +1,11 @@
-import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { View } from 'react-native';
+import Text from '../../../components/ThemedText';
+import TextInput from '../../../components/ThemedTextInput';
 import {
-  COLORS,
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import {
   FONT_SIZES,
   SPACING,
   BORDER_RADIUS,
@@ -11,6 +16,8 @@ export default function CategoryNameInput({
   onChangeText,
   maxLength = 20,
 }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   return (
     <View>
       <TextInput
@@ -18,7 +25,7 @@ export default function CategoryNameInput({
         value={value}
         onChangeText={onChangeText}
         placeholder="Ingresa el nombre de la categoría"
-        placeholderTextColor={COLORS.gray}
+        placeholderTextColor={COLORS.textMuted}
         maxLength={maxLength}
       />
       <Text style={styles.charCount}>
@@ -28,18 +35,18 @@ export default function CategoryNameInput({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   textInput: {
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: COLORS.card,
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.md,
     fontSize: FONT_SIZES.md,
-    color: COLORS.black,
+    color: COLORS.text,
     marginBottom: SPACING.xs,
   },
   charCount: {
     textAlign: 'right',
     fontSize: FONT_SIZES.sm,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
   },
-});
+}));

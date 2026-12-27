@@ -1,17 +1,14 @@
 import { useState } from 'react';
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Modal, Pressable, ScrollView, View } from 'react-native';
+import Text from '../../../components/ThemedText';
 import { MOVEMENTS } from '../../../../app/application/deleteAccount';
 import { roundAsShown } from '../../../../shared/utils/calculator';
 import {
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import {
   BORDER_RADIUS,
-  COLORS,
   FONT_SIZES,
   SPACING,
 } from '../../../../shared/styles/global';
@@ -23,12 +20,14 @@ export const change = (name, before, after) =>
     ? `${name} sigue en ${euros(after)}.`
     : `${name} pasa de ${euros(before)} a ${euros(after)}.`;
 
-function Button({ label, color = COLORS.primary, onPress, disabled }) {
+function Button({ label, color, onPress, disabled }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   return (
     <Pressable
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: color },
+        { backgroundColor: color ?? COLORS.primary },
         (pressed || disabled) && styles.dimmed,
       ]}
       accessibilityRole="button"
@@ -41,6 +40,7 @@ function Button({ label, color = COLORS.primary, onPress, disabled }) {
 }
 
 function Destination({ account, isSelected, onPress, disabled }) {
+  const styles = useStyles();
   return (
     <Pressable
       style={({ pressed }) => [
@@ -64,6 +64,8 @@ function Destination({ account, isSelected, onPress, disabled }) {
 
 // Lo que se pregunta en `question` y lo que dice cada paso en `texts`.
 function Question({ title, question, texts, isBusy, onConfirm, onCancel }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const { movementCount, total, destinations } = question;
   const [choice, setChoice] = useState(null);
   const [toAccountId, setToAccountId] = useState(null);
@@ -101,7 +103,7 @@ function Question({ title, question, texts, isBusy, onConfirm, onCancel }) {
           )}
           <Button
             label="Borrar los movimientos"
-            color={COLORS.error}
+            color={COLORS.danger}
             onPress={() => setChoice(MOVEMENTS.DELETE)}
             disabled={isBusy}
           />
@@ -157,7 +159,7 @@ function Question({ title, question, texts, isBusy, onConfirm, onCancel }) {
           ))}
           <Button
             label={texts.confirmDelete}
-            color={COLORS.error}
+            color={COLORS.danger}
             onPress={() => onConfirm({ movements: choice })}
             disabled={isBusy}
           />
@@ -166,7 +168,7 @@ function Question({ title, question, texts, isBusy, onConfirm, onCancel }) {
 
       <Button
         label="Cancelar"
-        color={COLORS.gray}
+        color={COLORS.neutral}
         onPress={onCancel}
         disabled={isBusy}
       />
@@ -187,6 +189,7 @@ export default function MovementsPanel({
   onConfirm,
   onCancel,
 }) {
+  const styles = useStyles();
   return (
     <Modal
       visible={question !== null}
@@ -215,18 +218,18 @@ export default function MovementsPanel({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   backdrop: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: COLORS.overlay,
   },
   outside: {
     flex: 1,
   },
   panel: {
     maxHeight: '85%',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     borderTopLeftRadius: BORDER_RADIUS.lg,
     borderTopRightRadius: BORDER_RADIUS.lg,
   },
@@ -240,11 +243,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: FONT_SIZES.lg,
     fontWeight: '600',
-    color: COLORS.black,
+    color: COLORS.text,
   },
   text: {
     fontSize: FONT_SIZES.md,
-    color: COLORS.black,
+    color: COLORS.text,
   },
   warning: {
     color: COLORS.error,
@@ -260,17 +263,17 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     borderRadius: BORDER_RADIUS.md,
     borderWidth: 1,
-    borderColor: COLORS.lightGray,
+    borderColor: COLORS.border,
   },
   destinationSelected: {
-    borderColor: COLORS.primary,
-    backgroundColor: COLORS.lightGray,
+    borderColor: COLORS.accent,
+    backgroundColor: COLORS.card,
   },
   destinationName: {
     flexShrink: 1,
     fontSize: FONT_SIZES.md,
     fontWeight: '600',
-    color: COLORS.black,
+    color: COLORS.text,
   },
   destinationBalance: {
     marginLeft: 'auto',
@@ -280,7 +283,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.md,
   },
   buttonText: {
-    color: COLORS.white,
+    color: COLORS.onFill,
     fontSize: FONT_SIZES.md,
     fontWeight: '600',
     textAlign: 'center',
@@ -288,4 +291,4 @@ const styles = StyleSheet.create({
   dimmed: {
     opacity: 0.5,
   },
-});
+}));

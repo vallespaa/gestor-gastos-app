@@ -1,7 +1,11 @@
-import { Pressable, View, Text, StyleSheet } from 'react-native';
+import { Pressable, View } from 'react-native';
+import Text from '../../../components/ThemedText';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  COLORS,
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import {
   FONT_SIZES,
   SPACING,
   BORDER_RADIUS,
@@ -13,6 +17,8 @@ export default function TransactionRow({
   account,
   onPress,
 }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   return (
     <Pressable
       onPress={() => onPress(transaction)}
@@ -21,13 +27,13 @@ export default function TransactionRow({
       <View
         style={[
           styles.iconContainer,
-          { backgroundColor: category?.color ?? COLORS.gray },
+          { backgroundColor: category?.color ?? COLORS.neutral },
         ]}
       >
         <Ionicons
           name={category?.icon ?? 'help-outline'}
           size={20}
-          color="white"
+          color={COLORS.onCategory}
         />
       </View>
       <View style={styles.texts}>
@@ -50,7 +56,7 @@ export default function TransactionRow({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -74,7 +80,7 @@ const styles = StyleSheet.create({
   },
   subText: {
     fontSize: FONT_SIZES.sm,
-    color: COLORS.gray,
+    color: COLORS.textMuted,
   },
   amount: {
     fontSize: FONT_SIZES.md,
@@ -83,4 +89,4 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.5,
   },
-});
+}));

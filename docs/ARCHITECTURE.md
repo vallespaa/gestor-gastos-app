@@ -20,7 +20,7 @@ ui/ (screens, components, hooks)
 - `app/data/<entity>/` — `*AsyncStorageRepository.js`; accounts and categories also have `Default*`/`Static*` seed data.
 - `app/application/` — `createX`, `getAllX`, `updateX`, `deleteX`, one per file. Transfers are grouped in `TransferUseCases.js`.
 - `shared/context/` — `FinancialContext` (transactions, transfers, adjustments, balances), `AccountsContext`, `CategoriesContext`. `useStoredList` is the list and load status they share.
-- `shared/styles/global.js` — design tokens. `shared/constants/constants.js` — category icons (Ionicons) and color palette.
+- `shared/styles/global.js` — design tokens, with the colors in `LIGHT_COLORS` (see [Colors](#colors)). `shared/constants/constants.js` — category icons (Ionicons) and color palette.
 - `shared/utils/calendar.js` — the weeks of a month, and changing the day of a date without its time. Tested in three time zones (`__tests__/helpers/calendarCases.js`).
 - `ui/navigation/` — `RootNavigator` (native stack) containing `DrawerNavigator` (initial route `Mes`, settings at the bottom).
 - `ui/features/<feature>/` — screens plus their own `components/`, `hooks/`, `utils/`.
@@ -56,11 +56,21 @@ Lists start empty and load later, and a load can fail. An empty list does not me
 - `getOrphanMovements` and `resolveOrphanMovements` do the same for the movements without an account. `orphans` in `AccountsContext` is only for the notice, and is `null` until everything has loaded.
 - `deleteAndReplaceMovements` writes accounts, transactions, transfers and adjustments in a single write, and `replaceMovements` the last three. On Android a failure cannot leave some changed and others not; on iOS and web it could (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
 
+## Colors
+A component gets its colors from `shared/context/ThemeContext.js`, so that they can change while it is open. Without a provider they are the light ones.
+- Styles with colors: `const useStyles = createThemedStyles((COLORS) => ({ … }))` at the end of the file, and `const styles = useStyles();` in the component. They are created once per theme. Without colors, use `StyleSheet.create`.
+- A color outside the styles, such as in an icon: `const COLORS = useColors();`.
+- Pick the name by use, not by how it looks: `background` and `surface` are both white, but one is a screen and the other a window over it. A mistake does not show in the light theme.
+- Use `ThemedText` and `ThemedTextInput` from `ui/components/` instead of `Text` and `TextInput`: they always have a color.
+- A header set with `navigation.setOptions` needs `COLORS` or `styles` in the dependencies of its effect, or it keeps the old colors.
+
+ESLint rejects loose colors, the `Text` of React Native and icons without a color. It misses a color name outside a `…color` property, such as `const c = 'white'`. `__tests__/screenColors.test.js` changes the colors of each screen and window while open: add new ones to it.
+
 ## Adding an entity or feature
 1. Entity in `app/domain/entities/` and abstract repository in `app/domain/repositories/`.
 2. AsyncStorage repository in `app/data/<entity>/`.
 3. One use case per operation in `app/application/`.
 4. Expose it through the matching context, or a new one added in `App.js`.
 5. Screen under `ui/features/<feature>/` with `useXForm` and `useXFormHeader` hooks, then register it in `RootNavigator`.
-6. Style with the tokens in `shared/styles/global.js`; user-facing strings in Spanish.
+6. Style with the tokens in `shared/styles/global.js` and take the colors from the theme ([Colors](#colors)); user-facing strings in Spanish.
 7. Run `npm run lint:fix`, and add a `Changelog:` line to the PR description.

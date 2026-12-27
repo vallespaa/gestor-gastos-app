@@ -4,12 +4,14 @@ import {
   DrawerItemList,
   DrawerItem,
 } from '@react-navigation/drawer';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import Text from '../components/ThemedText';
 import OverviewScreen from '../features/overview/OverviewScreen';
 import TransactionsScreen from '../features/transactions/TransactionsScreen';
 import SettingsScreen from '../features/settings/SettingsScreen.js';
 import { MaterialIcons } from '@expo/vector-icons';
-import { COLORS, FONT_SIZES, SPACING } from '../../shared/styles/global';
+import { useColors } from '../../shared/context/ThemeContext';
+import { FONT_SIZES, SPACING } from '../../shared/styles/global';
 
 const Drawer = createDrawerNavigator();
 
@@ -39,12 +41,13 @@ function CustomDrawerContent(props) {
 }
 
 export default function DrawerNavigator() {
+  const COLORS = useColors();
   return (
     <Drawer.Navigator
       drawerContent={(props) => <CustomDrawerContent {...props} />}
       initialRouteName="Mes"
       screenOptions={{
-        headerTintColor: COLORS.black,
+        headerTintColor: COLORS.text,
         headerTitleStyle: { fontWeight: 'bold' },
         headerTitleAlign: 'center',
         headerShadowVisible: false,

@@ -5,6 +5,7 @@ let mockEffect;
 jest.mock('react', () => ({
   ...jest.requireActual('react'),
   useLayoutEffect: (effect) => (mockEffect = effect),
+  useContext: (context) => context._currentValue,
 }));
 
 const saveButton = (useHeader, isLoading, isEditing = false) => {

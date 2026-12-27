@@ -1,7 +1,8 @@
 import { useLayoutEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, SPACING } from '../../../../shared/styles/global';
+import { useColors } from '../../../../shared/context/ThemeContext';
+import { SPACING } from '../../../../shared/styles/global';
 
 export function useCategoryFormHeader({
   navigation,
@@ -10,12 +11,13 @@ export function useCategoryFormHeader({
   onSave,
   onDelete,
 }) {
+  const COLORS = useColors();
   useLayoutEffect(() => {
     navigation.setOptions({
       headerTitle: isEditing ? 'Editar Categoría' : 'Nueva Categoría',
       headerRight: renderHeaderRight,
     });
-  }, [navigation, isEditing, isLoading, onSave]);
+  }, [navigation, isEditing, isLoading, onSave, COLORS]);
 
   const renderSaveButton = () => (
     <Pressable
@@ -31,7 +33,7 @@ export function useCategoryFormHeader({
       <Ionicons
         name="checkmark-outline"
         size={22}
-        color={isLoading ? COLORS.gray : COLORS.black}
+        color={isLoading ? COLORS.textMuted : COLORS.text}
       />
     </Pressable>
   );
@@ -53,7 +55,7 @@ export function useCategoryFormHeader({
             <Ionicons
               name="trash-outline"
               size={22}
-              color={isLoading ? COLORS.gray : COLORS.error}
+              color={isLoading ? COLORS.textMuted : COLORS.error}
             />
           </Pressable>
 
