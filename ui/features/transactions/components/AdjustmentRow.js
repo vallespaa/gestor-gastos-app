@@ -1,6 +1,7 @@
 import { Pressable, View, StyleSheet } from 'react-native';
 import Text from '../../../components/ThemedText';
 import { Ionicons } from '@expo/vector-icons';
+import { nameAdjustment } from '../utils/movementNames';
 import { useColors } from '../../../../shared/context/ThemeContext';
 import {
   FONT_SIZES,
@@ -12,6 +13,8 @@ export default function AdjustmentRow({ adjustment, account, onPress }) {
   const COLORS = useColors();
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={nameAdjustment(adjustment, account)}
       onPress={() => onPress(adjustment)}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >

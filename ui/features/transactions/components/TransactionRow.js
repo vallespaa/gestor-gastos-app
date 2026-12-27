@@ -1,6 +1,7 @@
 import { Pressable, View } from 'react-native';
 import Text from '../../../components/ThemedText';
 import { Ionicons } from '@expo/vector-icons';
+import { nameTransaction } from '../utils/movementNames';
 import {
   createThemedStyles,
   useColors,
@@ -26,6 +27,8 @@ export default function TransactionRow({
   const color = category?.color ?? COLORS.neutral;
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={nameTransaction(transaction, category, account)}
       onPress={() => onPress(transaction)}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >

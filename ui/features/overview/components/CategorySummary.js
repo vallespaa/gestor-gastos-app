@@ -17,6 +17,12 @@ import {
   BORDER_RADIUS,
 } from '../../../../shared/styles/global';
 
+// Una parte que existe nunca se lee como «0 %».
+const sayPercentage = (percentage) =>
+  percentage > 0 && Math.round(percentage) === 0
+    ? 'menos del 1 %'
+    : `${Math.round(percentage)} %`;
+
 const screenWidth = Dimensions.get('window').width;
 
 export default function CategorySummary({
@@ -78,7 +84,10 @@ export default function CategorySummary({
         </Pressable>
       </View>
       {series.length > 0 ? (
-        <CategoryPie series={series} size={screenWidth - 120} />
+        // Lo que enseña se lee en las filas.
+        <View aria-hidden>
+          <CategoryPie series={series} size={screenWidth - 120} />
+        </View>
       ) : (
         <Text style={styles.noDataText}>No hay datos para mostrar.</Text>
       )}
@@ -88,9 +97,14 @@ export default function CategorySummary({
           const percentage = (cat.amount / total) * 100;
 
           return (
-            <View key={index} style={styles.summaryRow}>
+            <View
+              key={index}
+              accessible
+              accessibilityLabel={`${cat.name}, ${cat.amount.toFixed(2)} €, ${sayPercentage(percentage)}`}
+              style={styles.summaryRow}
+            >
               <Text style={styles.catName}>{cat.name}</Text>
-              <View style={styles.barContainer}>
+              <View style={styles.barContainer} aria-hidden>
                 <View
                   style={[
                     styles.barFill,
@@ -131,26 +145,28 @@ function PeriodTitle({ period, date }) {
   const styles = useStyles();
   if (period === 'DAY') {
     return (
-      <Text style={styles.periodText}>
+      <Text style={styles.periodText} accessibilityLiveRegion="polite">
         {format(date, 'EEEE, dd/MM/y', { locale: es })}
       </Text>
     );
   } else if (period === 'WEEK') {
     const { start, end } = getWeekRange(date);
     return (
-      <Text style={styles.periodText}>
+      <Text style={styles.periodText} accessibilityLiveRegion="polite">
         {format(start, 'dd/MM/y')} - {format(end, 'dd/MM/y')}
       </Text>
     );
   } else if (period === 'MONTH') {
     return (
-      <Text style={styles.periodText}>
+      <Text style={styles.periodText} accessibilityLiveRegion="polite">
         {format(date, 'MMMM y', { locale: es })}
       </Text>
     );
   } else if (period === 'YEAR') {
     return (
-      <Text style={styles.periodText}>{format(date, 'y', { locale: es })}</Text>
+      <Text style={styles.periodText} accessibilityLiveRegion="polite">
+        {format(date, 'y', { locale: es })}
+      </Text>
     );
   }
   return null;

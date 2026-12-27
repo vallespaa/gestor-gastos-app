@@ -1,6 +1,7 @@
 import { Pressable, View } from 'react-native';
 import Text from '../../../components/ThemedText';
 import { Ionicons } from '@expo/vector-icons';
+import { nameTransfer } from '../utils/movementNames';
 import {
   createThemedStyles,
   useColors,
@@ -21,6 +22,8 @@ export default function TransferRow({
   const styles = useStyles();
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={nameTransfer(transfer, fromAccount, toAccount)}
       onPress={() => onPress(transfer)}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
