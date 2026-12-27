@@ -29,6 +29,7 @@ ui/ (screens, components, hooks)
 - `ui/features/transactions/` — the list and one detail per type of movement. `MovementDetailModal` is their window and buttons, and `useMovementDetail` saves, deletes and closes. The rows carry an extra `source`; the use cases drop it by building the entity.
 - `ui/features/overview/` — `useOverviewDate` is the date of each summary, and moves it when the day changes: on focus, on `AppState` changes and with a timer for midnight.
 - `ui/features/accounts/` — `MovementsPanel` and `useMovementsQuestion` ask whether to move or delete some movements, and ask again if the data changed. Deleting an account and resolving the movements without one share them.
+- `ui/features/transactions/utils/movementNames.js` — what a screen reader says for each row of the list.
 - `ui/utils/askToDelete.js` — the native question before deleting; resolves with the first answer only.
 - `docs/behavior/` — what the app does and why, in Spanish, one file per area.
 - `.githooks/pre-push` — runs `npm run check` before each push. `npm ci` sets `core.hooksPath` for the whole repository, worktrees included; a branch without the file pushes with no check.
@@ -70,13 +71,27 @@ A component gets its colors from `shared/context/ThemeContext.js`, so that they 
 - A `Picker` needs `color`, `dropdownIconColor`, and a color and background in each `Picker.Item`.
 - A header set with `navigation.setOptions` needs `COLORS` or `styles` in the dependencies of its effect, or it keeps the old colors.
 
-ESLint rejects loose colors, the palettes in `ui/`, the `Text` of React Native and icons without a color. It misses a color name outside a `…color` property, such as `const c = 'white'`, or inside more than three conditions. `__tests__/screenColors.test.js` changes the colors of each screen and window while open: add new ones to it. `__tests__/navigationColors.test.js` does the same with the real headers and drawer.
+ESLint rejects loose colors, the palettes in `ui/`, the `Text` of React Native and icons without a color. It misses a color name outside a `…color` property, such as `const c = 'white'`, or inside more than three conditions. `__tests__/screenColors.test.js` changes the colors of each screen and window while open: add new ones to `__tests__/helpers/scenes.js`. `__tests__/navigationColors.test.js` does the same with the real headers and drawer.
+
+## Accessible names
+What a screen reader says, in Spanish: [behavior/accesibilidad.md](behavior/accesibilidad.md). For a new control:
+- Everything that can be pressed needs an `accessibilityRole`: `button`, `tab` (with `accessibilityState={{ selected }}`) or `radio` (with `aria-checked`). `Pressable` already says when it is disabled.
+- Give it an `accessibilityLabel` if it has an icon, a symbol or several texts. With only a text, that text is its name.
+- `ThemedTextInput` needs a `name`. TalkBack does not read the label of a field that has text or an example, so the component adds a hint, which it does read.
+- The label of a `Picker` includes what is chosen (`Cuenta: Tarjeta`): with a label, TalkBack does not read what is inside.
+- A row is one piece: `accessible`, or a `Pressable`, with a label. Maestro still finds the texts inside.
+- Write amounts with `sayAmount` (`ui/utils/sayAmount.js`): a reader can skip the minus sign.
+- `aria-hidden` is for what repeats something else, such as an icon beside a text, a chart or a preview. Never for a control.
+- A new category color or icon needs its name in `shared/constants/constants.js`. The names are not stored.
+- React Navigation names its buttons in English: see `DrawerNavigator`. Android names the back arrow, in the language of the phone.
+
+`__tests__/accessibleNames.test.js` opens every screen and window and fails if a control has no name or role, or is hidden. Add new ones to `__tests__/helpers/scenes.js`, which `screenColors.test.js` uses too. `__tests__/navigationColors.test.js` checks the real headers and menu.
 
 ## Adding an entity or feature
 1. Entity in `app/domain/entities/` and abstract repository in `app/domain/repositories/`.
 2. AsyncStorage repository in `app/data/<entity>/`.
 3. One use case per operation in `app/application/`.
 4. Expose it through the matching context, or a new one added in `App.js`.
-5. Screen under `ui/features/<feature>/` with `useXForm` and `useXFormHeader` hooks, then register it in `RootNavigator`.
+5. Screen under `ui/features/<feature>/`, with its [accessible names](#accessible-names) and with `useXForm` and `useXFormHeader` hooks, then register it in `RootNavigator`.
 6. Style with the tokens in `shared/styles/global.js` and take the colors from the theme ([Colors](#colors)); user-facing strings in Spanish.
 7. Run `npm run lint:fix`, and add a `Changelog:` line to the PR description.

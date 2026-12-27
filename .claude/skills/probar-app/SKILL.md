@@ -28,14 +28,14 @@ Do not run Jest, `npm run check` or `git push` (which runs it) while the emulato
 
 | Flow | Checks |
 |---|---|
-| `gasto` | An expense of 12,50 reaches the balance and the account, and survives a restart |
+| `gasto` | An expense of 12,50 reaches the balance, the summary, the list and the account, and survives a restart. Its rows in the list and in the summary have a name for a screen reader |
 | `gasto-invalido` | Saving with no amount shows the native alert and stores nothing |
 | `transferencia` | A transfer of 10,25 moves money and keeps the total |
 | `detalle` | A transaction edited and deleted from its detail, after cancelling once, closes it, and both changes survive a restart |
 | `detalle-transferencia` | A transfer edited (amount and accounts) and deleted from its detail; back closes it without saving. With the keyboard open, one tap deletes or updates, and cancelling the deletion keeps what was typed |
 | `detalle-ajuste` | An adjustment changed to a negative amount and deleted from its detail; 0 shows the native alert |
 | `borrar-cuenta` | An account is deleted with its movements, keeping the balance of the others, or after moving them; back cancels, and both survive a restart |
-| `doble-pulsacion` | Double taps on save and delete in an account and a category do it once, and cancelling the question unlocks the form. The second tap arrives after the button is disabled, so the instant lock is only proved in `pressTwice.test.js` |
+| `doble-pulsacion` | A color and an icon chosen by their names. Double taps on save and delete in an account and a category do it once, and cancelling the question unlocks the form. The second tap arrives after the button is disabled, so the instant lock is only proved in `pressTwice.test.js` |
 | `importes` | A balance typed as `1.234,56` is saved as such, and `1.234` shows the native alert and stores nothing |
 | `fecha` | An expense added with the day 15 of last year, and moved to another day from its detail: back or a touch outside closes only the calendar and keeps what was typed, and both days survive a restart |
 | `tema` | «Oscuro» stays chosen in Ajustes after a restart, whatever the theme of the emulator. It does not check any color |
@@ -47,12 +47,12 @@ Commit first: the command below does not see uncommitted or new files, and the f
 
 | Changed file | Flows | Not in any flow |
 |---|---|---|
-| `ui/features/overview/`, except `FloatingAddButton.js` | `gasto`, `gasto-invalido` | Any period but `Mes`, changing the date, income, chart, and the amount and percentage bar of each category |
+| `ui/features/overview/`, except `FloatingAddButton.js` | `gasto`, `gasto-invalido` | Any period but `Mes`, changing the date, income, the chart and the percentage bar of each category |
 | `ui/features/add/` | `gasto`, `gasto-invalido`, `fecha` | Income, note, operations on the keypad |
-| `ui/features/transactions/` | `detalle`, `detalle-transferencia`, `detalle-ajuste`, `filtro`, `borrar-cuenta`, `fecha` | Amount in the row of a transaction, date in the detail of a transfer or an adjustment, note in any detail, category of a transaction, account of a transaction or an adjustment, adding from `Lista`, movements without an account or category |
+| `ui/features/transactions/` | `gasto`, `detalle`, `detalle-transferencia`, `detalle-ajuste`, `filtro`, `borrar-cuenta`, `fecha` | Date in the detail of a transfer or an adjustment, note in any detail, category of a transaction, account of a transaction or an adjustment, adding from `Lista`, movements without an account or category |
 | `ui/features/accounts/` | `borrar-cuenta`, `doble-pulsacion`, `importes`, `transferencia` | A `TOTAL:` other than 0, renaming an account, repeated or empty name, movements without an account |
 | `ui/features/transfers/` | `transferencia` | Date, note, warnings |
-| `ui/features/categories/` | `doble-pulsacion` | Editing, color, icon, income, deleting one in use |
+| `ui/features/categories/` | `doble-pulsacion` | Editing, saving the color and the icon, income, deleting one in use |
 | `ui/features/settings/` | `doble-pulsacion`, `tema` | Sending feedback, version |
 | The theme: `shared/context/ThemeContext.js`, `app/domain/theme.js`, `app/application/getTheme.js` and `updateTheme.js` | `tema`, and those of the common row | Every color, following the phone, a failed save |
 | `.maestro/<flow>.yaml`, new or changed | That flow | |
