@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { TextInput } from 'react-native';
+import TextInput from '../../../components/ThemedTextInput';
 import { useFinancial } from '../../../../shared/context/FinancialContext';
 import { useAccounts } from '../../../../shared/context/AccountsContext';
 import { parseAmount } from '../../../../shared/utils/calculator';

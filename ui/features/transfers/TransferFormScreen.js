@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { TextInput, Button } from 'react-native';
+import { Button } from 'react-native';
+import TextInput from '../../components/ThemedTextInput';
 import { useAccounts } from '../../../shared/context/AccountsContext';
 import { useFinancial } from '../../../shared/context/FinancialContext';
 import { LOAD_STATUS } from '../../../shared/context/useStoredList';

@@ -1,4 +1,5 @@
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import Text from './ThemedText';
 import { createThemedStyles } from '../../shared/context/ThemeContext';
 import { SPACING, FONT_SIZES } from '../../shared/styles/global';
 

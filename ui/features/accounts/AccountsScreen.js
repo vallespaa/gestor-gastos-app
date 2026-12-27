@@ -5,7 +5,8 @@ import {
   LOAD_STATUS,
   combineLoads,
 } from '../../../shared/context/useStoredList';
-import { View, Text, FlatList, Pressable } from 'react-native';
+import { View, FlatList, Pressable } from 'react-native';
+import Text from '../../components/ThemedText';
 import ThemedView from '../../components/ThemedView';
 import LoadNotice from '../../components/LoadNotice';
 import AccountCard from './components/AccountCard';

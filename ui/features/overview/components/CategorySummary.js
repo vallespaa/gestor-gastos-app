@@ -1,7 +1,8 @@
 import { useFilteredTransactions } from '../../../hooks/useFilteredTransactions';
 import { useExpenseSummary } from '../hooks/useExpenseSummary';
 import PieChart from 'react-native-pie-chart';
-import { View, Text, Dimensions, Pressable } from 'react-native';
+import { View, Dimensions, Pressable } from 'react-native';
+import Text from '../../../components/ThemedText';
 import { format, addDays, addWeeks, addMonths, addYears } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { getWeekRange } from '../../../../shared/utils/dateUtils';

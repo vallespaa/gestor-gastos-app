@@ -1,7 +1,8 @@
 import { useState, useLayoutEffect } from 'react';
 import { useCategories } from '../../../shared/context/CategoriesContext';
 import { LOAD_STATUS } from '../../../shared/context/useStoredList';
-import { Text, FlatList, Pressable } from 'react-native';
+import { FlatList, Pressable } from 'react-native';
+import Text from '../../components/ThemedText';
 import ThemedView from '../../components/ThemedView';
 import LoadNotice from '../../components/LoadNotice';
 import TabSelector from '../../components/TabSelector';

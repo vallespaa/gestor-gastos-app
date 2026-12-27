@@ -1,5 +1,7 @@
 import { useCallback } from 'react';
-import { View, Text, TextInput } from 'react-native';
+import { View } from 'react-native';
+import Text from '../../../components/ThemedText';
+import TextInput from '../../../components/ThemedTextInput';
 import LoadNotice from '../../../components/LoadNotice';
 import {
   createThemedStyles,

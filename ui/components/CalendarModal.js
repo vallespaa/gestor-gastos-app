@@ -1,12 +1,6 @@
 import { useState } from 'react';
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Text from './ThemedText';
 import { MaterialIcons } from '@expo/vector-icons';
 import { addMonths, addYears, isSameDay } from 'date-fns';
 import {

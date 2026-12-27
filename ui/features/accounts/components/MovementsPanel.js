@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, View } from 'react-native';
+import Text from '../../../components/ThemedText';
 import { MOVEMENTS } from '../../../../app/application/deleteAccount';
 import { roundAsShown } from '../../../../shared/utils/calculator';
 import {

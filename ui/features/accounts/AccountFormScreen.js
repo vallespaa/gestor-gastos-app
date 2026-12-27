@@ -1,4 +1,5 @@
-import { View, Text, ScrollView } from 'react-native';
+import { View, ScrollView } from 'react-native';
+import Text from '../../components/ThemedText';
 import ThemedView from '../../components/ThemedView';
 import AccountCard from './components/AccountCard';
 import AccountNameInput from './components/AccountNameInput';

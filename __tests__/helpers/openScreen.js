@@ -4,6 +4,8 @@ import { act, create } from 'react-test-renderer';
 import { AccountsProvider } from '../../shared/context/AccountsContext';
 import { CategoriesProvider } from '../../shared/context/CategoriesContext';
 import { FinancialProvider } from '../../shared/context/FinancialContext';
+import { ThemeContext } from '../../shared/context/ThemeContext';
+import { LIGHT_COLORS } from '../../shared/styles/global';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -59,6 +61,13 @@ function Host({ Screen, params, nav }) {
   );
 }
 
+// Around everything, so that the theme can change with the screens open.
+function Theme({ control, children }) {
+  const [colors, setColors] = useState(LIGHT_COLORS);
+  control.setColors = setColors;
+  return <ThemeContext value={colors}>{children}</ThemeContext>;
+}
+
 const textOf = (node) => {
   if (node === null) return '';
   if (typeof node === 'string') return node;
@@ -94,19 +103,22 @@ export const closeScreens = async () => {
 export const openScreen = async (Screen, params, ...others) => {
   const goBack = jest.fn();
   const navs = [Screen, ...others].map(() => createNavigation(goBack));
+  const theme = {};
   let renderer;
   await act(async () => {
     renderer = create(
-      <FinancialProvider>
-        <AccountsProvider>
-          <CategoriesProvider>
-            <Host Screen={Screen} params={params} nav={navs[0]} />
-            {others.map((Other, i) => (
-              <Host key={i} Screen={Other} params={{}} nav={navs[i + 1]} />
-            ))}
-          </CategoriesProvider>
-        </AccountsProvider>
-      </FinancialProvider>,
+      <Theme control={theme}>
+        <FinancialProvider>
+          <AccountsProvider>
+            <CategoriesProvider>
+              <Host Screen={Screen} params={params} nav={navs[0]} />
+              {others.map((Other, i) => (
+                <Host key={i} Screen={Other} params={{}} nav={navs[i + 1]} />
+              ))}
+            </CategoriesProvider>
+          </AccountsProvider>
+        </FinancialProvider>
+      </Theme>,
     );
   });
   opened.push(renderer);
@@ -144,6 +156,8 @@ export const openScreen = async (Screen, params, ...others) => {
     focusOnly: (index) =>
       act(async () => navs.forEach((nav, i) => nav.setFocused(i === index))),
     root: renderer.root,
+    toJSON: () => renderer.toJSON(),
+    setColors: (colors) => act(async () => theme.setColors(colors)),
     texts: () => textsIn(renderer.toJSON()),
     input,
     has: (label) => Boolean(find(label)),

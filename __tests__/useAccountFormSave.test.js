@@ -1,4 +1,4 @@
-import { Alert, TextInput } from 'react-native';
+import { Alert } from 'react-native';
 import { createAccount } from '../app/application/createAccount';
 import { createAdjustment } from '../app/application/createAdjustment';
 import { updateAccount } from '../app/application/updateAccount';
@@ -7,6 +7,7 @@ import { useAccounts } from '../shared/context/AccountsContext';
 import { useFinancial } from '../shared/context/FinancialContext';
 import BalanceInput from '../ui/features/accounts/components/BalanceInput';
 import { useAccountForm } from '../ui/features/accounts/hooks/useAccountForm';
+import ThemedTextInput from '../ui/components/ThemedTextInput';
 import { useFormLock } from '../ui/hooks/useFormLock';
 import { mountHook } from './helpers/hookState';
 import {
@@ -57,7 +58,7 @@ const blurBalance = () => {
   const { balance, setBalance } = render();
   const findInput = (element) => {
     if (!element?.props) return undefined;
-    if (element.type === TextInput) return element;
+    if (element.type === ThemedTextInput) return element;
     return [element.props.children].flat().map(findInput).find(Boolean);
   };
 

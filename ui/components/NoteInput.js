@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Pressable, Modal, TextInput, View, Text } from 'react-native';
+import { Pressable, Modal, View } from 'react-native';
+import TextInput from './ThemedTextInput';
+import Text from './ThemedText';
 import { MaterialIcons } from '@expo/vector-icons';
 import {
   createThemedStyles,

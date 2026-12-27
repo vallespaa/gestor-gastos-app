@@ -1,5 +1,6 @@
 import { useLayoutEffect, useCallback, useRef } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
+import Text from '../../../components/ThemedText';
 import { createThemedStyles } from '../../../../shared/context/ThemeContext';
 import { SPACING } from '../../../../shared/styles/global';
 

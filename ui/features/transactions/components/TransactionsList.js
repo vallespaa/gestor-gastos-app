@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { View, Text, SectionList } from 'react-native';
+import { View, SectionList } from 'react-native';
+import Text from '../../../components/ThemedText';
 import { useCategories } from '../../../../shared/context/CategoriesContext';
 import { useAccounts } from '../../../../shared/context/AccountsContext';
 import { LOAD_STATUS } from '../../../../shared/context/useStoredList';

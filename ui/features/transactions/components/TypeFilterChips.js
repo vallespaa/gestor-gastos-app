@@ -1,4 +1,5 @@
-import { ScrollView, Text, Pressable } from 'react-native';
+import { ScrollView, Pressable } from 'react-native';
+import Text from '../../../components/ThemedText';
 import { TYPE_FILTERS } from '../utils/buildSections';
 import { createThemedStyles } from '../../../../shared/context/ThemeContext';
 import {

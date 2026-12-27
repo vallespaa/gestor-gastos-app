@@ -12,10 +12,15 @@ const LIGHT_COLORS = {
 
   // Textos e iconos sobre esos fondos
   text: '#1A1A1A',
+  plainText: '#000000', // textos cuyo estilo no dice el color
   textMuted: '#6B7280', // secundarios y de ayuda
   accent: '#3B82F6', // azul para textos y bordes
   success: '#16A34A',
   error: '#DC2626',
+
+  // Campos cuyo estilo no los dice: los que ponía Android
+  inputText: 'rgba(0,0,0,0.87)',
+  placeholder: 'rgba(0,0,0,0.54)',
 
   // Bordes
   border: '#E5E7EB',

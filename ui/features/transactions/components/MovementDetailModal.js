@@ -1,4 +1,5 @@
-import { View, Text, ScrollView, Dimensions, Pressable } from 'react-native';
+import { View, ScrollView, Dimensions, Pressable } from 'react-native';
+import Text from '../../../components/ThemedText';
 import Modal from 'react-native-modal';
 import { MaterialIcons } from '@expo/vector-icons';
 import {

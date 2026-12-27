@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import Text from '../components/ThemedText';
 import { useFinancial } from '../../shared/context/FinancialContext';
 import { LOAD_STATUS } from '../../shared/context/useStoredList';
 import { createThemedStyles } from '../../shared/context/ThemeContext';

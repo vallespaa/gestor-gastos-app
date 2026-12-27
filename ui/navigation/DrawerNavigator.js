@@ -4,7 +4,8 @@ import {
   DrawerItemList,
   DrawerItem,
 } from '@react-navigation/drawer';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import Text from '../components/ThemedText';
 import OverviewScreen from '../features/overview/OverviewScreen';
 import TransactionsScreen from '../features/transactions/TransactionsScreen';
 import SettingsScreen from '../features/settings/SettingsScreen.js';

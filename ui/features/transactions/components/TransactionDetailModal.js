@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useFinancial } from '../../../../shared/context/FinancialContext';
 import { useCategories } from '../../../../shared/context/CategoriesContext';
 import { useAccounts } from '../../../../shared/context/AccountsContext';
-import { TextInput } from 'react-native';
+import TextInput from '../../../components/ThemedTextInput';
 import { useMovementDetail } from '../hooks/useMovementDetail';
 import { toAmountText } from '../utils/movementFields';
 import MovementDetailModal, { useDetailStyles } from './MovementDetailModal';

@@ -1,4 +1,6 @@
-import { View, Text, TextInput } from 'react-native';
+import { View } from 'react-native';
+import Text from '../../../components/ThemedText';
+import TextInput from '../../../components/ThemedTextInput';
 import {
   createThemedStyles,
   useColors,

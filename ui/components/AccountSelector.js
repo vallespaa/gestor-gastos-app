@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, Modal, Text, View, FlatList } from 'react-native';
+import { Pressable, Modal, View, FlatList } from 'react-native';
+import Text from './ThemedText';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LOAD_STATUS } from '../../shared/context/useStoredList';
 import LoadNotice from './LoadNotice';

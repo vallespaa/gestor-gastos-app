@@ -1,4 +1,5 @@
-import { Pressable, View, Text } from 'react-native';
+import { Pressable, View } from 'react-native';
+import Text from '../../../components/ThemedText';
 import { Ionicons } from '@expo/vector-icons';
 import {
   createThemedStyles,

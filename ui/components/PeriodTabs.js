@@ -1,4 +1,5 @@
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
+import Text from './ThemedText';
 import { createThemedStyles } from '../../shared/context/ThemeContext';
 import { SPACING, BORDER_RADIUS, FONT_SIZES } from '../../shared/styles/global';
 

@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
-import { View, Text, Pressable, Linking } from 'react-native';
+import { View, Pressable, Linking } from 'react-native';
+import Text from '../../components/ThemedText';
 import ThemedView from '../../components/ThemedView';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
