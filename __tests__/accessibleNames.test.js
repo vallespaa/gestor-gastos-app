@@ -9,8 +9,10 @@ import ThemedTextInput from '../ui/components/ThemedTextInput';
 import AccountFormScreen from '../ui/features/accounts/AccountFormScreen';
 import AccountsScreen from '../ui/features/accounts/AccountsScreen';
 import AddExpenseScreen from '../ui/features/add/AddExpenseScreen';
+import CategoriesScreen from '../ui/features/categories/CategoriesScreen';
 import CategoryFormScreen from '../ui/features/categories/CategoryFormScreen';
 import OverviewScreen from '../ui/features/overview/OverviewScreen';
+import MovementDetailModal from '../ui/features/transactions/components/MovementDetailModal';
 import TransactionsScreen from '../ui/features/transactions/TransactionsScreen';
 import {
   controlsIn,
@@ -18,9 +20,14 @@ import {
   nameOf,
   problemsIn,
 } from './helpers/accessibility';
-import { closeScreens, openScreen } from './helpers/openScreen';
+import {
+  closeScreens,
+  navigation,
+  openScreen,
+  settle,
+} from './helpers/openScreen';
 import { fillStore, SCREENS, WINDOWS } from './helpers/scenes';
-import { resetStorage } from './helpers/storageFaults';
+import { holdWriteNumber, resetStorage } from './helpers/storageFaults';
 
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
@@ -205,6 +212,53 @@ it('an account card says its balance, or that it is not known', async () => {
   await AsyncStorage.setItem('transactions', '{');
   const unknown = await openScreen(AccountsScreen);
   expect(namesIn(unknown)).toContain('Tarjeta, saldo no disponible');
+});
+
+it.each([
+  ['account', AccountsScreen, 'Efectivo, menos 6.00 €', 'AccountForm', 'a2'],
+  ['category', CategoriesScreen, 'Comida', 'CategoryForm', 'c1'],
+])('the %s card opens its own item', async (kind, Screen, card, form, id) => {
+  const screen = await openScreen(Screen);
+  navigation.current.navigate = jest.fn();
+  await screen.press(card);
+  expect(navigation.current.navigate.mock.calls).toEqual([
+    [form, { [kind]: expect.objectContaining({ id }) }],
+  ]);
+});
+
+it.each(WINDOWS.slice(0, 3))(
+  'the area outside the detail of %s closes it',
+  async (...scene) => {
+    const screen = await openWindow(scene);
+    const isOpen = () =>
+      screen.root
+        .findAllByType(MovementDetailModal)
+        .some(({ props }) => props.isVisible);
+    expect(isOpen()).toBe(true);
+    await screen.press('Cerrar');
+    expect(isOpen()).toBe(false);
+  },
+);
+
+it('«Guardar» says that it is disabled while a movement is saved', async () => {
+  await resetStorage({
+    accounts: [{ id: 'a1', name: 'Tarjeta' }],
+    categories: [
+      { id: 'c1', name: 'Comida', type: 'GASTOS', color: 'red', icon: 'add' },
+    ],
+  });
+  const release = holdWriteNumber(1);
+  const screen = await openScreen(AddExpenseScreen);
+  const isDisabled = () =>
+    controlsIn(screen.toJSON()).find(({ node }) => nameOf(node) === 'Guardar')
+      .node.props.accessibilityState?.disabled === true;
+  for (const button of ['4', 'Comida', 'Cuenta: sin elegir', 'Tarjeta']) {
+    await screen.press(button);
+  }
+  expect(isDisabled()).toBe(false);
+  await screen.pressWithoutWaiting('Guardar');
+  expect(isDisabled()).toBe(true);
+  await settle(release);
 });
 
 it('a disabled button says so', async () => {
