@@ -1,0 +1,318 @@
+import { readdirSync } from 'fs';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Pressable, TextInput, View } from 'react-native';
+import { act, create } from 'react-test-renderer';
+import { Ionicons } from '@expo/vector-icons';
+import { Picker } from '@react-native-picker/picker';
+import ThemedText from '../ui/components/ThemedText';
+import ThemedTextInput from '../ui/components/ThemedTextInput';
+import AccountFormScreen from '../ui/features/accounts/AccountFormScreen';
+import AddExpenseScreen from '../ui/features/add/AddExpenseScreen';
+import CategoryFormScreen from '../ui/features/categories/CategoryFormScreen';
+import OverviewScreen from '../ui/features/overview/OverviewScreen';
+import TransactionsScreen from '../ui/features/transactions/TransactionsScreen';
+import {
+  controlsIn,
+  isHidden,
+  nameOf,
+  problemsIn,
+} from './helpers/accessibility';
+import { closeScreens, openScreen } from './helpers/openScreen';
+import { fillStore, SCREENS, WINDOWS } from './helpers/scenes';
+import { resetStorage } from './helpers/storageFaults';
+
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
+  useNavigation: () => require('./helpers/openScreen').navigation.current,
+}));
+jest.mock(
+  'react-native-safe-area-context',
+  () => require('react-native-safe-area-context/jest/mock').default,
+);
+jest.mock('react-native-pie-chart', () => 'PieChart');
+
+beforeEach(fillStore);
+afterEach(closeScreens);
+
+const openWindow = async ([, Screen, path, inside, params = {}]) => {
+  const screen = await openScreen(Screen, params);
+  for (const button of path) await screen.press(button);
+  expect(screen.texts()).toContain(inside);
+  return screen;
+};
+const namesIn = (screen) =>
+  controlsIn(screen.toJSON()).map(({ node }) => nameOf(node));
+// The controls with that role: [name, whether it is the chosen one]
+const choicesIn = (screen, role, state) =>
+  controlsIn(screen.toJSON())
+    .filter(({ node }) => node.props.accessibilityRole === role)
+    .map(({ node }) => [nameOf(node), node.props.accessibilityState[state]]);
+const chosenIn = (...args) =>
+  choicesIn(...args).flatMap(([name, isChosen]) => (isChosen ? [name] : []));
+
+describe('Everything that can be pressed or filled has a name and a role', () => {
+  it.each(SCREENS)('in %s', async (_, Screen, params = {}) => {
+    const screen = await openScreen(Screen, params);
+    expect(controlsIn(screen.toJSON()).length).toBeGreaterThan(1);
+    expect(problemsIn(screen.toJSON())).toEqual([]);
+  });
+
+  it.each(WINDOWS)('in the window of %s', async (...scene) => {
+    const screen = await openWindow(scene);
+    expect(problemsIn(screen.toJSON())).toEqual([]);
+  });
+
+  it.each(SCREENS)(
+    'in %s when nothing loads',
+    async (_, Screen, params = {}) => {
+      for (const key of ['transactions', 'accounts', 'categories']) {
+        await AsyncStorage.setItem(key, '{');
+      }
+      const screen = await openScreen(Screen, params);
+      expect(problemsIn(screen.toJSON())).toEqual([]);
+    },
+  );
+
+  // NewAccountScreen is not used.
+  it('and no screen is missing from the list', () => {
+    const files = readdirSync('ui/features', { recursive: true }).flatMap(
+      (file) => /(\w+Screen)\.js$/.exec(file)?.[1] ?? [],
+    );
+    const listed = new Set(SCREENS.map(([, Screen]) => Screen.name));
+    expect(files.filter((name) => !listed.has(name))).toEqual([
+      'NewAccountScreen',
+    ]);
+  });
+});
+
+describe('The check fails with', () => {
+  const press = () => {};
+  const icon = <Ionicons name="add" />;
+  it.each([
+    [
+      'a button without a name',
+      () => <Pressable accessibilityRole="button" onPress={press} />,
+      'no name',
+    ],
+    [
+      'a button that is only an icon',
+      () => (
+        <Pressable accessibilityRole="button" onPress={press}>
+          {icon}
+        </Pressable>
+      ),
+      'an icon in its name',
+    ],
+    [
+      'a button without a role',
+      () => <Pressable accessibilityLabel="Sumar" onPress={press} />,
+      'no role',
+    ],
+    [
+      'a text that can be pressed',
+      () => <ThemedText onPress={press}>Sumar</ThemedText>,
+      'no role',
+    ],
+    [
+      'a field with only an example',
+      () => (
+        <ThemedTextInput placeholder="Notas" value="" onChangeText={press} />
+      ),
+      'no name',
+    ],
+    [
+      'a plain field',
+      () => <TextInput placeholder="Notas" onChangeText={press} />,
+      'no name',
+    ],
+    ['a picker without a name', () => <Picker />, 'no name'],
+    [
+      'a hidden button',
+      () => (
+        <View aria-hidden>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Sumar"
+            onPress={press}
+          />
+        </View>
+      ),
+      'hidden',
+    ],
+  ])('%s', async (_, render, problem) => {
+    let renderer;
+    await act(async () => {
+      renderer = create(render());
+    });
+    const problems = problemsIn(renderer.toJSON());
+    await act(async () => renderer.unmount());
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(problem);
+  });
+});
+
+describe('The chosen one is told', () => {
+  it('in the tabs', async () => {
+    const screen = await openScreen(AddExpenseScreen);
+    expect(choicesIn(screen, 'tab', 'selected')).toEqual([
+      ['GASTOS', true],
+      ['INGRESOS', false],
+    ]);
+    await screen.press('INGRESOS');
+    expect(chosenIn(screen, 'tab', 'selected')).toEqual(['INGRESOS']);
+  });
+
+  it('in the accounts, and in the button that opens them', async () => {
+    const screen = await openScreen(AddExpenseScreen);
+    await screen.press('Cuenta: sin elegir');
+    expect(choicesIn(screen, 'radio', 'checked')).toEqual([
+      ['Tarjeta', false],
+      ['Efectivo', false],
+    ]);
+    await screen.press('Tarjeta');
+    await screen.press('Cuenta: Tarjeta');
+    expect(chosenIn(screen, 'radio', 'checked')).toEqual(['Tarjeta']);
+  });
+
+  it('in the colors and the icons', async () => {
+    const screen = await openScreen(CategoryFormScreen);
+    expect(chosenIn(screen, 'radio', 'checked')).toEqual(['Rojo', 'Carrito']);
+    await screen.press('Verde lima');
+    await screen.press('Mando de juegos');
+    expect(chosenIn(screen, 'radio', 'checked')).toEqual([
+      'Verde lima',
+      'Mando de juegos',
+    ]);
+  });
+});
+
+it('a disabled button says so', async () => {
+  const screen = await openWindow(
+    WINDOWS.find(([name]) => name === 'deleting an account'),
+  );
+  const disabled = () =>
+    controlsIn(screen.toJSON()).flatMap(({ node }) =>
+      node.props.accessibilityState?.disabled ? [nameOf(node)] : [],
+    );
+  expect(disabled()).toContain('Mover y eliminar la cuenta');
+  await screen.press('Efectivo, menos 6.00 €');
+  expect(disabled()).not.toContain('Mover y eliminar la cuenta');
+});
+
+describe('A field says its name after what Android reads', () => {
+  const hintOf = (screen, name) =>
+    controlsIn(screen.toJSON()).find(
+      ({ node }) => node.props.onChangeText && nameOf(node) === name,
+    ).node.props.accessibilityHint;
+
+  it('once it has text, or if its example is not its name', async () => {
+    const detail = await openWindow(WINDOWS[0]);
+    expect(hintOf(detail, 'Cantidad (€)')).toBe('Campo: Cantidad (€)');
+    // Empty: its example is read, and it is the name
+    expect(hintOf(detail, 'Notas')).toBeUndefined();
+    await detail.type('Notas', 'cena');
+    expect(hintOf(detail, 'Notas')).toBe('Campo: Notas');
+
+    const form = await openScreen(AccountFormScreen);
+    expect(hintOf(form, 'Nombre de la cuenta')).toBe(
+      'Campo: Nombre de la cuenta',
+    );
+    expect(hintOf(form, 'Balance')).toBe('Campo: Balance');
+  });
+});
+
+it('a picker says what it is for and what is chosen', async () => {
+  const detail = await openWindow(WINDOWS[0]);
+  expect(namesIn(detail)).toEqual(
+    expect.arrayContaining(['Categoría: Comida', 'Cuenta: Tarjeta']),
+  );
+});
+
+it('each row of the list is one piece', async () => {
+  const screen = await openScreen(TransactionsScreen);
+  expect(namesIn(screen)).toEqual(
+    expect.arrayContaining([
+      'Comida, gasto, 5.00 €',
+      'Sin categoría, gasto, 5.00 €, sin cuenta',
+      'Transferencia de Tarjeta a Efectivo, 3.00 €',
+      'Ajuste de Tarjeta, 9.00 €',
+      'Ajuste de Efectivo, menos 9.00 €',
+    ]),
+  );
+});
+
+describe('In a summary', () => {
+  const nodesIn = (node) => {
+    if (Array.isArray(node)) return node.flatMap(nodesIn);
+    if (!node || typeof node === 'string') return [];
+    return [node, ...nodesIn(node.children)];
+  };
+  const nodesOf = (screen) => nodesIn(screen.toJSON());
+  const open = async (amounts) => {
+    const names = ['Casa', 'Ocio', 'Salud'];
+    await resetStorage({
+      accounts: [],
+      categories: names.map((name) => ({
+        id: name,
+        name,
+        type: 'GASTOS',
+        color: '#DC2626',
+        icon: 'home-outline',
+      })),
+      transactions: amounts.map((amount, i) => ({
+        id: `t${i}`,
+        type: 'GASTOS',
+        amount,
+        category: names[i],
+        account: 'a1',
+        date: new Date().toISOString(),
+      })),
+    });
+    return openScreen(OverviewScreen, { period: 'MONTH' });
+  };
+  const rows = (screen) =>
+    nodesOf(screen)
+      .filter(({ props }) => props.accessible && !props.onClick)
+      .map(({ props }) => props.accessibilityLabel);
+
+  it('each row is one piece, and no part is «0 %»', async () => {
+    expect(rows(await open([420, 171.5]))).toEqual([
+      'Casa, 420.00 €, 71 %',
+      'Ocio, 171.50 €, 29 %',
+    ]);
+    expect(rows(await open([1000, 5, 4.9]))).toEqual([
+      'Casa, 1000.00 €, 99 %',
+      'Ocio, 5.00 €, menos del 1 %',
+      'Salud, 4.90 €, menos del 1 %',
+    ]);
+  });
+
+  it('the chart is hidden and the new period is announced', async () => {
+    const screen = await open([420]);
+    const hidden = nodesOf(screen).filter(isHidden);
+    expect(hidden.flatMap(nodesIn).map(({ type }) => type)).toContain(
+      'PieChart',
+    );
+    const announced = () =>
+      nodesOf(screen)
+        .filter(({ props }) => props.accessibilityLiveRegion === 'polite')
+        .map(({ children }) => children.join(''));
+    const [before] = announced();
+    await screen.press('Periodo anterior');
+    expect(announced()).toHaveLength(1);
+    expect(announced()).not.toEqual([before]);
+  });
+});
+
+it.each([
+  ['an account', AccountFormScreen, 'Nombre de cuenta'],
+  ['a category', CategoryFormScreen, 'Nombre de categoría'],
+])('the preview of %s is hidden', async (_, Screen, text) => {
+  const screen = await openScreen(Screen);
+  const isInsideHidden = (node) =>
+    Boolean(node) && (isHidden(node) || isInsideHidden(node.parent));
+  const [shown] = screen.root.findAll(
+    ({ type, props }) => type === 'Text' && props.children === text,
+  );
+  expect(isInsideHidden(shown)).toBe(true);
+});
