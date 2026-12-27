@@ -523,7 +523,7 @@ describe('the date', () => {
       await expectStored(data);
 
       await pressRow(screen, kind, 0);
-      // Closing the calendar gives back the same date.
+      // The day it had gives back the same date.
       await settle(() => dateIn(screen, kind).setDate(new Date(DATE)));
       await screen.press(kind.update);
       await expectStored(data);
@@ -537,6 +537,87 @@ describe('the date', () => {
       });
     },
   );
+
+  const top = (screen) =>
+    screen.root
+      .findAllByType(Modal)
+      .filter(({ props }) => props.visible)
+      .at(-1).props;
+  const FOUR = 'Fecha: Martes, 4 de marzo de 2025';
+  const LAST = 'viernes, 28 de febrero de 2025';
+
+  it.each([
+    ['a transfer', ofTransfer, transfer, '2025-02-28T10:20:30.456Z'],
+    ['a transaction', kinds.transaction, expense, '2025-02-28T10:20:30.456Z'],
+    ['an adjustment', ofAdjustment, adjustment, 1740738030456],
+    [
+      'an adjustment stored as text',
+      ofAdjustment,
+      textAdjustment,
+      '2025-02-28T10:20:30.456Z',
+    ],
+  ])(
+    'the calendar changes only the day of %s, over its detail',
+    async (_name, kind, item, changed) => {
+      const data = { ...example, [kind.list]: [item] };
+      const screen = await openRow(kind, data);
+      await screen.type(kind.field, '7');
+
+      await screen.press(FOUR);
+      await screen.press('Mes anterior');
+      await settle(top(screen).onRequestClose);
+      expect(screen.has('Cerrar calendario')).toBe(false);
+      await screen.press(FOUR);
+      await screen.press('Cerrar calendario');
+      expect(isOpen(screen, kind)).toBe(true);
+      expect(amountIn(screen, kind)).toBe('7');
+
+      await screen.press(FOUR);
+      await screen.press('Mes anterior');
+      await screen.press(LAST);
+      expect(isOpen(screen, kind)).toBe(true);
+      expect(amountIn(screen, kind)).toBe('7');
+      expect(countWrites()).toBe(0);
+
+      await screen.press(kind.update);
+      await expectStored({
+        ...data,
+        [kind.list]: [{ ...item, amount: 7, date: changed }],
+      });
+    },
+  );
+
+  // 02:30 for the second time on 26 October 2025.
+  it.each([
+    ['a transfer', ofTransfer, transfer, '2025-10-26T01:30:00.123Z'],
+    ['a transaction', kinds.transaction, expense, '2025-10-26T01:30:00.123Z'],
+    ['an adjustment', ofAdjustment, adjustment, 1761442200123],
+  ])(
+    'choosing the day %s had leaves it as it was',
+    async (_name, kind, movement, date) => {
+      const data = { ...example, [kind.list]: [{ ...movement, date }] };
+      const screen = await openRow(kind, data);
+      await screen.press('Fecha: Domingo, 26 de octubre de 2025');
+      await screen.press('domingo, 26 de octubre de 2025');
+      await screen.press(kind.update);
+      expect(countWrites()).toBe(1);
+      await expectStored(data);
+    },
+  );
+
+  it('opens the calendar on the month of each movement', async () => {
+    const other = { ...transfer, id: 'f2', date: '2024-02-29T22:59:59.999Z' };
+    const data = { ...example, transfers: [transfer, other] };
+    const screen = await openRow(ofTransfer, data);
+    await screen.press(FOUR);
+    await screen.press('Año anterior');
+    await screen.press('Cerrar calendario');
+    await settle(detailOf(screen, ofTransfer).props.onClose);
+
+    await pressRow(screen, ofTransfer, 1);
+    await screen.press('Fecha: Jueves, 29 de febrero de 2024');
+    expect(screen.has('jueves, 29 de febrero de 2024')).toBe(true);
+  });
 
   // The same moment, but not the text that toISOString() gives.
   it('keeps the exact text it had', async () => {

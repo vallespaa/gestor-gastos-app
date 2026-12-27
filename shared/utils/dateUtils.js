@@ -19,6 +19,9 @@ export const capitalize = (str) =>
 export const formatFullDate = (date) =>
   format(date, "EEEE, d 'de' MMMM 'de' yyyy", { locale: es });
 
+// «diciembre»
+export const formatMonth = (date) => format(date, 'LLLL', { locale: es });
+
 export const formatRelativeDate = (date) => {
   if (!date) return 'Seleccionar fecha';
   if (isToday(date)) return 'Hoy';

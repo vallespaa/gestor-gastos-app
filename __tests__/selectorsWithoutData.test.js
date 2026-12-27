@@ -45,6 +45,7 @@ const setDate = (screen) =>
 
 const expense = {
   open: () => openScreen(AddExpenseScreen),
+  typeAmount: (screen) => screen.press('4'),
   type: async (screen) => {
     await screen.press('4');
     await setDate(screen);
@@ -63,6 +64,7 @@ const expense = {
 };
 const transfer = {
   open: () => openScreen(TransferFormScreen),
+  typeAmount: (screen) => screen.type('Cantidad (€)', '7,5'),
   type: async (screen) => {
     await screen.type('Cantidad (€)', '7,5');
     await setDate(screen);
@@ -175,3 +177,27 @@ it.each(
     expect(screen.goBack).toHaveBeenCalledTimes(1);
   },
 );
+
+// Both screens start with the moment they were opened.
+it.each([
+  ['a transaction', expense],
+  ['a transfer', transfer],
+])('the calendar changes the day of %s, not its time', async (_name, form) => {
+  const opened = new Date(2024, 2, 31, 23, 59, 58, 987);
+  jest.useFakeTimers({ now: opened, advanceTimers: true });
+  try {
+    const screen = await form.open();
+    await screen.press('Fecha: Hoy');
+    await screen.press('Mes anterior');
+    await screen.press('jueves, 29 de febrero de 2024');
+    await form.typeAmount(screen);
+    await form.choose(screen);
+    await form.save(screen);
+
+    const [saved] = await stored(form.key);
+    expect(saved.date).toBe('2024-02-29T22:59:58.987Z');
+    expect(screen.goBack).toHaveBeenCalledTimes(1);
+  } finally {
+    jest.useRealTimers();
+  }
+});
