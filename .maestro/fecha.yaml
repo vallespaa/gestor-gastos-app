@@ -1,0 +1,73 @@
+# Un gasto con fecha de otro año, y otro día desde su detalle. «Atrás» o tocar
+# fuera cierran solo el calendario, y el día elegido sigue al reabrir la app.
+# No depende del día, la zona ni el idioma del móvil: el 10 y el 15 están en
+# todos los meses, y de otro año la fecha se ve siempre entera.
+appId: host.exp.exponent
+name: Elegir la fecha en el calendario
+---
+- runFlow: comun/abrir-limpia.yaml
+- tapOn: 'Añadir movimiento'
+- tapOn:
+    id: 'tecla-9'
+- tapOn: 'Alimentación'
+- tapOn: 'Selecciona cuenta'
+- tapOn: 'Tarjeta'
+- tapOn: 'Fecha: .*'
+- assertVisible: 'Hoy'
+- takeScreenshot: calendario
+- tapOn: 'Año anterior'
+- tapOn: '(?!Fecha)[^,]+, 15 de .*'
+- assertVisible: 'Fecha: .*, 15 de .* de .*'
+- tapOn: 'Guardar'
+- extendedWaitUntil:
+    visible: '-9\.00€'
+    timeout: 15000
+- runFlow: comun/reabrir.yaml
+- assertVisible: '-9\.00€'
+# No es de este mes.
+- assertVisible: 'No hay datos para mostrar\.'
+- tapOn: 'Show navigation menu'
+- tapOn: 'Lista'
+- assertVisible: '.*, 15 de .* de .*'
+
+# Encima del detalle: se cierra solo el calendario y queda lo escrito.
+- tapOn: 'Alimentación'
+- tapOn: '9'
+- eraseText
+- inputText: '20,75'
+- tapOn: 'Fecha: .*'
+- assertVisible:
+    text: '.*, 15 de .*'
+    selected: true
+- takeScreenshot: calendario-sobre-detalle
+- back
+- assertNotVisible: 'Mes anterior'
+- assertVisible: 'ACTUALIZAR TRANSACCIÓN'
+- assertVisible: '20,75'
+- tapOn: 'Fecha: .*'
+- assertVisible: 'Mes anterior'
+# Arriba del fondo: su centro queda debajo del calendario.
+- tapOn:
+    text: 'Cerrar calendario'
+    point: '50%,5%'
+- assertNotVisible: 'Mes anterior'
+- assertVisible: 'ACTUALIZAR TRANSACCIÓN'
+- assertVisible: '20,75'
+- tapOn: 'Fecha: .*'
+- tapOn: 'Mes anterior'
+- tapOn: 'Año anterior'
+- tapOn: '(?!Fecha)[^,]+, 10 de .*'
+- assertNotVisible: 'Mes anterior'
+- assertVisible: '20,75'
+- assertVisible: 'Fecha: .*, 10 de .* de .*'
+- tapOn: 'ACTUALIZAR TRANSACCIÓN'
+- extendedWaitUntil:
+    notVisible: 'ACTUALIZAR TRANSACCIÓN'
+    timeout: 15000
+- runFlow: comun/reabrir.yaml
+- assertVisible: '-20\.75€'
+- tapOn: 'Show navigation menu'
+- tapOn: 'Lista'
+- assertVisible: '.*, 10 de .* de .*'
+- assertNotVisible: '.*, 15 de .* de .*'
+- takeScreenshot: fecha-cambiada

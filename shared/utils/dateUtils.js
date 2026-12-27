@@ -15,6 +15,13 @@ import { es } from 'date-fns/locale';
 export const capitalize = (str) =>
   str ? str.charAt(0).toUpperCase() + str.slice(1) : '';
 
+// «viernes, 26 de diciembre de 2026»
+export const formatFullDate = (date) =>
+  format(date, "EEEE, d 'de' MMMM 'de' yyyy", { locale: es });
+
+// «diciembre»
+export const formatMonth = (date) => format(date, 'LLLL', { locale: es });
+
 export const formatRelativeDate = (date) => {
   if (!date) return 'Seleccionar fecha';
   if (isToday(date)) return 'Hoy';
@@ -22,9 +29,7 @@ export const formatRelativeDate = (date) => {
   if (isThisYear(date)) {
     return capitalize(format(date, "EEEE, d 'de' MMMM", { locale: es }));
   }
-  return capitalize(
-    format(date, "EEEE, d 'de' MMMM 'de' yyyy", { locale: es }),
-  );
+  return capitalize(formatFullDate(date));
 };
 
 // De lunes a domingo, con los dos días completos en la hora del teléfono. La
