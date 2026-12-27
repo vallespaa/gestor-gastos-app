@@ -6,7 +6,11 @@ import Text from '../../../components/ThemedText';
 import { format, addDays, addWeeks, addMonths, addYears } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { getWeekRange } from '../../../../shared/utils/dateUtils';
-import { createThemedStyles } from '../../../../shared/context/ThemeContext';
+import {
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import { getCategoryBorder } from '../../../../shared/styles/category';
 import {
   FONT_SIZES,
   SPACING,
@@ -74,7 +78,7 @@ export default function CategorySummary({
         </Pressable>
       </View>
       {series.length > 0 ? (
-        <PieChart series={series} widthAndHeight={screenWidth - 120} />
+        <CategoryPie series={series} size={screenWidth - 120} />
       ) : (
         <Text style={styles.noDataText}>No hay datos para mostrar.</Text>
       )}
@@ -99,6 +103,26 @@ export default function CategorySummary({
           );
         })}
       </View>
+    </View>
+  );
+}
+
+// `PieChart` no sabe pintar bordes: con uno, el disco de ese color que va detrás
+// asoma alrededor y entre las porciones.
+function CategoryPie({ series, size }) {
+  const { categoryBorder } = useColors();
+  if (!categoryBorder)
+    return <PieChart series={series} widthAndHeight={size} />;
+
+  return (
+    <View
+      style={{
+        padding: 1,
+        borderRadius: size / 2,
+        backgroundColor: categoryBorder,
+      }}
+    >
+      <PieChart series={series} widthAndHeight={size - 2} padAngle={2 / size} />
     </View>
   );
 }
@@ -167,6 +191,7 @@ const useStyles = createThemedStyles((COLORS) => ({
     overflow: 'hidden',
   },
   barFill: {
+    ...getCategoryBorder(COLORS),
     height: '100%',
     borderRadius: BORDER_RADIUS.sm,
   },

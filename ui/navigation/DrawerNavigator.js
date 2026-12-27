@@ -51,6 +51,7 @@ export default function DrawerNavigator() {
         headerTitleStyle: { fontWeight: 'bold' },
         headerTitleAlign: 'center',
         headerShadowVisible: false,
+        drawerStyle: { backgroundColor: COLORS.surface },
       }}
     >
       <Drawer.Screen

@@ -1,7 +1,16 @@
-import { Pressable, FlatList, View, StyleSheet } from 'react-native';
+import { Pressable, FlatList, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useColors } from '../../shared/context/ThemeContext';
+import {
+  createThemedStyles,
+  useColors,
+} from '../../shared/context/ThemeContext';
+import {
+  getCategoryBorder,
+  getOnCategoryColor,
+} from '../../shared/styles/category';
 import { SPACING, BORDER_RADIUS } from '../../shared/styles/global';
+
+const BORDER_WIDTH = 3;
 
 export default function CategorySelector({
   categories,
@@ -9,6 +18,7 @@ export default function CategorySelector({
   onCategoryChange,
 }) {
   const COLORS = useColors();
+  const styles = useStyles();
   const renderCategoryItem = ({ item }) => {
     const { color, icon, id } = item;
     const isSelected = selectedCategory === id;
@@ -19,14 +29,18 @@ export default function CategorySelector({
           styles.iconContainer,
           { backgroundColor: color },
           pressed && styles.pressed,
-          { borderColor: isSelected ? COLORS.text : COLORS.background },
+          isSelected && styles.selected,
         ]}
         onPress={() => onCategoryChange?.(id)}
         accessibilityRole="button"
         accessibilityLabel={item.name}
         accessibilityState={{ selected: isSelected }}
       >
-        <Ionicons name={icon} size={24} color={COLORS.onCategory} />
+        <Ionicons
+          name={icon}
+          size={24}
+          color={getOnCategoryColor(COLORS, color)}
+        />
       </Pressable>
     );
   };
@@ -46,7 +60,18 @@ export default function CategorySelector({
   );
 }
 
-const styles = StyleSheet.create({
+// Con el relleno que falta para medir lo mismo que la elegida
+const thinBorder = (COLORS) => {
+  const border = getCategoryBorder(COLORS);
+  return (
+    border && {
+      ...border,
+      padding: SPACING.md + BORDER_WIDTH - border.borderWidth,
+    }
+  );
+};
+
+const useStyles = createThemedStyles((COLORS) => ({
   container: {
     marginBottom: SPACING.md,
   },
@@ -59,7 +84,14 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.lg,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 3,
+    borderWidth: BORDER_WIDTH,
+    borderColor: COLORS.background,
+    ...thinBorder(COLORS),
+  },
+  selected: {
+    padding: SPACING.md,
+    borderWidth: BORDER_WIDTH,
+    borderColor: COLORS.text,
   },
   pressed: {
     opacity: 0.5,
@@ -67,4 +99,4 @@ const styles = StyleSheet.create({
   separator: {
     width: SPACING.xs,
   },
-});
+}));

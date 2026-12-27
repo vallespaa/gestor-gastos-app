@@ -34,7 +34,50 @@ const LIGHT_COLORS = {
   neutral: '#6B7280', // cancelar, icono elegido y sin categoría
   barTrack: '#6B7280',
   onFill: '#FFFFFF',
-  onCategory: '#FFFFFF', // iconos sobre el color de una categoría
+  // Iconos sobre el color de una categoría: ver shared/styles/category.js
+  onCategory: '#FFFFFF',
+  onBrightCategory: '#FFFFFF',
+  categoryBorder: null, // sin borde
+};
+
+// Los mismos nombres. Lo que se abre encima es algo más claro que la pantalla.
+const DARK_COLORS = {
+  // Fondos
+  background: '#121212',
+  surface: '#1E1E1E',
+  card: '#2C2C2E',
+  keypad: '#1A1A1C',
+  overlay: 'rgba(0,0,0,0.6)',
+  calendarOverlay: '#000000',
+  shadow: '#000000',
+
+  // Textos e iconos sobre esos fondos
+  text: '#ECECEC',
+  plainText: '#ECECEC',
+  textMuted: '#A9AFBA',
+  accent: '#60A5FA',
+  success: '#4ADE80',
+  error: '#F98080',
+  warning: '#FBBF24',
+
+  // Campos cuyo estilo no los dice
+  inputText: '#ECECEC',
+  placeholder: '#A9AFBA',
+
+  // Bordes
+  border: '#7D8490',
+  borderStrong: '#7D8490',
+
+  // Rellenos, y lo que va encima
+  primary: '#2563EB',
+  danger: '#DC2626',
+  deleteButton: '#DC2626',
+  neutral: '#6B7280',
+  barTrack: '#48484A',
+  onFill: '#FFFFFF',
+  onCategory: '#FFFFFF',
+  onBrightCategory: '#1A1A1A',
+  categoryBorder: '#A9AFBA',
 };
 
 const FONT_SIZES = {
@@ -61,4 +104,4 @@ const BORDER_RADIUS = {
   xl: 32,
 };
 
-export { LIGHT_COLORS, FONT_SIZES, SPACING, BORDER_RADIUS };
+export { LIGHT_COLORS, DARK_COLORS, FONT_SIZES, SPACING, BORDER_RADIUS };

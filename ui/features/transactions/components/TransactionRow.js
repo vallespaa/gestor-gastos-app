@@ -6,6 +6,10 @@ import {
   useColors,
 } from '../../../../shared/context/ThemeContext';
 import {
+  getCategoryBorder,
+  getOnCategoryColor,
+} from '../../../../shared/styles/category';
+import {
   FONT_SIZES,
   SPACING,
   BORDER_RADIUS,
@@ -19,21 +23,17 @@ export default function TransactionRow({
 }) {
   const COLORS = useColors();
   const styles = useStyles();
+  const color = category?.color ?? COLORS.neutral;
   return (
     <Pressable
       onPress={() => onPress(transaction)}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View
-        style={[
-          styles.iconContainer,
-          { backgroundColor: category?.color ?? COLORS.neutral },
-        ]}
-      >
+      <View style={[styles.iconContainer, { backgroundColor: color }]}>
         <Ionicons
           name={category?.icon ?? 'help-outline'}
           size={20}
-          color={COLORS.onCategory}
+          color={getOnCategoryColor(COLORS, color)}
         />
       </View>
       <View style={styles.texts}>
@@ -64,6 +64,7 @@ const useStyles = createThemedStyles((COLORS) => ({
     paddingHorizontal: SPACING.md,
   },
   iconContainer: {
+    ...getCategoryBorder(COLORS),
     width: 40,
     height: 40,
     borderRadius: BORDER_RADIUS.md,
