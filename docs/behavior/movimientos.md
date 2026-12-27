@@ -18,6 +18,20 @@ Qué se puede hacer con una transacción, una transferencia o un ajuste ya guard
 - Si se cierra el detalle mientras se guarda y se abre otro movimiento del mismo tipo, ese no se puede guardar ni borrar hasta que termine el primero.
   **Por qué:** los dos cambios escriben la misma lista, y uno podría borrar el otro.
 
+## La fecha
+
+- Al tocar la fecha se abre un calendario, igual al añadir un movimiento y en cualquier detalle. Empieza siempre en el mes de la fecha elegida.
+- Está en español y la semana empieza en lunes, sea cual sea el idioma del móvil.
+- Las flechas cambian de mes o de año. Se puede elegir una fecha futura.
+  **Por qué:** sirve para apuntar un pago ya programado.
+- El día elegido va en un círculo relleno, y el de hoy, en negrita y subrayado.
+  **Por qué:** así se distinguen también sin ver los colores.
+- Tocar un día lo elige y cierra el calendario. «Hoy» hace lo mismo con el día de hoy.
+- «Atrás» o tocar fuera cierra solo el calendario, sin cambiar la fecha. Un detalle abierto debajo sigue abierto, con lo escrito.
+- Elegir un día conserva la hora. Si ese día no tiene esa hora, porque se adelanta el reloj, queda una hora más tarde.
+  **Por qué:** la hora ordena los movimientos de un mismo día, y el día guardado tiene que ser siempre el elegido.
+- Elegir el día que ya tenía, también con «Hoy», no cambia nada.
+
 ## Borrar
 
 - Borrar cualquier movimiento pide confirmación. Al cancelar, el detalle sigue abierto con lo escrito.

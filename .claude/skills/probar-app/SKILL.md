@@ -37,6 +37,7 @@ Do not run Jest, `npm run check` or `git push` (which runs it) while the emulato
 | `borrar-cuenta` | An account is deleted with its movements, keeping the balance of the others, or after moving them; back cancels, and both survive a restart |
 | `doble-pulsacion` | Double taps on save and delete in an account and a category do it once, and cancelling the question unlocks the form. The second tap arrives after the button is disabled, so the instant lock is only proved in `pressTwice.test.js` |
 | `importes` | A balance typed as `1.234,56` is saved as such, and `1.234` shows the native alert and stores nothing |
+| `fecha` | An expense added with the day 15 of last year, and moved to another day from its detail: back closes only the calendar and keeps what was typed, and both days survive a restart |
 | `filtro` | Swiping the chips does not open the drawer; the filter resets on restart |
 
 ## Which flows to run
@@ -46,8 +47,8 @@ Commit first: the command below does not see uncommitted or new files, and the f
 | Changed file | Flows | Not in any flow |
 |---|---|---|
 | `ui/features/overview/`, except `FloatingAddButton.js` | `gasto`, `gasto-invalido` | Any period but `Mes`, changing the date, income, chart, and the amount and percentage bar of each category |
-| `ui/features/add/` | `gasto`, `gasto-invalido` | Income, date, note, operations on the keypad |
-| `ui/features/transactions/` | `detalle`, `detalle-transferencia`, `detalle-ajuste`, `filtro`, `borrar-cuenta` | Amount in the row of a transaction, date and note in any detail, category of a transaction, account of a transaction or an adjustment, adding from `Lista`, movements without an account or category |
+| `ui/features/add/` | `gasto`, `gasto-invalido`, `fecha` | Income, note, operations on the keypad |
+| `ui/features/transactions/` | `detalle`, `detalle-transferencia`, `detalle-ajuste`, `filtro`, `borrar-cuenta`, `fecha` | Amount in the row of a transaction, date in the detail of a transfer or an adjustment, note in any detail, category of a transaction, account of a transaction or an adjustment, adding from `Lista`, movements without an account or category |
 | `ui/features/accounts/` | `borrar-cuenta`, `doble-pulsacion`, `importes`, `transferencia` | A `TOTAL:` other than 0, renaming an account, repeated or empty name, movements without an account |
 | `ui/features/transfers/` | `transferencia` | Date, note, warnings |
 | `ui/features/categories/` | `doble-pulsacion` | Editing, color, icon, income, deleting one in use |
@@ -55,7 +56,8 @@ Commit first: the command below does not see uncommitted or new files, and the f
 | `.maestro/<flow>.yaml`, new or changed | That flow | |
 | `.maestro/comun/` | The flows that use the changed file | |
 | Stored data: `app/data/` | All | Notice of a failed load |
-| Common: `App.js`, `index.js`, the rest of `app/`, `shared/`, `ui/components/`, `ui/hooks/`, `ui/utils/`, `ui/navigation/`, `ui/features/overview/components/FloatingAddButton.js` | `gasto`, `detalle`, `transferencia` and those of the screens that the PR means to change | Native calendar, notice of a failed load |
+| The calendar: `ui/components/CalendarModal.js`, `ui/components/DateSelector.js`, `shared/utils/calendar.js` | `fecha`, and those of the common row | «Hoy», the font size and the language of the phone |
+| Common: `App.js`, `index.js`, the rest of `app/`, `shared/`, `ui/components/`, `ui/hooks/`, `ui/utils/`, `ui/navigation/`, `ui/features/overview/components/FloatingAddButton.js` | `gasto`, `detalle`, `transferencia` and those of the screens that the PR means to change | Notice of a failed load |
 | Setup: `app.config.js`, `eas.json`, `assets/`, dependencies in `package.json` or `package-lock.json`, `scripts/e2e.sh` | All | Icon, splash and the real build |
 | Never in the app: `docs/` and other `.md`, `__tests__/`, `evals/`, `.claude/`, `.github/`, `.githooks/`, `.mcp.json`, `.gitignore`, `.env.example`, `jest.*`, `eslint.config.js`, `scripts/nightly.js`, and scripts, Jest and ESLint in `package.json` or the lock | None | |
 | Anything else | All | |

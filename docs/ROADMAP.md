@@ -6,7 +6,6 @@ Este roadmap detalla las tareas pendientes y planeadas para el desarrollo de la 
 
 ## 🔜 [0.7.0]
 
-- Integrar un calendario estilizado en la pantalla de creación de transacciones
 - Tema claro y oscuro
 
 ---

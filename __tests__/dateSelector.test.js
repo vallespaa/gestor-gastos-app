@@ -17,7 +17,11 @@ function Host() {
 
 const buttons = () => renderer.root.findAllByType(Pressable);
 const button = (label) =>
-  buttons().find(({ props }) => props.accessibilityLabel === label);
+  buttons().find(
+    (candidate) =>
+      (candidate.props.accessibilityLabel ??
+        candidate.findByType(Text).props.children) === label,
+  );
 const press = (label) => act(async () => button(label).props.onPress());
 const open = () =>
   act(async () =>
@@ -147,4 +151,30 @@ it('marks the new today if the app was open overnight', async () => {
   expect(
     dayStyle('sábado, 26 de diciembre de 2026').textDecorationLine,
   ).toBeUndefined();
+});
+
+describe('«Hoy»', () => {
+  it('chooses today, keeps the time and closes the calendar', async () => {
+    await open();
+    await press('Año anterior');
+    await press('Hoy');
+    expect(isOpen()).toBe(false);
+    expect(chosen.date).toEqual(new Date(2026, 11, 26, 9, 8, 7, 6));
+  });
+
+  it('only closes if the date was already of today', async () => {
+    const today = new Date(2026, 11, 26, 9, 8, 7, 6);
+    await act(async () => chosen.setDate(today));
+    await open();
+    await press('Hoy');
+    expect(isOpen()).toBe(false);
+    expect(chosen.date).toBe(today);
+  });
+
+  it('is the day it is pressed, even if midnight passed since', async () => {
+    await open();
+    jest.setSystemTime(new Date(2026, 11, 27, 0, 5));
+    await press('Hoy');
+    expect(chosen.date).toEqual(new Date(2026, 11, 27, 9, 8, 7, 6));
+  });
 });
