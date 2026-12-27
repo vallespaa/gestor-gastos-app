@@ -24,6 +24,7 @@ const TEXTS = [
 const ICONS_AND_FIELD_BORDERS = [
   ...on(['text', 'textMuted', 'accent'], BACKGROUNDS),
   ...on(['border', 'borderStrong'], ['background', 'surface']),
+  ...on(['pickerArrow'], ['surface']),
   ...on(['onFill'], ['primary', 'deleteButton', 'neutral']),
   ...on(['onCategory'], ['neutral']),
 ];

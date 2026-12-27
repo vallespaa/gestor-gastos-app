@@ -19,7 +19,7 @@ export default function CategoryPicker({
         selectedValue={selectedCategory}
         onValueChange={(itemValue) => onCategoryChange(itemValue)}
         style={styles.picker}
-        dropdownIconColor={COLORS.plainText}
+        dropdownIconColor={COLORS.pickerArrow}
       >
         <Picker.Item
           style={styles.option}
@@ -45,6 +45,9 @@ const useStyles = createThemedStyles((COLORS) => ({
     borderColor: COLORS.borderStrong,
     borderRadius: BORDER_RADIUS.md,
     marginBottom: SPACING.md,
+    // Android pinta el fondo de la opción también aquí, sobre las esquinas
+    backgroundColor: COLORS.surface,
+    overflow: 'hidden',
   },
   picker: {
     // Sin alto fijo: el texto nativo se corta si no cabe con su relleno.

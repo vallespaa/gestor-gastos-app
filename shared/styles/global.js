@@ -22,6 +22,7 @@ const LIGHT_COLORS = {
   // Campos cuyo estilo no los dice: los que ponía Android
   inputText: 'rgba(0,0,0,0.87)',
   placeholder: 'rgba(0,0,0,0.54)',
+  pickerArrow: '#666666',
 
   // Bordes
   border: '#E5E7EB',
@@ -63,6 +64,7 @@ const DARK_COLORS = {
   // Campos cuyo estilo no los dice
   inputText: '#ECECEC',
   placeholder: '#A9AFBA',
+  pickerArrow: '#A9AFBA',
 
   // Bordes
   border: '#7D8490',
