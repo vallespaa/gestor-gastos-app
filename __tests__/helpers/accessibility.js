@@ -3,10 +3,14 @@
 // React Native reads all the texts of a control without a label, icons included.
 const textIn = (node) =>
   typeof node === 'string' ? node : (node.children ?? []).map(textIn).join('');
+// With everything inside it.
 export const isHidden = ({ props }) =>
   props.importantForAccessibility === 'no-hide-descendants' ||
   props.accessibilityElementsHidden === true ||
   props['aria-hidden'] === true;
+
+// Android skips it, but not what it has inside.
+const isSkipped = ({ props }) => props.importantForAccessibility === 'no';
 
 const ROLES = ['button', 'tab', 'radio'];
 const roleOf = ({ props }) => props.accessibilityRole ?? props.role;
@@ -47,7 +51,9 @@ export const controlsIn = (node, hidden = false) => {
   if (!node || typeof node === 'string') return [];
   const nowHidden = hidden || isHidden(node);
   return [
-    ...(isControl(node) ? [{ node, hidden: nowHidden }] : []),
+    ...(isControl(node)
+      ? [{ node, hidden: nowHidden || isSkipped(node) }]
+      : []),
     ...controlsIn(node.children, nowHidden),
   ];
 };

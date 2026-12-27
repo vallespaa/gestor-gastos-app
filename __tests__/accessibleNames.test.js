@@ -147,6 +147,24 @@ describe('The check fails with', () => {
       ),
       'hidden',
     ],
+    [
+      'a button that Android skips, but not for the one inside it',
+      () => (
+        <Pressable
+          importantForAccessibility="no"
+          accessibilityRole="button"
+          accessibilityLabel="Fuera"
+          onPress={press}
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Dentro"
+            onPress={press}
+          />
+        </Pressable>
+      ),
+      'hidden: View "Fuera"',
+    ],
   ])('%s', async (_, render, problem) => {
     let renderer;
     await act(async () => {
@@ -226,6 +244,7 @@ it.each([
   ]);
 });
 
+// A detail stays drawn while it slides out, so ask it whether it is open.
 it.each(WINDOWS.slice(0, 3))(
   'the area outside the detail of %s closes it',
   async (...scene) => {
@@ -237,6 +256,19 @@ it.each(WINDOWS.slice(0, 3))(
     expect(isOpen()).toBe(true);
     await screen.press('Cerrar');
     expect(isOpen()).toBe(false);
+  },
+);
+
+it.each(WINDOWS.slice(3))(
+  'the area outside the window of %s closes it',
+  async (...scene) => {
+    const [name, , , inside] = scene;
+    const screen = await openWindow(scene);
+    // The label is only in the area outside: a button «Cerrar» has just a text.
+    await screen.press(
+      name.startsWith('the calendar') ? 'Cerrar calendario' : 'Cerrar',
+    );
+    expect(screen.texts()).not.toContain(inside);
   },
 );
 
@@ -323,7 +355,7 @@ describe('In a summary', () => {
     return [node, ...nodesIn(node.children)];
   };
   const nodesOf = (screen) => nodesIn(screen.toJSON());
-  const open = async (amounts) => {
+  const open = async (amounts, period = 'MONTH') => {
     const names = ['Casa', 'Ocio', 'Salud'];
     await resetStorage({
       accounts: [],
@@ -343,7 +375,7 @@ describe('In a summary', () => {
         date: new Date().toISOString(),
       })),
     });
-    return openScreen(OverviewScreen, { period: 'MONTH' });
+    return openScreen(OverviewScreen, { period });
   };
   const rows = (screen) =>
     nodesOf(screen)
@@ -362,21 +394,29 @@ describe('In a summary', () => {
     ]);
   });
 
-  it('the chart is hidden and the new period is announced', async () => {
+  it('the chart is hidden', async () => {
     const screen = await open([420]);
     const hidden = nodesOf(screen).filter(isHidden);
     expect(hidden.flatMap(nodesIn).map(({ type }) => type)).toContain(
       'PieChart',
     );
-    const announced = () =>
-      nodesOf(screen)
-        .filter(({ props }) => props.accessibilityLiveRegion === 'polite')
-        .map(({ children }) => children.join(''));
-    const [before] = announced();
-    await screen.press('Periodo anterior');
-    expect(announced()).toHaveLength(1);
-    expect(announced()).not.toEqual([before]);
   });
+
+  it.each(['DAY', 'WEEK', 'MONTH', 'YEAR'])(
+    'the new period is announced: %s',
+    async (period) => {
+      const screen = await open([420], period);
+      const announced = () =>
+        nodesOf(screen)
+          .filter(({ props }) => props.accessibilityLiveRegion === 'polite')
+          .map(({ children }) => children.join(''));
+      const before = announced();
+      expect(before).toHaveLength(1);
+      await screen.press('Periodo anterior');
+      expect(announced()).toHaveLength(1);
+      expect(announced()).not.toEqual(before);
+    },
+  );
 });
 
 it.each([
