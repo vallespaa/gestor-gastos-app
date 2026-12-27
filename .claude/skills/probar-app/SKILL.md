@@ -79,8 +79,8 @@ Commit first: the command below does not see uncommitted or new files, and the f
 ## Before opening the PR
 
 1. If the change adds behavior a user can see, add or extend a flow.
-2. Run the flows of the table once, with the final code. If app code changes afterwards, run again the flows of what changed.
-3. In the PR, say which flows ran and their result, which did not and why. If the PR changes something in the last column, say how it was checked or that it is unchecked on Android. Tick "Dispositivo / build de prueba" only for what a flow really checked.
+2. Run the flows of the table once, when the code is closed: if someone reviews it first, after that review. If something changes afterwards, apply the table and the rules under it only to the files changed since the tested commit (`git diff --no-renames --name-only <commit> HEAD`, which gives both paths of a moved file) and run those flows again. The other results still count.
+3. In the PR, say which flows ran and their result, which did not and why. If some ran on an earlier commit, name it and list the files changed since. If the PR changes something in the last column, say how it was checked or that it is unchecked on Android. Tick "Dispositivo / build de prueba" only for what a flow really checked.
 
 `/release` needs all the flows to pass on the code that is published. If one finds a bug that a PR missed, correct the table.
 
