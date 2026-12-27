@@ -28,6 +28,8 @@ const BAD = [
   "export const c = { value: 'rgba(0,0,0,0.4)' };",
   "export const d = { value: 'hsl(220, 13%, 95%)' };",
   'export const e = (x) => ({ value: `rgba(0,0,0,${x})` });',
+  'export const m = { value: `#fff` };',
+  'export const n = (alpha) => ({ value: `#1A1A1A${alpha}` });',
   "export const f = { backgroundColor: 'white' };",
   "export const g = (x) => ({ color: x ? 'black' : x });",
   "export const h = (x) => ({ color: x ?? 'black' });",
@@ -45,6 +47,8 @@ const GOOD = [
   "export const c = <Ionicons name={'add'} color={COLORS.text} />;",
   "export const d = (x) => ({ color: x === 'GASTOS' ? COLORS.error : x });",
   "export const e = 'Nota #74';",
+  'export const f = (x) => `Nota #123456: ${x}`;',
+  'export const g = (x) => `${x} #123`;',
 ];
 
 it('rejects loose colors, and texts and icons without one', () => {

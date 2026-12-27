@@ -57,6 +57,8 @@ const store = {
   ],
 };
 
+const TRANSFER_ROW = 'Efectivo↳ Tarjeta3.00€';
+
 const colorsIn = (node) => {
   if (Array.isArray(node)) return node.flatMap(colorsIn);
   if (!node || typeof node === 'string') return [];
@@ -75,6 +77,22 @@ beforeEach(async () => {
 });
 afterEach(closeScreens);
 
+// What react-native-modal puts behind a detail, in any theme.
+const BACKDROP = 'black';
+
+const changesItsColors = async (screen, ...others) => {
+  const inTheme = (colors) => {
+    const shown = colorsIn(screen.toJSON());
+    expect(shown.length).toBeGreaterThan(3);
+    const allowed = [...Object.values(colors), ...CATEGORY_COLORS, ...others];
+    return shown.filter((color) => !allowed.includes(color));
+  };
+
+  expect(inTheme(LIGHT_COLORS)).toEqual([]);
+  await screen.setColors(OTHER_COLORS);
+  expect(inTheme(OTHER_COLORS)).toEqual([]);
+};
+
 // Also the header, which each screen sets by itself.
 it.each([
   ['Mes', OverviewScreen, { period: 'MONTH' }],
@@ -89,15 +107,73 @@ it.each([
   ['Editar categoría', CategoryFormScreen, { category }],
   ['Ajustes', SettingsScreen],
 ])('%s changes all its colors while open', async (_, Screen, params = {}) => {
-  const screen = await openScreen(Screen, params);
-  const inTheme = (colors) => {
-    const shown = colorsIn(screen.toJSON());
-    expect(shown.length).toBeGreaterThan(3);
-    const allowed = [...Object.values(colors), ...CATEGORY_COLORS];
-    return shown.filter((color) => !allowed.includes(color));
-  };
+  await changesItsColors(await openScreen(Screen, params));
+});
 
-  expect(inTheme(LIGHT_COLORS)).toEqual([]);
-  await screen.setColors(OTHER_COLORS);
-  expect(inTheme(OTHER_COLORS)).toEqual([]);
+// `inside` is a text that only the open window shows.
+it.each([
+  [
+    'a transaction',
+    TransactionsScreen,
+    ['Comida-5.00€'],
+    'ACTUALIZAR TRANSACCIÓN',
+  ],
+  ['a transfer', TransactionsScreen, [TRANSFER_ROW], 'Cuenta de origen'],
+  ['an adjustment', TransactionsScreen, ['Tarjeta9.00€'], 'ACTUALIZAR AJUSTE'],
+  ['the calendar', AddExpenseScreen, ['Fecha: Hoy'], '15'],
+  [
+    'the calendar over a detail',
+    TransactionsScreen,
+    ['Comida-5.00€', 'Fecha: Hoy'],
+    '15',
+  ],
+  [
+    'choosing an account',
+    AddExpenseScreen,
+    ['Selecciona cuenta'],
+    'Selecciona una cuenta',
+  ],
+  ['the note', AddExpenseScreen, ['Añadir nota'], 'Escribe una nota'],
+  [
+    'deleting an account',
+    AccountFormScreen,
+    ['Eliminar cuenta', 'Mover a otra cuenta'],
+    'Mover y eliminar la cuenta',
+    { account },
+  ],
+  [
+    'movements without an account',
+    AccountsScreen,
+    ['Resolver', 'Borrar los movimientos'],
+    'Borrar los movimientos sin cuenta',
+  ],
+])(
+  'the window of %s changes all its colors while open',
+  async (_, Screen, path, inside, params = {}) => {
+    const screen = await openScreen(Screen, params);
+    expect(screen.texts()).not.toContain(inside);
+    for (const button of path) await screen.press(button);
+    expect(screen.texts()).toContain(inside);
+
+    const isDetail = Screen === TransactionsScreen;
+    await changesItsColors(screen, ...(isDetail ? [BACKDROP] : []));
+    expect(screen.texts()).toContain(inside);
+  },
+);
+
+it('a detail keeps the amount being typed when the colors change', async () => {
+  const screen = await openScreen(TransactionsScreen);
+  await screen.press('Comida-5.00€');
+  await screen.type('Cantidad (€)', '12,');
+
+  await changesItsColors(screen, BACKDROP);
+  expect(screen.input('Cantidad (€)').props.value).toBe('12,');
+});
+
+it('the header changes its color when there is no balance', async () => {
+  await AsyncStorage.setItem('transactions', '{');
+  const screen = await openScreen(OverviewScreen, { period: 'MONTH' });
+  expect(screen.texts()).toContain('Saldo no disponible');
+
+  await changesItsColors(screen);
 });

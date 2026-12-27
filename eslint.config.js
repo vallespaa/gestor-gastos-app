@@ -18,7 +18,13 @@ const colorRules = [
     message: 'Usa un color de shared/styles/global.js.',
   },
   {
-    selector: 'TemplateElement[value.raw=/(rgb|hsl)a?\\(|#[0-9a-f]{6}/i]',
+    selector: 'TemplateElement[value.raw=/(rgb|hsl)a?\\(/i]',
+    message: 'Usa un color de shared/styles/global.js.',
+  },
+  {
+    // Solo al principio y entero: `Nota #123456: ${x}` no es un color
+    selector:
+      'TemplateElement:first-child[value.raw=/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i]',
     message: 'Usa un color de shared/styles/global.js.',
   },
   ...COLOR_PLACES.flatMap((place) => [

@@ -64,7 +64,7 @@ A component gets its colors from `shared/context/ThemeContext.js`, so that they 
 - Use `ThemedText` and `ThemedTextInput` from `ui/components/` instead of `Text` and `TextInput`: they always have a color.
 - A header set with `navigation.setOptions` needs `COLORS` or `styles` in the dependencies of its effect, or it keeps the old colors.
 
-ESLint rejects loose colors, the `Text` of React Native and icons without a color. `__tests__/screenColors.test.js` changes the colors of each open screen: add new screens to it.
+ESLint rejects loose colors, the `Text` of React Native and icons without a color. It misses a color name outside a `…color` property, such as `const c = 'white'`. `__tests__/screenColors.test.js` changes the colors of each screen and window while open: add new ones to it.
 
 ## Adding an entity or feature
 1. Entity in `app/domain/entities/` and abstract repository in `app/domain/repositories/`.

@@ -15,7 +15,7 @@ import {
 const screenHeight = Dimensions.get('window').height;
 
 // La ventana y los botones del detalle de cualquier movimiento. Los campos van
-// dentro, con `detailStyles`.
+// dentro, con `useDetailStyles`.
 export default function MovementDetailModal({
   isVisible,
   onClose,
