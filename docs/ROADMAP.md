@@ -6,7 +6,7 @@ Este roadmap detalla las tareas pendientes y planeadas para el desarrollo de la 
 
 ## 🔜 [0.7.0]
 
-Todo hecho. Falta la prueba final con el APK y publicarla.
+- Nombres accesibles de la interfaz
 
 ---
 
