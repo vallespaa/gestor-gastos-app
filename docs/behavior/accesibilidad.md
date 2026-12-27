@@ -9,7 +9,7 @@ Qué dice la app a un lector de pantalla (TalkBack), y por qué. Lo actualiza el
 - Las pestañas, las cuentas, los colores y los iconos dicen cuál está elegido.
   **Por qué:** a la vista solo lo dice el color o el borde.
 - Cada color y cada icono de una categoría tiene su nombre, como «Verde lima» o «Mando de juegos».
-- Lo que queda fuera de una ventana y la cierra se llama «Cerrar». En el calendario es «Cerrar calendario», y en el menú lateral, «Cerrar menú».
+- Lo que queda fuera de una ventana y la cierra se llama «Cerrar». En el calendario es «Cerrar calendario», y en el menú lateral, «Cerrar menú», aunque en Android el lector no llega hasta ahí: se cierra con «atrás» (ver [KNOWN_ISSUES.md](../KNOWN_ISSUES.md)).
 
 ## Los campos
 
