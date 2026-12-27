@@ -1,13 +1,14 @@
 import { Pressable, View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useColors } from '../../../../shared/context/ThemeContext';
 import {
-  COLORS,
   FONT_SIZES,
   SPACING,
   BORDER_RADIUS,
 } from '../../../../shared/styles/global';
 
 export default function AdjustmentRow({ adjustment, account, onPress }) {
+  const COLORS = useColors();
   return (
     <Pressable
       onPress={() => onPress(adjustment)}

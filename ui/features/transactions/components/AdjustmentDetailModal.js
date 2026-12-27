@@ -7,13 +7,14 @@ import AccountPicker from '../../../components/AccountPicker';
 import DateSelector from '../../../components/DateSelector';
 import { useMovementDetail } from '../hooks/useMovementDetail';
 import { toAmountText, toStoredDate } from '../utils/movementFields';
-import MovementDetailModal, { detailStyles } from './MovementDetailModal';
+import MovementDetailModal, { useDetailStyles } from './MovementDetailModal';
 
 export default function AdjustmentDetailModal({
   isVisible,
   onClose,
   adjustment,
 }) {
+  const detailStyles = useDetailStyles();
   const { editAdjustment, removeAdjustment } = useFinancial();
   const { accounts, getAccountById } = useAccounts();
   const { isSaving, save, askAndDelete } = useMovementDetail(

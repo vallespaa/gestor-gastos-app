@@ -1,21 +1,13 @@
 import { useState } from 'react';
-import {
-  Pressable,
-  Modal,
-  Text,
-  View,
-  FlatList,
-  StyleSheet,
-} from 'react-native';
+import { Pressable, Modal, Text, View, FlatList } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LOAD_STATUS } from '../../shared/context/useStoredList';
 import LoadNotice from './LoadNotice';
 import {
-  COLORS,
-  SPACING,
-  BORDER_RADIUS,
-  FONT_SIZES,
-} from '../../shared/styles/global';
+  createThemedStyles,
+  useColors,
+} from '../../shared/context/ThemeContext';
+import { SPACING, BORDER_RADIUS, FONT_SIZES } from '../../shared/styles/global';
 
 export default function AccountSelector({
   accounts,
@@ -23,6 +15,8 @@ export default function AccountSelector({
   selectedAccount,
   onSelect,
 }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const [showModal, setShowModal] = useState(false);
 
   const handleSelect = (id) => {
@@ -103,7 +97,7 @@ export default function AccountSelector({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   button: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -159,4 +153,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
   },
-});
+}));

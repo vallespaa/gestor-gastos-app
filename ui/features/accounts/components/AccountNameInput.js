@@ -1,11 +1,17 @@
-import { View, Text, TextInput, StyleSheet } from 'react-native';
-import { COLORS, FONT_SIZES, SPACING } from '../../../../shared/styles/global';
+import { View, Text, TextInput } from 'react-native';
+import {
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import { FONT_SIZES, SPACING } from '../../../../shared/styles/global';
 
 export default function AccountNameInput({
   value,
   onChangeText,
   maxLength = 30,
 }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const remainingChars = maxLength - (value?.length || 0);
 
   return (
@@ -41,7 +47,7 @@ export default function AccountNameInput({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   container: {
     marginBottom: SPACING.md,
   },
@@ -82,4 +88,4 @@ const styles = StyleSheet.create({
   charCounterWarning: {
     color: COLORS.warning, // Color cuando quedan pocos caracteres
   },
-});
+}));

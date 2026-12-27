@@ -19,6 +19,7 @@ jest.mock('react', () => ({
   useState: (initial) => require('./helpers/hookState').useState(initial),
   useRef: (initial) => require('./helpers/hookState').useRef(initial),
   useCallback: (callback) => callback,
+  useContext: (context) => context._currentValue,
 }));
 jest.mock('../shared/context/AccountsContext', () => ({
   useAccounts: jest.fn(),

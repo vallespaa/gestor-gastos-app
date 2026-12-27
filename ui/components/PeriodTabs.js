@@ -1,10 +1,6 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native';
-import {
-  COLORS,
-  SPACING,
-  BORDER_RADIUS,
-  FONT_SIZES,
-} from '../../shared/styles/global';
+import { View, Text, Pressable } from 'react-native';
+import { createThemedStyles } from '../../shared/context/ThemeContext';
+import { SPACING, BORDER_RADIUS, FONT_SIZES } from '../../shared/styles/global';
 
 const PERIODS = [
   { key: 'DAY', label: 'd' },
@@ -14,6 +10,7 @@ const PERIODS = [
 ];
 
 export default function PeriodTabs({ period, setPeriod }) {
+  const styles = useStyles();
   return (
     <View style={styles.tabContainer}>
       {PERIODS.map(({ key, label }) => (
@@ -35,7 +32,7 @@ export default function PeriodTabs({ period, setPeriod }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   tabContainer: {
     flexDirection: 'row',
     marginVertical: SPACING.sm,
@@ -65,4 +62,4 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.5,
   },
-});
+}));

@@ -1,7 +1,7 @@
-import { ScrollView, Text, StyleSheet, Pressable } from 'react-native';
+import { ScrollView, Text, Pressable } from 'react-native';
 import { TYPE_FILTERS } from '../utils/buildSections';
+import { createThemedStyles } from '../../../../shared/context/ThemeContext';
 import {
-  COLORS,
   SPACING,
   BORDER_RADIUS,
   FONT_SIZES,
@@ -16,6 +16,7 @@ const FILTERS = [
 ];
 
 export default function TypeFilterChips({ filter, setFilter }) {
+  const styles = useStyles();
   return (
     <ScrollView
       horizontal
@@ -46,7 +47,7 @@ export default function TypeFilterChips({ filter, setFilter }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   // Sin esto, el ScrollView horizontal ocupa también el alto de la lista
   scroll: {
     flexGrow: 0,
@@ -80,4 +81,4 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.5,
   },
-});
+}));

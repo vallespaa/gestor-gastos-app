@@ -1,8 +1,10 @@
 import { useLayoutEffect, useCallback, useRef } from 'react';
 import { Pressable, Text } from 'react-native';
-import { COLORS, SPACING } from '../../../../shared/styles/global';
+import { createThemedStyles } from '../../../../shared/context/ThemeContext';
+import { SPACING } from '../../../../shared/styles/global';
 
 export function useAddTransactionHeader({ navigation, isLoading, onSave }) {
+  const styles = useStyles();
   // Guardamos onSave en una ref para que el botón no se recree en cada
   // render (onSave cambia siempre) y se use siempre la última versión.
   const onSaveRef = useRef(onSave);
@@ -21,7 +23,7 @@ export function useAddTransactionHeader({ navigation, isLoading, onSave }) {
         <Text style={styles.headerButtonText}>Guardar</Text>
       </Pressable>
     );
-  }, [isLoading]);
+  }, [isLoading, styles]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -30,7 +32,7 @@ export function useAddTransactionHeader({ navigation, isLoading, onSave }) {
   }, [navigation, renderSaveButton]);
 }
 
-const styles = {
+const useStyles = createThemedStyles((COLORS) => ({
   headerButton: {
     padding: SPACING.sm,
     marginRight: SPACING.sm,
@@ -40,4 +42,4 @@ const styles = {
     fontSize: 18,
     color: COLORS.text,
   },
-};
+}));

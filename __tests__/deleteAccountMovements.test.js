@@ -7,7 +7,7 @@ import {
   StyleSheet,
   Text,
 } from 'react-native';
-import { COLORS } from '../shared/styles/global';
+import { LIGHT_COLORS } from '../shared/styles/global';
 import AccountFormScreen from '../ui/features/accounts/AccountFormScreen';
 import AccountsScreen from '../ui/features/accounts/AccountsScreen';
 import DeleteAccountModal from '../ui/features/accounts/components/DeleteAccountModal';
@@ -361,7 +361,7 @@ describe('asking', () => {
     const isDimmed = (label) => look(label).opacity < 1;
     const chosen = () =>
       ['Efectivo', 'Ahorro'].filter(
-        (label) => look(label).borderColor === COLORS.primary,
+        (label) => look(label).borderColor === LIGHT_COLORS.accent,
       );
     expect(chosen()).toEqual([]);
     expect(isDimmed('Efectivo')).toBe(false);

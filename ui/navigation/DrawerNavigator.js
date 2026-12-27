@@ -9,7 +9,8 @@ import OverviewScreen from '../features/overview/OverviewScreen';
 import TransactionsScreen from '../features/transactions/TransactionsScreen';
 import SettingsScreen from '../features/settings/SettingsScreen.js';
 import { MaterialIcons } from '@expo/vector-icons';
-import { COLORS, FONT_SIZES, SPACING } from '../../shared/styles/global';
+import { useColors } from '../../shared/context/ThemeContext';
+import { FONT_SIZES, SPACING } from '../../shared/styles/global';
 
 const Drawer = createDrawerNavigator();
 
@@ -39,6 +40,7 @@ function CustomDrawerContent(props) {
 }
 
 export default function DrawerNavigator() {
+  const COLORS = useColors();
   return (
     <Drawer.Navigator
       drawerContent={(props) => <CustomDrawerContent {...props} />}

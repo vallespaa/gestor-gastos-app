@@ -2,9 +2,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS } from '../../../../shared/styles/global';
+import { useColors } from '../../../../shared/context/ThemeContext';
 
 export default function FloatingAddButton() {
+  const COLORS = useColors();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
 

@@ -1,11 +1,7 @@
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { LOAD_STATUS } from '../../shared/context/useStoredList';
-import {
-  COLORS,
-  FONT_SIZES,
-  SPACING,
-  BORDER_RADIUS,
-} from '../../shared/styles/global';
+import { createThemedStyles } from '../../shared/context/ThemeContext';
+import { FONT_SIZES, SPACING, BORDER_RADIUS } from '../../shared/styles/global';
 
 // Aviso para una pantalla cuyos datos no han cargado o no se han podido leer.
 // `compact` lo pone en una fila, para donde falta altura.
@@ -15,6 +11,7 @@ export default function LoadNotice({
   loadingText = 'Cargando…',
   errorText = 'No se han podido cargar los datos.',
 }) {
+  const styles = useStyles();
   if (load.status === LOAD_STATUS.READY) return null;
 
   if (load.status === LOAD_STATUS.LOADING) {
@@ -44,7 +41,7 @@ export default function LoadNotice({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   container: {
     alignItems: 'center',
     padding: SPACING.md,
@@ -76,4 +73,4 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.7,
   },
-});
+}));

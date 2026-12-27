@@ -1,17 +1,13 @@
 import { useState } from 'react';
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { MOVEMENTS } from '../../../../app/application/deleteAccount';
 import { roundAsShown } from '../../../../shared/utils/calculator';
 import {
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import {
   BORDER_RADIUS,
-  COLORS,
   FONT_SIZES,
   SPACING,
 } from '../../../../shared/styles/global';
@@ -23,12 +19,14 @@ export const change = (name, before, after) =>
     ? `${name} sigue en ${euros(after)}.`
     : `${name} pasa de ${euros(before)} a ${euros(after)}.`;
 
-function Button({ label, color = COLORS.primary, onPress, disabled }) {
+function Button({ label, color, onPress, disabled }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   return (
     <Pressable
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: color },
+        { backgroundColor: color ?? COLORS.primary },
         (pressed || disabled) && styles.dimmed,
       ]}
       accessibilityRole="button"
@@ -41,6 +39,7 @@ function Button({ label, color = COLORS.primary, onPress, disabled }) {
 }
 
 function Destination({ account, isSelected, onPress, disabled }) {
+  const styles = useStyles();
   return (
     <Pressable
       style={({ pressed }) => [
@@ -64,6 +63,8 @@ function Destination({ account, isSelected, onPress, disabled }) {
 
 // Lo que se pregunta en `question` y lo que dice cada paso en `texts`.
 function Question({ title, question, texts, isBusy, onConfirm, onCancel }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const { movementCount, total, destinations } = question;
   const [choice, setChoice] = useState(null);
   const [toAccountId, setToAccountId] = useState(null);
@@ -187,6 +188,7 @@ export default function MovementsPanel({
   onConfirm,
   onCancel,
 }) {
+  const styles = useStyles();
   return (
     <Modal
       visible={question !== null}
@@ -215,7 +217,7 @@ export default function MovementsPanel({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   backdrop: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -288,4 +290,4 @@ const styles = StyleSheet.create({
   dimmed: {
     opacity: 0.5,
   },
-});
+}));

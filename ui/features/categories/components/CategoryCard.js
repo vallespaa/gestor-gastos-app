@@ -1,13 +1,18 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  COLORS,
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import {
   FONT_SIZES,
   SPACING,
   BORDER_RADIUS,
 } from '../../../../shared/styles/global';
 
 export default function CategoryCard({ category, onPress }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const { name, color, icon } = category;
 
   return (
@@ -27,7 +32,7 @@ export default function CategoryCard({ category, onPress }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   card: {
     backgroundColor: COLORS.card,
     width: 96,
@@ -57,4 +62,4 @@ const styles = StyleSheet.create({
     opacity: 0.7,
     transform: [{ scale: 0.95 }],
   },
-});
+}));

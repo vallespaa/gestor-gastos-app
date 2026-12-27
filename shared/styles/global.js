@@ -1,6 +1,6 @@
 // Un nombre por uso, no por color: dos usos que hoy coinciden pueden necesitar
 // colores distintos en otro tema.
-const COLORS = {
+const LIGHT_COLORS = {
   // Fondos
   background: '#FFFFFF', // pantallas, y campos y botones sin relleno
   surface: '#FFFFFF', // ventanas que se abren encima
@@ -55,4 +55,4 @@ const BORDER_RADIUS = {
   xl: 32,
 };
 
-export { COLORS, FONT_SIZES, SPACING, BORDER_RADIUS };
+export { LIGHT_COLORS, FONT_SIZES, SPACING, BORDER_RADIUS };

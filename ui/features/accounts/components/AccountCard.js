@@ -1,6 +1,9 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import {
-  COLORS,
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import {
   FONT_SIZES,
   SPACING,
   BORDER_RADIUS,
@@ -8,6 +11,8 @@ import {
 
 // Sin balance (null) mientras faltan datos para calcularlo
 export default function AccountCard({ account, balance, onPress }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const { name } = account;
   const hasBalance = balance !== null;
   const signColor = balance >= 0 ? COLORS.success : COLORS.error;
@@ -33,7 +38,7 @@ export default function AccountCard({ account, balance, onPress }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   card: {
     backgroundColor: COLORS.card,
     width: '100%',
@@ -55,4 +60,4 @@ const styles = StyleSheet.create({
     opacity: 0.7,
     transform: [{ scale: 0.95 }],
   },
-});
+}));

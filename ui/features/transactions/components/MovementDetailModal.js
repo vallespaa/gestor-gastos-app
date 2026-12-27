@@ -1,15 +1,11 @@
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  Dimensions,
-  Pressable,
-} from 'react-native';
+import { View, Text, ScrollView, Dimensions, Pressable } from 'react-native';
 import Modal from 'react-native-modal';
 import { MaterialIcons } from '@expo/vector-icons';
 import {
-  COLORS,
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import {
   SPACING,
   BORDER_RADIUS,
   FONT_SIZES,
@@ -29,6 +25,8 @@ export default function MovementDetailModal({
   onDelete,
   children,
 }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   return (
     <Modal
       isVisible={isVisible}
@@ -72,7 +70,7 @@ export default function MovementDetailModal({
   );
 }
 
-export const detailStyles = StyleSheet.create({
+export const useDetailStyles = createThemedStyles((COLORS) => ({
   input: {
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -89,9 +87,9 @@ export const detailStyles = StyleSheet.create({
     fontSize: FONT_SIZES.sm,
     color: COLORS.textMuted,
   },
-});
+}));
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   modal: {
     justifyContent: 'flex-end',
     margin: 0,
@@ -148,4 +146,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

@@ -20,16 +20,17 @@ import {
   formatMonth,
 } from '../../shared/utils/dateUtils';
 import {
-  COLORS,
-  SPACING,
-  BORDER_RADIUS,
-  FONT_SIZES,
-} from '../../shared/styles/global';
+  createThemedStyles,
+  useColors,
+} from '../../shared/context/ThemeContext';
+import { SPACING, BORDER_RADIUS, FONT_SIZES } from '../../shared/styles/global';
 
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const TOUCH_SIZE = 44;
 
 function Stepper({ title, unit, onStep }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const arrow = (icon, label, amount) => (
     <Pressable
       accessibilityRole="button"
@@ -53,6 +54,7 @@ function Stepper({ title, unit, onStep }) {
 }
 
 function Day({ day, isSelected, isToday, onPress }) {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -79,6 +81,7 @@ function Day({ day, isSelected, isToday, onPress }) {
 // Se monta al abrir: así empieza siempre en el mes de la fecha y con el día de
 // hoy al día, aunque la app lleve abierta desde ayer.
 function Calendar({ date, onSelect, onClose }) {
+  const styles = useStyles();
   const [month, setMonth] = useState(() => startOfShownMonth(date));
   const [today] = useState(() => new Date());
 
@@ -163,7 +166,7 @@ export default function CalendarModal({ isVisible, date, onSelect, onClose }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   container: {
     flex: 1,
     justifyContent: 'center',
@@ -254,4 +257,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: COLORS.accent,
   },
-});
+}));

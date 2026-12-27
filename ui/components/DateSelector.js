@@ -1,11 +1,17 @@
 import { useState } from 'react';
-import { Pressable, View, Text, StyleSheet } from 'react-native';
+import { Pressable, View, Text } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { COLORS, FONT_SIZES, SPACING } from '../../shared/styles/global';
+import {
+  createThemedStyles,
+  useColors,
+} from '../../shared/context/ThemeContext';
+import { FONT_SIZES, SPACING } from '../../shared/styles/global';
 import { formatRelativeDate } from '../../shared/utils/dateUtils';
 import CalendarModal from './CalendarModal';
 
 export default function DateSelector({ date, setDate }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const [show, setShow] = useState(false);
 
   const currentDate = date instanceof Date ? date : new Date();
@@ -42,7 +48,7 @@ export default function DateSelector({ date, setDate }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   option: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -59,4 +65,4 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.sm,
     color: COLORS.text,
   },
-});
+}));

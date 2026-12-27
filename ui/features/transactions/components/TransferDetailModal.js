@@ -7,9 +7,10 @@ import AccountPicker from '../../../components/AccountPicker';
 import DateSelector from '../../../components/DateSelector';
 import { useMovementDetail } from '../hooks/useMovementDetail';
 import { toAmountText, toStoredDate } from '../utils/movementFields';
-import MovementDetailModal, { detailStyles } from './MovementDetailModal';
+import MovementDetailModal, { useDetailStyles } from './MovementDetailModal';
 
 export default function TransferDetailModal({ isVisible, onClose, transfer }) {
+  const detailStyles = useDetailStyles();
   const { editTransfer, removeTransfer } = useFinancial();
   const { accounts, getAccountById } = useAccounts();
   const { isSaving, save, askAndDelete } = useMovementDetail(transfer, onClose);

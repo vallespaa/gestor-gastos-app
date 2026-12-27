@@ -1,15 +1,21 @@
 import { useState, useLayoutEffect } from 'react';
 import { useCategories } from '../../../shared/context/CategoriesContext';
 import { LOAD_STATUS } from '../../../shared/context/useStoredList';
-import { Text, FlatList, StyleSheet, Pressable } from 'react-native';
+import { Text, FlatList, Pressable } from 'react-native';
 import ThemedView from '../../components/ThemedView';
 import LoadNotice from '../../components/LoadNotice';
 import TabSelector from '../../components/TabSelector';
 import CategoryCard from './components/CategoryCard';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, FONT_SIZES, SPACING } from '../../../shared/styles/global';
+import {
+  createThemedStyles,
+  useColors,
+} from '../../../shared/context/ThemeContext';
+import { FONT_SIZES, SPACING } from '../../../shared/styles/global';
 
 export default function CategoriesScreen({ navigation }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const [tab, setTab] = useState('GASTOS');
   const load = useCategories();
 
@@ -31,7 +37,7 @@ export default function CategoriesScreen({ navigation }) {
         </Pressable>
       ),
     });
-  }, [navigation]);
+  }, [navigation, COLORS]);
 
   return (
     <ThemedView>
@@ -64,7 +70,7 @@ export default function CategoriesScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   list: {
     paddingVertical: SPACING.md,
     paddingHorizontal: SPACING.sm,
@@ -78,4 +84,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontSize: FONT_SIZES.sm,
   },
-});
+}));

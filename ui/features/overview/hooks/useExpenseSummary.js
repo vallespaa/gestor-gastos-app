@@ -1,7 +1,9 @@
 import { useCategories } from '../../../../shared/context/CategoriesContext';
-import { COLORS, FONT_SIZES } from '../../../../shared/styles/global';
+import { useColors } from '../../../../shared/context/ThemeContext';
+import { FONT_SIZES } from '../../../../shared/styles/global';
 
 export const useExpenseSummary = (expenses) => {
+  const COLORS = useColors();
   const { getCategoryById } = useCategories();
 
   let total = 0;

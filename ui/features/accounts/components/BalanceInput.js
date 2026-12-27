@@ -1,12 +1,18 @@
 import { useCallback } from 'react';
-import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { View, Text, TextInput } from 'react-native';
 import LoadNotice from '../../../components/LoadNotice';
-import { COLORS, FONT_SIZES, SPACING } from '../../../../shared/styles/global';
+import {
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import { FONT_SIZES, SPACING } from '../../../../shared/styles/global';
 
 // `value` es el texto tal como se ha escrito: se lee al guardar, porque a medio
 // escribir no se sabe si un punto separa miles o decimales. Es null, y no se
 // puede editar, mientras no se conoce el balance real.
 export default function BalanceInput({ value, onChangeText, isEditing, load }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const isAvailable = value !== null;
 
   // Si está vacío al perder el foco, establecer como 0. Un 0 sin tocar no está
@@ -53,7 +59,7 @@ export default function BalanceInput({ value, onChangeText, isEditing, load }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   container: {
     marginTop: SPACING.md,
   },
@@ -88,4 +94,4 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     marginTop: SPACING.xs,
   },
-});
+}));

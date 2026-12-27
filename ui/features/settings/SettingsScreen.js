@@ -1,11 +1,17 @@
 import { useNavigation } from '@react-navigation/native';
-import { View, Text, StyleSheet, Pressable, Linking } from 'react-native';
+import { View, Text, Pressable, Linking } from 'react-native';
 import ThemedView from '../../components/ThemedView';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
-import { COLORS, FONT_SIZES, SPACING } from '../../../shared/styles/global';
+import {
+  createThemedStyles,
+  useColors,
+} from '../../../shared/context/ThemeContext';
+import { FONT_SIZES, SPACING } from '../../../shared/styles/global';
 
 export default function SettingsScreen() {
+  const COLORS = useColors();
+  const styles = useStyles();
   const navigation = useNavigation();
 
   const handleFeedback = () => {
@@ -67,7 +73,7 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   sectionTitle: {
     color: COLORS.textMuted,
     fontWeight: '600',
@@ -96,4 +102,4 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.sm,
     color: COLORS.textMuted,
   },
-});
+}));

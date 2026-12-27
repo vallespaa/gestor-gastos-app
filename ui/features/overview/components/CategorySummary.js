@@ -1,12 +1,12 @@
 import { useFilteredTransactions } from '../../../hooks/useFilteredTransactions';
 import { useExpenseSummary } from '../hooks/useExpenseSummary';
 import PieChart from 'react-native-pie-chart';
-import { View, Text, StyleSheet, Dimensions, Pressable } from 'react-native';
+import { View, Text, Dimensions, Pressable } from 'react-native';
 import { format, addDays, addWeeks, addMonths, addYears } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { getWeekRange } from '../../../../shared/utils/dateUtils';
+import { createThemedStyles } from '../../../../shared/context/ThemeContext';
 import {
-  COLORS,
   FONT_SIZES,
   SPACING,
   BORDER_RADIUS,
@@ -21,6 +21,7 @@ export default function CategorySummary({
   selectedDate,
   setSelectedDate,
 }) {
+  const styles = useStyles();
   const filteredTransactions = useFilteredTransactions(
     transactions,
     tab,
@@ -102,6 +103,7 @@ export default function CategorySummary({
 }
 
 function PeriodTitle({ period, date }) {
+  const styles = useStyles();
   if (period === 'DAY') {
     return (
       <Text style={styles.periodText}>
@@ -129,7 +131,7 @@ function PeriodTitle({ period, date }) {
   return null;
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   container: {
     marginTop: SPACING.md,
     alignItems: 'center',
@@ -195,4 +197,4 @@ const styles = StyleSheet.create({
     color: COLORS.accent,
     fontWeight: 'bold',
   },
-});
+}));

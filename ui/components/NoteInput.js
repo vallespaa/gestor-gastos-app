@@ -1,21 +1,15 @@
 import { useState } from 'react';
-import {
-  Pressable,
-  Modal,
-  TextInput,
-  View,
-  Text,
-  StyleSheet,
-} from 'react-native';
+import { Pressable, Modal, TextInput, View, Text } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import {
-  COLORS,
-  SPACING,
-  BORDER_RADIUS,
-  FONT_SIZES,
-} from '../../shared/styles/global';
+  createThemedStyles,
+  useColors,
+} from '../../shared/context/ThemeContext';
+import { SPACING, BORDER_RADIUS, FONT_SIZES } from '../../shared/styles/global';
 
 export default function NoteInput({ note, onChangeNote }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const [showModal, setShowModal] = useState(false);
 
   return (
@@ -64,7 +58,7 @@ export default function NoteInput({ note, onChangeNote }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   button: {
     justifyContent: 'center',
     alignItems: 'center',
@@ -109,4 +103,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
   },
-});
+}));

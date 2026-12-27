@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text } from 'react-native';
 import { useFinancial } from '../../shared/context/FinancialContext';
 import { LOAD_STATUS } from '../../shared/context/useStoredList';
-import { COLORS, FONT_SIZES } from '../../shared/styles/global';
+import { createThemedStyles } from '../../shared/context/ThemeContext';
+import { FONT_SIZES } from '../../shared/styles/global';
 
 // Pone el balance total en la cabecera, o por qué no se puede mostrar.
 export function useBalanceHeader(navigation, fontSize) {
+  const styles = useStyles();
   const { status, totalBalance } = useFinancial();
 
   useEffect(() => {
@@ -25,10 +27,10 @@ export function useBalanceHeader(navigation, fontSize) {
     };
 
     navigation.setOptions({ headerTitle: () => <View>{renderTitle()}</View> });
-  }, [status, totalBalance, navigation, fontSize]);
+  }, [status, totalBalance, navigation, fontSize, styles]);
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   balance: {
     fontWeight: 'bold',
   },
@@ -36,4 +38,4 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     color: COLORS.textMuted,
   },
-});
+}));

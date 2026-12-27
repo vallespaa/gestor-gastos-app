@@ -1,12 +1,18 @@
-import { View, FlatList, Pressable, StyleSheet } from 'react-native';
+import { View, FlatList, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, SPACING } from '../../../../shared/styles/global';
+import {
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import { SPACING } from '../../../../shared/styles/global';
 
 export default function ColorSelector({
   selectedColor,
   onColorSelect,
   colors,
 }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const renderColorItem = ({ item: color }) => (
     <Pressable
       style={[
@@ -36,7 +42,7 @@ export default function ColorSelector({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   container: {
     marginBottom: SPACING.lg,
   },
@@ -55,4 +61,4 @@ const styles = StyleSheet.create({
   selectedColorItem: {
     borderColor: COLORS.text,
   },
-});
+}));

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, SectionList, StyleSheet } from 'react-native';
+import { View, Text, SectionList } from 'react-native';
 import { useCategories } from '../../../../shared/context/CategoriesContext';
 import { useAccounts } from '../../../../shared/context/AccountsContext';
 import { LOAD_STATUS } from '../../../../shared/context/useStoredList';
@@ -10,9 +10,11 @@ import AdjustmentDetailModal from './AdjustmentDetailModal';
 import TransactionRow from './TransactionRow';
 import TransferRow from './TransferRow';
 import AdjustmentRow from './AdjustmentRow';
-import { COLORS, FONT_SIZES, SPACING } from '../../../../shared/styles/global';
+import { createThemedStyles } from '../../../../shared/context/ThemeContext';
+import { FONT_SIZES, SPACING } from '../../../../shared/styles/global';
 
 export default function TransactionsList({ sections, load, emptyMessage }) {
+  const styles = useStyles();
   const { getCategoryById } = useCategories();
   const { getAccountById } = useAccounts();
 
@@ -102,7 +104,7 @@ export default function TransactionsList({ sections, load, emptyMessage }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   container: {
     flex: 1,
   },
@@ -119,4 +121,4 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     color: COLORS.textMuted,
   },
-});
+}));

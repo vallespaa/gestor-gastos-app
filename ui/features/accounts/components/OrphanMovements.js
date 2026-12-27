@@ -1,8 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useAccounts } from '../../../../shared/context/AccountsContext';
+import { createThemedStyles } from '../../../../shared/context/ThemeContext';
 import {
   BORDER_RADIUS,
-  COLORS,
   FONT_SIZES,
   SPACING,
 } from '../../../../shared/styles/global';
@@ -43,6 +43,7 @@ const getTexts = ({
 // Aviso de los movimientos sin cuenta, con lo que hace falta para resolverlos.
 // No aparece si no hay, ni mientras no se sabe.
 export default function OrphanMovements({ navigation }) {
+  const styles = useStyles();
   const { orphans } = useAccounts();
   const { isBusy, panel, startResolution } = useOrphanResolution(navigation);
 
@@ -77,7 +78,7 @@ export default function OrphanMovements({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   notice: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -109,4 +110,4 @@ const styles = StyleSheet.create({
   dimmed: {
     opacity: 0.5,
   },
-});
+}));

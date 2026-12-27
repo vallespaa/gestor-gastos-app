@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TextInput, Button, StyleSheet } from 'react-native';
+import { TextInput, Button } from 'react-native';
 import { useAccounts } from '../../../shared/context/AccountsContext';
 import { useFinancial } from '../../../shared/context/FinancialContext';
 import { LOAD_STATUS } from '../../../shared/context/useStoredList';
@@ -9,9 +9,15 @@ import LoadNotice from '../../components/LoadNotice';
 import AccountPicker from '../../components/AccountPicker';
 import DateSelector from '../../components/DateSelector';
 import { parseAmount } from '../../../shared/utils/calculator';
-import { COLORS, SPACING, BORDER_RADIUS } from '../../../shared/styles/global';
+import {
+  createThemedStyles,
+  useColors,
+} from '../../../shared/context/ThemeContext';
+import { SPACING, BORDER_RADIUS } from '../../../shared/styles/global';
 
 export default function TransferFormScreen({ navigation }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   const { addTransfer } = useFinancial();
   const accountsLoad = useAccounts();
   const { accounts, getAccountById } = accountsLoad;
@@ -112,7 +118,7 @@ export default function TransferFormScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   amountInput: {
     height: 48,
     borderWidth: 1,
@@ -129,4 +135,4 @@ const styles = StyleSheet.create({
     padding: SPACING.sm,
     borderRadius: BORDER_RADIUS.md,
   },
-});
+}));

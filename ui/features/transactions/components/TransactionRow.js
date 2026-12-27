@@ -1,7 +1,10 @@
-import { Pressable, View, Text, StyleSheet } from 'react-native';
+import { Pressable, View, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  COLORS,
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import {
   FONT_SIZES,
   SPACING,
   BORDER_RADIUS,
@@ -13,6 +16,8 @@ export default function TransactionRow({
   account,
   onPress,
 }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   return (
     <Pressable
       onPress={() => onPress(transaction)}
@@ -50,7 +55,7 @@ export default function TransactionRow({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -83,4 +88,4 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.5,
   },
-});
+}));

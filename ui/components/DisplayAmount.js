@@ -1,7 +1,9 @@
-import { View, Text, StyleSheet } from 'react-native';
-import { COLORS, SPACING, FONT_SIZES } from '../../shared/styles/global';
+import { View, Text } from 'react-native';
+import { createThemedStyles } from '../../shared/context/ThemeContext';
+import { SPACING, FONT_SIZES } from '../../shared/styles/global';
 
 export default function DisplayAmount({ amount, expression }) {
+  const styles = useStyles();
   const hasOperator = (input) => /[+\-*/]/.test(input);
 
   const formatExpression = (exp) => {
@@ -48,7 +50,7 @@ export default function DisplayAmount({ amount, expression }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   container: {
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
@@ -72,4 +74,4 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     color: COLORS.text,
   },
-});
+}));

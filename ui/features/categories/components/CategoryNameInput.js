@@ -1,6 +1,9 @@
-import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { View, Text, TextInput } from 'react-native';
 import {
-  COLORS,
+  createThemedStyles,
+  useColors,
+} from '../../../../shared/context/ThemeContext';
+import {
   FONT_SIZES,
   SPACING,
   BORDER_RADIUS,
@@ -11,6 +14,8 @@ export default function CategoryNameInput({
   onChangeText,
   maxLength = 20,
 }) {
+  const COLORS = useColors();
+  const styles = useStyles();
   return (
     <View>
       <TextInput
@@ -28,7 +33,7 @@ export default function CategoryNameInput({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   textInput: {
     backgroundColor: COLORS.card,
     borderRadius: BORDER_RADIUS.md,
@@ -42,4 +47,4 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.sm,
     color: COLORS.textMuted,
   },
-});
+}));

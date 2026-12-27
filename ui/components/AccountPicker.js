@@ -1,11 +1,7 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
-import {
-  COLORS,
-  SPACING,
-  BORDER_RADIUS,
-  FONT_SIZES,
-} from '../../shared/styles/global';
+import { createThemedStyles } from '../../shared/context/ThemeContext';
+import { SPACING, BORDER_RADIUS, FONT_SIZES } from '../../shared/styles/global';
 
 // `label` se ve encima del selector y es también su nombre accesible.
 export default function AccountPicker({
@@ -16,6 +12,7 @@ export default function AccountPicker({
   accessibilityLabel,
   testID,
 }) {
+  const styles = useStyles();
   return (
     <>
       {label && (
@@ -46,7 +43,7 @@ export default function AccountPicker({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   label: {
     marginBottom: SPACING.xs,
     fontSize: FONT_SIZES.sm,
@@ -63,4 +60,4 @@ const styles = StyleSheet.create({
     minHeight: 48,
     width: '100%',
   },
-});
+}));

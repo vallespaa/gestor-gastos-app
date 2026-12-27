@@ -1,12 +1,14 @@
-import { View, Text, StyleSheet, Pressable, Animated } from 'react-native';
+import { View, Text, Pressable, Animated } from 'react-native';
 import { useState, useRef, useEffect } from 'react';
-import { COLORS, FONT_SIZES } from '../../shared/styles/global';
+import { createThemedStyles } from '../../shared/context/ThemeContext';
+import { FONT_SIZES } from '../../shared/styles/global';
 
 export default function TabSelector({
   tab,
   tabs = ['GASTOS', 'INGRESOS'],
   setTab,
 }) {
+  const styles = useStyles();
   const [containerWidth, setContainerWidth] = useState(0);
   const indicatorAnim = useRef(new Animated.Value(0)).current;
 
@@ -65,7 +67,7 @@ export default function TabSelector({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((COLORS) => ({
   tabContainer: {
     flexDirection: 'row',
     overflow: 'hidden',
@@ -100,4 +102,4 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.text,
     zIndex: 2,
   },
-});
+}));
