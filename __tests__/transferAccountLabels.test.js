@@ -100,7 +100,13 @@ describe.each([
 
     const nameOf = (testID) =>
       pickerOf(screen, testID).props.accessibilityLabel;
-    expect(nameOf(`${prefix}cuenta-origen`)).toBe('Cuenta de origen');
-    expect(nameOf(`${prefix}cuenta-destino`)).toBe('Cuenta de destino');
+    await screen.pick(`${prefix}cuenta-origen`, '');
+    await screen.pick(`${prefix}cuenta-destino`, 'a1');
+    expect(nameOf(`${prefix}cuenta-origen`)).toBe(
+      'Cuenta de origen: sin elegir',
+    );
+    expect(nameOf(`${prefix}cuenta-destino`)).toBe(
+      'Cuenta de destino: Tarjeta',
+    );
   });
 });

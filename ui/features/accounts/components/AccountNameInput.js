@@ -26,6 +26,7 @@ export default function AccountNameInput({
         ]}
         value={value}
         onChangeText={onChangeText}
+        name="Nombre de la cuenta"
         placeholder="Ej: Cuenta corriente, Ahorros..."
         placeholderTextColor={COLORS.textMuted}
         maxLength={maxLength}

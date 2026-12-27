@@ -86,6 +86,7 @@ export default function TransferDetailModal({ isVisible, onClose, transfer }) {
     >
       <TextInput
         style={detailStyles.input}
+        name="Cantidad (€)"
         placeholder="Cantidad (€)"
         value={amount}
         onChangeText={setAmount}
@@ -112,6 +113,7 @@ export default function TransferDetailModal({ isVisible, onClose, transfer }) {
 
       <TextInput
         style={[detailStyles.input, detailStyles.notesInput]}
+        name="Notas"
         placeholder="Notas"
         value={note}
         onChangeText={setNote}

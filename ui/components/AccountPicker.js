@@ -7,7 +7,8 @@ import {
 } from '../../shared/context/ThemeContext';
 import { SPACING, BORDER_RADIUS, FONT_SIZES } from '../../shared/styles/global';
 
-// `label` se ve encima del selector y es también su nombre accesible.
+// `label` se ve encima del selector y es también su nombre accesible. Lleva la
+// cuenta elegida: con nombre, TalkBack no lee lo que hay dentro del selector.
 export default function AccountPicker({
   accounts,
   selectedAccount,
@@ -18,6 +19,7 @@ export default function AccountPicker({
 }) {
   const COLORS = useColors();
   const styles = useStyles();
+  const selectedName = accounts.find(({ id }) => id === selectedAccount)?.name;
   return (
     <>
       {label && (
@@ -29,7 +31,7 @@ export default function AccountPicker({
       <View style={styles.pickerContainer}>
         <Picker
           testID={testID}
-          accessibilityLabel={label ?? accessibilityLabel}
+          accessibilityLabel={`${label ?? accessibilityLabel}: ${selectedName ?? 'sin elegir'}`}
           selectedValue={selectedAccount}
           onValueChange={(itemValue) => onAccountChange(itemValue)}
           style={styles.picker}

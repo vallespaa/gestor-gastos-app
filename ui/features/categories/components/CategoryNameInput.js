@@ -24,6 +24,7 @@ export default function CategoryNameInput({
         style={styles.textInput}
         value={value}
         onChangeText={onChangeText}
+        name="Nombre de la categoría"
         placeholder="Ingresa el nombre de la categoría"
         placeholderTextColor={COLORS.textMuted}
         maxLength={maxLength}

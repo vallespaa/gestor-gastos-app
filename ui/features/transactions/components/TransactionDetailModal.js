@@ -103,6 +103,7 @@ export default function TransactionDetailModal({
     >
       <TextInput
         style={detailStyles.input}
+        name="Cantidad (€)"
         placeholder="Cantidad (€)"
         value={amount}
         onChangeText={setAmount}
@@ -117,6 +118,7 @@ export default function TransactionDetailModal({
 
       <AccountPicker
         accounts={accounts}
+        accessibilityLabel="Cuenta"
         selectedAccount={accountId}
         onAccountChange={setAccountId}
       />
@@ -125,6 +127,7 @@ export default function TransactionDetailModal({
 
       <TextInput
         style={[detailStyles.input, detailStyles.notesInput]}
+        name="Notas"
         placeholder="Notas"
         value={note}
         onChangeText={setNote}

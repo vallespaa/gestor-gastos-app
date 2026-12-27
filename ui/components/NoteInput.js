@@ -41,6 +41,7 @@ export default function NoteInput({ note, onChangeNote }) {
           <Text style={styles.modalTitle}>Escribe una nota</Text>
           <TextInput
             style={styles.input}
+            name="Notas"
             placeholder="Notas"
             placeholderTextColor={COLORS.textMuted}
             onChangeText={onChangeNote}
