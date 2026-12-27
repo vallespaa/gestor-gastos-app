@@ -75,7 +75,7 @@ ESLint rejects loose colors, the palettes in `ui/`, the `Text` of React Native a
 
 ## Accessible names
 What a screen reader says, in Spanish: [behavior/accesibilidad.md](behavior/accesibilidad.md). For a new control:
-- Everything that can be pressed needs an `accessibilityRole`: `button`, `tab` (with `accessibilityState={{ selected }}`) or `radio` (with `aria-checked`). `Pressable` already says when it is disabled.
+- Everything that can be pressed needs an `accessibilityRole`: `button`, `tab` (with `aria-selected`) or `radio` (with `aria-checked`). `Pressable` already says when it is disabled.
 - Give it an `accessibilityLabel` if it has an icon, a symbol or several texts. With only a text, that text is its name.
 - `ThemedTextInput` needs a `name`. TalkBack does not read the label of a field that has text or an example, so the component adds a hint, which it does read.
 - The label of a `Picker` includes what is chosen (`Cuenta: Tarjeta`): with a label, TalkBack does not read what is inside.

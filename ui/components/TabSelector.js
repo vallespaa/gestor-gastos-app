@@ -45,7 +45,7 @@ export default function TabSelector({
           <Pressable
             key={tabName}
             accessibilityRole="tab"
-            accessibilityState={{ selected: isActive }}
+            aria-selected={isActive}
             style={[styles.tab, { width: tabWidth }]}
             onPress={() => handlePress(tabName, index)}
           >
