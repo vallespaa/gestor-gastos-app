@@ -206,6 +206,16 @@ describe('reading the option', () => {
     seesDark();
   });
 
+  it('stays with what it read when the wait would have ended', async () => {
+    await AsyncStorage.setItem('theme', 'dark');
+    holdClock();
+    await open();
+    seesDark();
+    await act(async () => jest.advanceTimersByTime(1500));
+    expect(chosen()).toEqual(['Oscuro']);
+    seesDark();
+  });
+
   it('opens when it cannot be read', async () => {
     await AsyncStorage.setItem('theme', 'dark');
     breakReads('theme');
@@ -280,6 +290,7 @@ describe('saving it', () => {
     await pressTwice('Oscuro', 'Claro');
     expect(chosen()).toEqual(['Claro']);
     expect(await storedText('theme')).toBe('light');
+    expect(countWrites()).toBe(1);
   });
 
   it('keeps the last one when the first takes longer', async () => {
