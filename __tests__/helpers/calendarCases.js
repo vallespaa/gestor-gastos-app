@@ -22,7 +22,10 @@ const timeOf = (date) => [
 // the file runs in its own, and not in the one of the other tests.
 export const describeCalendar = (timeZone, january, july) => {
   it(`runs in ${timeZone}`, () => {
-    expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe(timeZone);
+    // Both through Intl, which may give a zone its old name.
+    const nameOf = (options) =>
+      Intl.DateTimeFormat('es', options).resolvedOptions().timeZone;
+    expect(nameOf()).toBe(nameOf({ timeZone }));
     expect(at(2025, 1, 1).getTimezoneOffset()).toBe(january);
     expect(at(2025, 7, 1).getTimezoneOffset()).toBe(july);
   });
