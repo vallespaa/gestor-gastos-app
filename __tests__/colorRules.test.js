@@ -59,7 +59,6 @@ it('accepts the colors of the theme', () => {
   expect(lint('ui/components/Example.js', GOOD)).toEqual([]);
 });
 
-// Part of #74: `warning` never existed, and is added with the dark theme.
 it('every color that the screens ask for exists', () => {
   const asked = readdirSync('ui', { recursive: true })
     .filter((file) => file.endsWith('.js'))
@@ -70,7 +69,7 @@ it('every color that the screens ask for exists', () => {
   const missing = asked.filter((name) => !(name in LIGHT_COLORS));
 
   expect(asked.length).toBeGreaterThan(100);
-  expect(new Set(missing)).toEqual(new Set(['warning']));
+  expect(missing).toEqual([]);
   // Nor is any left without use.
   expect(Object.keys(LIGHT_COLORS).filter((c) => !asked.includes(c))).toEqual(
     [],
