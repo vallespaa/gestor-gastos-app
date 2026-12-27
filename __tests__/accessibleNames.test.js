@@ -335,6 +335,14 @@ it('a picker says what it is for and what is chosen', async () => {
   );
 });
 
+it('a picker says «sin elegir» if what was chosen no longer exists', async () => {
+  const screen = await openScreen(TransactionsScreen);
+  await screen.press('Sin categoría, gasto, 5.00 €, sin cuenta');
+  expect(namesIn(screen)).toEqual(
+    expect.arrayContaining(['Categoría: sin elegir', 'Cuenta: sin elegir']),
+  );
+});
+
 it('each row of the list is one piece', async () => {
   const screen = await openScreen(TransactionsScreen);
   expect(namesIn(screen)).toEqual(

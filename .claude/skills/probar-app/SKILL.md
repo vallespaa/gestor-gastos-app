@@ -28,7 +28,7 @@ Do not run Jest, `npm run check` or `git push` (which runs it) while the emulato
 
 | Flow | Checks |
 |---|---|
-| `gasto` | An expense of 12,50 reaches the balance, the summary, the list and the account, and survives a restart. Its rows in the list and in the summary have a name for a screen reader |
+| `gasto` | An expense of 12,50 reaches the balance and the account, and survives a restart. In the list and in the summary it only checks what a screen reader gets from its row, which is built apart from the amount shown |
 | `gasto-invalido` | Saving with no amount shows the native alert and stores nothing |
 | `transferencia` | A transfer of 10,25 moves money and keeps the total |
 | `detalle` | A transaction edited and deleted from its detail, after cancelling once, closes it, and both changes survive a restart |
@@ -47,9 +47,9 @@ Commit first: the command below does not see uncommitted or new files, and the f
 
 | Changed file | Flows | Not in any flow |
 |---|---|---|
-| `ui/features/overview/`, except `FloatingAddButton.js` | `gasto`, `gasto-invalido` | Any period but `Mes`, changing the date, income, the chart and the percentage bar of each category |
+| `ui/features/overview/`, except `FloatingAddButton.js` | `gasto`, `gasto-invalido` | Any period but `Mes`, changing the date, income, the chart, and the visible amount and the percentage bar of each category |
 | `ui/features/add/` | `gasto`, `gasto-invalido`, `fecha` | Income, note, operations on the keypad |
-| `ui/features/transactions/` | `gasto`, `detalle`, `detalle-transferencia`, `detalle-ajuste`, `filtro`, `borrar-cuenta`, `fecha` | Date in the detail of a transfer or an adjustment, note in any detail, category of a transaction, account of a transaction or an adjustment, adding from `Lista`, movements without an account or category |
+| `ui/features/transactions/` | `gasto`, `detalle`, `detalle-transferencia`, `detalle-ajuste`, `filtro`, `borrar-cuenta`, `fecha` | Visible amount in the row of a transaction, date in the detail of a transfer or an adjustment, note in any detail, category of a transaction, account of a transaction or an adjustment, adding from `Lista`, movements without an account or category |
 | `ui/features/accounts/` | `borrar-cuenta`, `doble-pulsacion`, `importes`, `transferencia` | A `TOTAL:` other than 0, renaming an account, repeated or empty name, movements without an account |
 | `ui/features/transfers/` | `transferencia` | Date, note, warnings |
 | `ui/features/categories/` | `doble-pulsacion` | Editing, saving the color and the icon, income, deleting one in use |
