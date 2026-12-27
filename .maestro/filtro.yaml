@@ -4,7 +4,7 @@ name: Filtrar movimientos por tipo
 ---
 - runFlow: comun/abrir-limpia.yaml
 - runFlow: comun/anadir-gasto.yaml
-- tapOn: 'Show navigation menu'
+- tapOn: 'Abrir menú'
 - tapOn: 'Lista'
 - assertVisible: 'Alimentación'
 - swipe:
@@ -25,6 +25,6 @@ name: Filtrar movimientos por tipo
 - tapOn: 'Ingresos'
 - assertVisible: 'No hay movimientos de este tipo'
 - runFlow: comun/reabrir.yaml
-- tapOn: 'Show navigation menu'
+- tapOn: 'Abrir menú'
 - tapOn: 'Lista'
 - assertVisible: 'Alimentación'

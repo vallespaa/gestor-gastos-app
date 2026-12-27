@@ -13,7 +13,7 @@ name: Editar y borrar un ajuste
 - assertVisible: 'Cuenta actualizada correctamente'
 - tapOn: 'OK'
 - runFlow: comun/reabrir.yaml
-- tapOn: 'Show navigation menu'
+- tapOn: 'Abrir menú'
 - tapOn: 'Lista'
 
 - tapOn: 'Tarjeta'
@@ -37,7 +37,7 @@ name: Editar y borrar un ajuste
     timeout: 15000
 - runFlow: comun/reabrir.yaml
 - assertVisible: '-80\.00€'
-- tapOn: 'Show navigation menu'
+- tapOn: 'Abrir menú'
 - tapOn: 'Lista'
 - tapOn: 'Tarjeta'
 - assertVisible: '-80'

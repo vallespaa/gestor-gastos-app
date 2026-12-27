@@ -4,7 +4,7 @@ appId: host.exp.exponent
 name: Elegir el tema
 ---
 - runFlow: comun/abrir-limpia.yaml
-- tapOn: 'Show navigation menu'
+- tapOn: 'Abrir menú'
 - tapOn: 'Ajustes'
 - assertVisible:
     text: 'Como el móvil'
@@ -20,7 +20,7 @@ name: Elegir el tema
     text: 'Como el móvil'
     checked: false
 - runFlow: comun/reabrir.yaml
-- tapOn: 'Show navigation menu'
+- tapOn: 'Abrir menú'
 - tapOn: 'Ajustes'
 - assertVisible:
     text: 'Oscuro'

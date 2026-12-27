@@ -19,7 +19,7 @@ name: Editar y borrar una transferencia
 - tapOn: '(?i)agregar'
 - assertVisible: 'TOTAL:'
 - runFlow: comun/reabrir.yaml
-- tapOn: 'Show navigation menu'
+- tapOn: 'Abrir menú'
 - tapOn: 'Lista'
 
 # «Atrás» cierra el detalle y no guarda lo escrito.
@@ -68,7 +68,7 @@ name: Editar y borrar una transferencia
     text: '-50\.50 €'
 
 - runFlow: comun/reabrir.yaml
-- tapOn: 'Show navigation menu'
+- tapOn: 'Abrir menú'
 - tapOn: 'Lista'
 
 # Con el teclado abierto: sin hideKeyboard antes de pulsar los botones.
@@ -92,7 +92,7 @@ name: Editar y borrar una transferencia
     notVisible: 'ACTUALIZAR TRANSFERENCIA'
     timeout: 15000
 - runFlow: comun/reabrir.yaml
-- tapOn: 'Show navigation menu'
+- tapOn: 'Abrir menú'
 - tapOn: 'Lista'
 - tapOn: '60\.75€'
 - assertVisible: '60,75'
