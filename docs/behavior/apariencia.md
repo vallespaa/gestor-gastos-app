@@ -9,6 +9,8 @@ Cómo se elige el tema claro u oscuro, qué cambia con él, y por qué. Lo actua
 - Al elegir, la app cambia al momento y sin salir de Ajustes. Con «Como el móvil», cambia también cuando cambia el móvil, aunque la app esté abierta.
 - Cambiar de tema no borra lo que se estaba escribiendo en un formulario o en un detalle.
 - Los avisos, las listas desplegables y los iconos de la barra de estado siguen el tema de la app, no el del móvil. En Expo Go los avisos salen siempre blancos.
+- El teclado sigue el tema del móvil: no es de la app. La barra de abajo de Android también. Con gestos se ve siempre; con tres botones se ven mal si los dos temas son distintos (ver [KNOWN_ISSUES.md](../KNOWN_ISSUES.md)).
+- Si el tema cambia con un detalle o una ventana abiertos, los iconos de la barra de estado cambian al cerrarlos.
 
 ## Guardarlo
 
