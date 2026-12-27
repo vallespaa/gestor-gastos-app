@@ -7,6 +7,7 @@ import { Picker } from '@react-native-picker/picker';
 import ThemedText from '../ui/components/ThemedText';
 import ThemedTextInput from '../ui/components/ThemedTextInput';
 import AccountFormScreen from '../ui/features/accounts/AccountFormScreen';
+import AccountsScreen from '../ui/features/accounts/AccountsScreen';
 import AddExpenseScreen from '../ui/features/add/AddExpenseScreen';
 import CategoryFormScreen from '../ui/features/categories/CategoryFormScreen';
 import OverviewScreen from '../ui/features/overview/OverviewScreen';
@@ -184,6 +185,26 @@ describe('The chosen one is told', () => {
       'Mando de juegos',
     ]);
   });
+});
+
+it('the account to move to is told, with its balance', async () => {
+  const screen = await openWindow(
+    WINDOWS.find(([name]) => name === 'deleting an account'),
+  );
+  const EFECTIVO = 'Efectivo, menos 6.00 €';
+  expect(choicesIn(screen, 'radio', 'checked')).toEqual([[EFECTIVO, false]]);
+  await screen.press(EFECTIVO);
+  expect(choicesIn(screen, 'radio', 'checked')).toEqual([[EFECTIVO, true]]);
+});
+
+it('an account card says its balance, or that it is not known', async () => {
+  const known = await openScreen(AccountsScreen);
+  expect(namesIn(known)).toEqual(
+    expect.arrayContaining(['Tarjeta, 1.00 €', 'Efectivo, menos 6.00 €']),
+  );
+  await AsyncStorage.setItem('transactions', '{');
+  const unknown = await openScreen(AccountsScreen);
+  expect(namesIn(unknown)).toContain('Tarjeta, saldo no disponible');
 });
 
 it('a disabled button says so', async () => {
