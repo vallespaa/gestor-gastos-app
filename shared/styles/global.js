@@ -17,6 +17,7 @@ const LIGHT_COLORS = {
   accent: '#3B82F6', // azul para textos y bordes
   success: '#16A34A',
   error: '#DC2626',
+  warning: '#B45309', // quedan pocas letras
 
   // Campos cuyo estilo no los dice: los que ponía Android
   inputText: 'rgba(0,0,0,0.87)',
