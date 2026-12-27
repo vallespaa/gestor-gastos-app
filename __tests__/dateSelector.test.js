@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { act, create } from 'react-test-renderer';
 import DateSelector from '../ui/components/DateSelector';
+import { COLORS } from '../shared/styles/global';
 
 const NOW = new Date(2026, 11, 26, 18, 30);
 const DATE = new Date(2026, 11, 9, 9, 8, 7, 6);
@@ -42,6 +43,12 @@ const days = () =>
     .filter(({ props }) => / de \d{4}$/.test(props.accessibilityLabel));
 const dayStyle = (label) =>
   StyleSheet.flatten(button(label).findByType(Text).props.style);
+// The circle behind the number: white text needs it.
+const dayBackground = (label) =>
+  button(label)
+    .findAllByType(View)
+    .map(({ props }) => StyleSheet.flatten(props.style)?.backgroundColor)
+    .find(Boolean);
 
 beforeEach(async () => {
   jest.useFakeTimers({ now: NOW });
@@ -82,12 +89,18 @@ it('says and marks the chosen day, and marks today in another way', async () => 
   expect(today.fontWeight).toBe('bold');
   const chosenDay = dayStyle('miércoles, 9 de diciembre de 2026');
   expect(chosenDay.textDecorationLine).toBeUndefined();
+  expect(chosenDay.color).toBe(COLORS.white);
+  expect(dayBackground('miércoles, 9 de diciembre de 2026')).toBe(
+    COLORS.primary,
+  );
+  expect(dayBackground('sábado, 26 de diciembre de 2026')).toBeUndefined();
 
   await press('sábado, 26 de diciembre de 2026');
   await open();
   const both = dayStyle('sábado, 26 de diciembre de 2026');
   expect(both.textDecorationLine).toBe('underline');
   expect(both.color).toBe(chosenDay.color);
+  expect(dayBackground('sábado, 26 de diciembre de 2026')).toBe(COLORS.primary);
 });
 
 it('choosing a day closes it and keeps the time', async () => {
