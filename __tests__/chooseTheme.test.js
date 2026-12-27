@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
-import { Alert, StatusBar } from 'react-native';
+import { Alert, Appearance, StatusBar } from 'react-native';
 import { act, create } from 'react-test-renderer';
 import { ThemeProvider, useColors } from '../shared/context/ThemeContext';
 import { DARK_COLORS, LIGHT_COLORS } from '../shared/styles/global';
@@ -144,6 +144,14 @@ it('a chosen theme does not follow the phone, until asked to', async () => {
   await choose('Como el móvil');
   expect(chosen()).toEqual(['Como el móvil']);
   seesDark();
+});
+
+it('shows the chosen theme also where the system cannot follow it', async () => {
+  // As on web, which has no setColorScheme
+  Appearance.setColorScheme = jest.fn();
+  await open();
+  await choose('Oscuro');
+  expect(colors).toBe(DARK_COLORS);
 });
 
 it('keeps what was typed when the phone or the option changes', async () => {
