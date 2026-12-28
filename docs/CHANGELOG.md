@@ -67,3 +67,35 @@ Todas las modificaciones importantes de este proyecto se documentarán en este a
 - Al editar un movimiento, la cantidad admite coma decimal y se rechazan valores no numéricos.
 - Las transferencias aceptan importes con coma decimal (p. ej. «12,5») en lugar de truncarlos.
 - Colores y orden de las categorías en el resumen.
+
+---
+
+## [0.7.0] - 2026-12-28
+
+### Añadido
+
+- Tema oscuro. La app sigue al móvil, y en Ajustes puedes elegir «Claro» u «Oscuro».
+- Calendario propio para elegir la fecha, en español, con botones para cambiar de mes, de año y elegir el día de hoy.
+- Las transferencias y los ajustes se pueden corregir y borrar desde la Lista.
+- Filtro por tipo en la lista de movimientos: gastos, ingresos, transferencias o ajustes.
+- Al eliminar una cuenta con movimientos puedes moverlos a otra cuenta o borrarlos, y ves antes cómo quedan los saldos.
+- «Cuentas» avisa de los movimientos que se quedaron sin cuenta y permite moverlos a una cuenta o borrarlos.
+- Con un lector de pantalla, todos los botones, campos y listas dicen en español qué son y qué está elegido.
+
+### Cambiado
+
+- «Semana» suma ahora los movimientos de lunes a domingo de la semana que indica el título, así que sus importes pueden cambiar, también los de semanas pasadas. Tus datos y tu saldo no cambian.
+- Borrar cualquier movimiento pide confirmación.
+- Los resúmenes de Día, Semana, Mes y Año pasan solos al periodo nuevo cuando cambia el día, salvo que se haya elegido otro con las flechas.
+- La app avisa si los datos no han cargado y permite reintentarlo, y ya no borra cuentas o categorías en uso ni calcula saldos con datos incompletos.
+- Las cuentas y categorías ya no pueden quedarse sin nombre ni repetirlo.
+- Al escribir el nombre de una cuenta, el contador avisa con otro color cuando quedan pocas letras.
+
+### Corregido
+
+- Al escribir o pegar un importe con separador de miles se guarda el importe correcto, y si no está claro se avisa en vez de guardar otro.
+- Pulsar dos veces «Guardar» o «Eliminar» en una cuenta o una categoría ya no lo repite, ni suma dos veces el cambio de saldo.
+- Guardar una cuenta sin cambiar su saldo ya no crea un ajuste de 0 €.
+- La app ya no dice que un cambio no se ha guardado cuando solo ha fallado al volver a cargar los datos, y avisa si no se guarda una transferencia o la edición o el borrado de una transacción.
+- La lista ya no se rompe con movimientos sin cuenta o sin categoría.
+- Los nombres de cuentas y categorías ya no salen cortados al elegirlos, y las transferencias indican la cuenta de origen y la de destino.
