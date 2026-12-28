@@ -4,13 +4,7 @@ Este roadmap detalla las tareas pendientes y planeadas para el desarrollo de la 
 
 ---
 
-## 🔜 [0.7.0]
-
-- Nombres accesibles de la interfaz
-
----
-
-## [0.8.0]
+## 🔜 [0.8.0]
 
 - Tests con Jest:
   - Unitarios de entidades y casos de uso, con repositorios en memoria
