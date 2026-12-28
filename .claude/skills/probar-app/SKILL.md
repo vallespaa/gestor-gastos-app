@@ -52,7 +52,7 @@ You can still run any flow to investigate, or because the spec asks for it.
 
 ### All the flows: on GitHub
 
-Once, when the code is closed (if someone reviews it first, after that review) and the branch is pushed. You do not need to ask to start it, only for exception 1. Pushing follows the rule in `CLAUDE.md`.
+Once, when the code is closed (if someone reviews it first, after that review) and the branch is pushed. For exception 1, start it without asking; for any other reason, ask first. Pushing follows the rule in `CLAUDE.md`.
 
 ```bash
 gh workflow run nightly.yml --ref <branch>
@@ -71,6 +71,8 @@ It also covers exception 2 on that commit.
 ### If something changes afterwards
 
 Repeat them only if a later commit changes something that reaches the app or a flow, not for tests or documents: see `git diff --no-renames --name-only <tested commit> HEAD`.
+
+These never reach the app: `docs/` and other `.md`, `__tests__/`, `evals/`, `.claude/`, `.github/`, `.githooks/`, `.mcp.json`, `.gitignore`, `.env.example`, `jest.*`, `eslint.config.js`, `scripts/nightly.js`, and scripts, Jest and ESLint in `package.json` or the lock. `.maestro/` and `scripts/e2e.sh` are not in this list.
 
 ## What each flow covers
 
