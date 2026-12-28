@@ -846,14 +846,23 @@ describe.each(all)('closing the detail: %s', (_name, kind) => {
     expect(rowsOf(screen, kind, amount)).toHaveLength(2);
   });
 
-  it('is what the back button of Android does', async () => {
+  it.each([
+    [
+      'the back button of Android',
+      (screen) =>
+        settle(
+          screen.root.findAllByType(Modal).find(({ props }) => props.visible)
+            .props.onRequestClose,
+        ),
+    ],
+    ['a touch outside', (screen) => screen.press('Cerrar')],
+  ])('is what %s does, without saving', async (_way, close) => {
     const screen = await openRow(kind);
-    const [shown] = screen.root
-      .findAllByType(Modal)
-      .filter(({ props }) => props.visible);
-    await settle(shown.props.onRequestClose);
+    await screen.type(kind.field, '7');
+    await close(screen);
     expect(isOpen(screen, kind)).toBe(false);
     expect(countWrites()).toBe(0);
+    expect(Alert.alert).not.toHaveBeenCalled();
   });
 
   it('is not needed before the list is unmounted', async () => {
