@@ -109,10 +109,6 @@ const kinds = {
 };
 const { transfer: ofTransfer, adjustment: ofAdjustment } = kinds;
 const all = Object.entries(kinds);
-const newOnes = [
-  ['transfer', ofTransfer],
-  ['adjustment', ofAdjustment],
-];
 
 const SAVED_NOT_LOADED =
   'El cambio se ha guardado, pero no se han podido cargar los datos. Pulsa Reintentar para verlos';
@@ -742,7 +738,7 @@ describe.each(all)('deleting from the detail: %s', (_name, kind) => {
   });
 });
 
-describe.each(newOnes)('saving from the detail: %s', (_name, kind) => {
+describe.each(all)('saving from the detail: %s', (_name, kind) => {
   const data = withTwin(kind);
   const changed = {
     ...data,
