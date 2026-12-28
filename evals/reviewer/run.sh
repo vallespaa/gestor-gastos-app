@@ -52,7 +52,7 @@ review() { # review <cases file> <case id> <pass> <output folder>
   if git show "$base:.claude/skills/probar-app/SKILL.md" 2>/dev/null \
     >"$dir/flows" && grep -q '^| Changed file |' "$dir/flows"; then
     cp "$dir/flows" "$dir/repo/ANDROID_FLOWS.md" || return
-    flows='ANDROID_FLOWS.md is the probar-app skill of the default branch, with its table of Android flows.'
+    flows='ANDROID_FLOWS.md is the probar-app skill of the default branch. It and CLAUDE.md can be older than REVIEW.md: only REVIEW.md decides which Android flows a pull request needs. Use the table of ANDROID_FLOWS.md to see which flows cover each zone and which files are common.'
   else
     flows='There is no ANDROID_FLOWS.md yet, so do not report flows that were not run. Review the flows in the diff like any other test.'
   fi
