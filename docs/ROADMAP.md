@@ -1,54 +1,62 @@
 # Roadmap
 
-Este roadmap detalla las tareas pendientes y planeadas para el desarrollo de la app.
+What is planned for the app, in order. Each task has its own issue, and its spec is accepted before work starts.
 
 ---
 
-## 🔜 [0.8.0]
+## 🔜 [0.8.0] Base
 
-- Tests con Jest:
-  - Unitarios de entidades y casos de uso, con repositorios en memoria
-  - Tests de formularios con React Native Testing Library
-- Integración continua con GitHub Actions (lint y tests en cada push)
-- Soporte para exportación/importación CSV, en sustitución de Excel
+1. Remove the libraries the app no longer uses (#82)
+2. Replace `react-native-modal` with React Native's `Modal` (#83)
+3. Test the real APK before publishing a version (#36)
+4. Update Expo and React Native, one version at a time (#75)
+
+The APK test comes before the update because the new Expo versions change how the APK is built, and the Android flows only use Expo Go.
 
 ---
 
-## [0.9.0]
+## [0.9.0] Data
 
-- Guardado local con SQLite (`expo-sqlite`):
-  - Solo cambia `app/data`, gracias a los repositorios abstractos
-  - Migración de los datos existentes en AsyncStorage
-  - Limpieza de los ajustes de 0 € que creaban las versiones anteriores al guardar una cuenta
-- Migración gradual a TypeScript (dominio y aplicación primero, después contextos y UI)
-- Internacionalización (español e inglés)
+- Whole cents and local storage with SQLite, `expo-sqlite` (#52)
+- Internal values in English, such as `INGRESOS` and `GASTOS` (with #52)
+- Category colors saved by name (#84)
+- Back up and restore all the data (#85)
+
+The data saved by earlier versions is not kept: so far there is only test data.
+
+---
+
+## To decide after 0.9.0
+
+- Redesign of the interface, one screen at a time
+- Spanish and English, chosen in Ajustes. After the redesign, if there is one, so that no screen is translated twice
+- TypeScript little by little, starting with the domain (#76)
 
 ---
 
 ## [1.0.0]
 
-- Reescritura del README con capturas, arquitectura e instrucciones
-- Icono, splash y recursos gráficos finales
-- Política de privacidad
-- Publicación en Google Play (pruebas internas, pruebas cerradas y producción)
-- Release etiquetada en GitHub con APK adjunto
+- README with screenshots, architecture and instructions
+- Final icon, splash screen and graphics
+- Privacy policy
+- Google Play: internal testing, closed testing and production
 
 ---
 
-## 💡 Ideas futuras (sin fecha definida)
+## 💡 Ideas without a date
 
-- Mejoras visuales en la pantalla principal: Cajón ampliable para ver categorías detalladas
-- Gráficas mejoradas para categorías (pie chart, etc.)
-- Slider para cambio de fechas
-- Presupuestos por categoría
-- Transacciones recurrentes
-- Recordatorios con notificaciones locales
+- CSV export and import
+- Expandable panel on the main screen with the detail of each category
+- Better category charts
+- Slider to change the date
+- Budgets by category
+- Recurring transactions
+- Reminders with local notifications
 
 ---
 
-## 📌 Notas
+## 📌 Notes
 
-- Esta lista puede cambiar a medida que se prueban funcionalidades.
-- Las versiones son tentativas y solo representan agrupaciones por prioridad.
-- La importación/exportación Excel está descartada por una vulnerabilidad en `xlsx`.
-- Las cuentas personales nuevas de Google Play necesitan 12 o más testers durante 14 días en pruebas cerradas antes de pasar a producción.
+- The list can change as features are tried, and the versions are tentative.
+- Excel import and export is ruled out because of a vulnerability in `xlsx`.
+- New personal Google Play accounts need at least 12 testers for 14 days in closed testing before production.
