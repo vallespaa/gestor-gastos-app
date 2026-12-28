@@ -12,7 +12,6 @@ import AddExpenseScreen from '../ui/features/add/AddExpenseScreen';
 import CategoriesScreen from '../ui/features/categories/CategoriesScreen';
 import CategoryFormScreen from '../ui/features/categories/CategoryFormScreen';
 import OverviewScreen from '../ui/features/overview/OverviewScreen';
-import MovementDetailModal from '../ui/features/transactions/components/MovementDetailModal';
 import TransactionsScreen from '../ui/features/transactions/TransactionsScreen';
 import {
   controlsIn,
@@ -244,22 +243,7 @@ it.each([
   ]);
 });
 
-// A detail stays drawn while it slides out, so ask it whether it is open.
-it.each(WINDOWS.slice(0, 3))(
-  'the area outside the detail of %s closes it',
-  async (...scene) => {
-    const screen = await openWindow(scene);
-    const isOpen = () =>
-      screen.root
-        .findAllByType(MovementDetailModal)
-        .some(({ props }) => props.isVisible);
-    expect(isOpen()).toBe(true);
-    await screen.press('Cerrar');
-    expect(isOpen()).toBe(false);
-  },
-);
-
-it.each(WINDOWS.slice(3))(
+it.each(WINDOWS)(
   'the area outside the window of %s closes it',
   async (...scene) => {
     const [name, , , inside] = scene;

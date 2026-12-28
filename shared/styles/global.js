@@ -8,7 +8,7 @@ const LIGHT_COLORS = {
   keypad: 'hsl(220, 13%, 95%)',
   overlay: 'rgba(0,0,0,0.4)', // lo que queda detrás de una ventana
   calendarOverlay: '#1A1A1A', // igual, con su propia opacidad
-  detailOverlay: '#000000', // igual, con la opacidad de react-native-modal
+  detailOverlay: 'rgba(0,0,0,0.7)', // igual, detrás de un detalle
   shadow: '#000000',
 
   // Textos e iconos sobre esos fondos
@@ -51,7 +51,7 @@ const DARK_COLORS = {
   keypad: '#1A1A1C',
   overlay: 'rgba(0,0,0,0.6)',
   calendarOverlay: '#000000',
-  detailOverlay: '#000000',
+  detailOverlay: 'rgba(0,0,0,0.7)',
   shadow: '#000000',
 
   // Textos e iconos sobre esos fondos

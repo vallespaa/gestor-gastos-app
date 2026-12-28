@@ -31,7 +31,7 @@ Do not run Jest, `npm run check` or `git push` (which runs it) while the emulato
 | `gasto` | An expense of 12,50 reaches the balance and the account, and survives a restart. In the list and in the summary it only checks what a screen reader gets from its row, which is built apart from the amount shown |
 | `gasto-invalido` | Saving with no amount shows the native alert and stores nothing |
 | `transferencia` | A transfer of 10,25 moves money and keeps the total |
-| `detalle` | A transaction edited and deleted from its detail, after cancelling once, closes it, and both changes survive a restart |
+| `detalle` | A touch outside the detail of a transaction closes it without saving. A transaction edited and deleted from its detail, after cancelling once, closes it, and both changes survive a restart |
 | `detalle-transferencia` | A transfer edited (amount and accounts) and deleted from its detail; back closes it without saving. With the keyboard open, one tap deletes or updates, and cancelling the deletion keeps what was typed |
 | `detalle-ajuste` | An adjustment changed to a negative amount and deleted from its detail; 0 shows the native alert |
 | `borrar-cuenta` | An account is deleted with its movements, keeping the balance of the others, or after moving them; back cancels, and both survive a restart |

@@ -1,6 +1,7 @@
 import { Alert, Modal, Pressable } from 'react-native';
 import AccountsScreen from '../ui/features/accounts/AccountsScreen';
 import AdjustmentDetailModal from '../ui/features/transactions/components/AdjustmentDetailModal';
+import MovementDetailModal from '../ui/features/transactions/components/MovementDetailModal';
 import TransactionDetailModal from '../ui/features/transactions/components/TransactionDetailModal';
 import TransferDetailModal from '../ui/features/transactions/components/TransferDetailModal';
 import AdjustmentRow from '../ui/features/transactions/components/AdjustmentRow';
@@ -108,10 +109,6 @@ const kinds = {
 };
 const { transfer: ofTransfer, adjustment: ofAdjustment } = kinds;
 const all = Object.entries(kinds);
-const newOnes = [
-  ['transfer', ofTransfer],
-  ['adjustment', ofAdjustment],
-];
 
 const SAVED_NOT_LOADED =
   'El cambio se ha guardado, pero no se han podido cargar los datos. Pulsa Reintentar para verlos';
@@ -202,7 +199,6 @@ beforeEach(() => {
   globalThis.alert = (message) => warnings.push(message);
 });
 afterEach(async () => {
-  jest.useRealTimers();
   await closeScreens();
   globalThis.alert = realAlert;
   jest.restoreAllMocks();
@@ -742,7 +738,7 @@ describe.each(all)('deleting from the detail: %s', (_name, kind) => {
   });
 });
 
-describe.each(newOnes)('saving from the detail: %s', (_name, kind) => {
+describe.each(all)('saving from the detail: %s', (_name, kind) => {
   const data = withTwin(kind);
   const changed = {
     ...data,
@@ -846,25 +842,42 @@ describe.each(all)('closing the detail: %s', (_name, kind) => {
     expect(rowsOf(screen, kind, amount)).toHaveLength(2);
   });
 
-  it('is what the back button of Android does', async () => {
+  it.each([
+    [
+      'the back button of Android',
+      (screen) =>
+        settle(
+          screen.root.findAllByType(Modal).find(({ props }) => props.visible)
+            .props.onRequestClose,
+        ),
+    ],
+    ['a touch outside', (screen) => screen.press('Cerrar')],
+  ])('is what %s does, without saving', async (_way, close) => {
     const screen = await openRow(kind);
-    const [shown] = screen.root
-      .findAllByType(Modal)
-      .filter(({ props }) => props.visible);
-    await settle(shown.props.onRequestClose);
+    await screen.type(kind.field, '7');
+    await close(screen);
     expect(isOpen(screen, kind)).toBe(false);
     expect(countWrites()).toBe(0);
+    expect(Alert.alert).not.toHaveBeenCalled();
+  });
+
+  it('is not needed before the list is unmounted', async () => {
+    const screen = await openRow(kind);
+    expect(isOpen(screen, kind)).toBe(true);
+    await screen.unmount();
+    expect(screen.toJSON()).toBeNull();
   });
 
   it('leaves its buttons without effect while it closes', async () => {
-    // The closing animation must not end during the test.
-    jest.useFakeTimers();
     const screen = await openRow(kind);
     await settle(detailOf(screen, kind).props.onClose);
-    await screen.press(kind.update);
-    await screen.press(kind.trash);
+    // iOS keeps drawing the buttons until the window is out of the screen.
+    const window = detailOf(screen, kind).findByType(MovementDetailModal);
+    await settle(window.props.onUpdate);
+    await settle(window.props.onDelete);
     expect(countWrites()).toBe(0);
     expect(warnings).toEqual([]);
+    expect(Alert.alert).not.toHaveBeenCalled();
   });
 });
 

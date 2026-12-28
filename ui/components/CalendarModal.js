@@ -143,8 +143,7 @@ function Calendar({ date, onSelect, onClose }) {
   );
 }
 
-// El `Modal` de React Native y no `react-native-modal`: se abre también encima
-// de un detalle, y «atrás» cierra solo el de arriba.
+// Se abre también encima de un detalle, y «atrás» cierra solo el de arriba.
 export default function CalendarModal({ isVisible, date, onSelect, onClose }) {
   return (
     <Modal

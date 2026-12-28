@@ -1,5 +1,4 @@
 import { useLayoutEffect, useState } from 'react';
-import { BackHandler } from 'react-native';
 import { act, create } from 'react-test-renderer';
 import { AccountsProvider } from '../../shared/context/AccountsContext';
 import { CategoriesProvider } from '../../shared/context/CategoriesContext';
@@ -89,12 +88,7 @@ const textInside = (instance) =>
 
 let opened = [];
 export const closeScreens = async () => {
-  // react-native-modal 13 calls this when it unmounts, and React Native 0.79 no
-  // longer has it. Only added here, so that a test in which a screen unmounts
-  // the modal fails, as the app would.
-  BackHandler.removeEventListener = () => {};
   await act(async () => opened.forEach((screen) => screen.unmount()));
-  delete BackHandler.removeEventListener;
   opened = [];
 };
 
@@ -161,6 +155,7 @@ export const openScreen = async (Screen, params, ...others) => {
     texts: () => textsIn(renderer.toJSON()),
     input,
     has: (label) => Boolean(find(label)),
+    unmount: () => act(async () => renderer.unmount()),
     type: (name, text) => act(async () => input(name).props.onChangeText(text)),
     pick: (testID, value) =>
       act(async () =>

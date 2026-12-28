@@ -84,8 +84,8 @@ export default function TransactionsList({ sections, load, emptyMessage }) {
         <LoadNotice load={load} />
       )}
 
-      {/* Siempre montados: react-native-modal 13 falla al desmontarse en Android
-          (docs/KNOWN_ISSUES.md) */}
+      {/* Siempre montados: si uno se cierra mientras guarda, sigue impidiendo
+          guardar o borrar otro del mismo tipo hasta que termine */}
       <TransactionDetailModal
         isVisible={transaction !== null}
         onClose={close}

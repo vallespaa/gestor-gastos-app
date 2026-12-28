@@ -1,6 +1,5 @@
-import { View, ScrollView, Dimensions, Pressable } from 'react-native';
+import { Dimensions, Modal, Pressable, ScrollView, View } from 'react-native';
 import Text from '../../../components/ThemedText';
-import Modal from 'react-native-modal';
 import { MaterialIcons } from '@expo/vector-icons';
 import {
   createThemedStyles,
@@ -30,50 +29,47 @@ export default function MovementDetailModal({
   const styles = useStyles();
   return (
     <Modal
-      isVisible={isVisible}
-      // El fondo de la librería se puede pulsar, pero no admite nombre.
-      customBackdrop={
+      visible={isVisible}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+    >
+      <View style={styles.backdrop}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Cerrar"
-          style={styles.backdrop}
+          style={styles.outside}
           onPress={onClose}
         />
-      }
-      onBackButtonPress={onClose}
-      onSwipeComplete={onClose}
-      swipeDirection="down"
-      style={styles.modal}
-      propagateSwipe
-    >
-      <View style={styles.container}>
-        <ScrollView
-          style={styles.fields}
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-        >
-          {children}
-        </ScrollView>
-
-        <View style={styles.buttonRow}>
-          <Pressable
-            accessibilityRole="button"
-            style={[styles.updateButton, isSaving && styles.disabled]}
-            onPress={onUpdate}
-            disabled={isSaving}
+        <View style={styles.container}>
+          <ScrollView
+            style={styles.fields}
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
           >
-            <Text style={styles.updateText}>{updateLabel}</Text>
-          </Pressable>
+            {children}
+          </ScrollView>
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={deleteLabel}
-            style={[styles.deleteButton, isSaving && styles.disabled]}
-            onPress={onDelete}
-            disabled={isSaving}
-          >
-            <MaterialIcons name="delete" size={24} color={COLORS.onFill} />
-          </Pressable>
+          <View style={styles.buttonRow}>
+            <Pressable
+              accessibilityRole="button"
+              style={[styles.updateButton, isSaving && styles.disabled]}
+              onPress={onUpdate}
+              disabled={isSaving}
+            >
+              <Text style={styles.updateText}>{updateLabel}</Text>
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={deleteLabel}
+              style={[styles.deleteButton, isSaving && styles.disabled]}
+              onPress={onDelete}
+              disabled={isSaving}
+            >
+              <MaterialIcons name="delete" size={24} color={COLORS.onFill} />
+            </Pressable>
+          </View>
         </View>
       </View>
     </Modal>
@@ -102,11 +98,11 @@ export const useDetailStyles = createThemedStyles((COLORS) => ({
 const useStyles = createThemedStyles((COLORS) => ({
   backdrop: {
     flex: 1,
+    justifyContent: 'flex-end',
     backgroundColor: COLORS.detailOverlay,
   },
-  modal: {
-    justifyContent: 'flex-end',
-    margin: 0,
+  outside: {
+    flex: 1,
   },
   container: {
     // Crece si los campos no caben, y con el teclado abierto se desplazan: si
