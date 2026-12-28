@@ -37,8 +37,8 @@ export default function TransferRow({
         />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={styles.subText}>{toAccount?.name ?? 'Sin cuenta'}</Text>
-        <Text style={styles.label}>↳ {fromAccount?.name ?? 'Sin cuenta'}</Text>
+        <Text style={styles.subText}>{fromAccount?.name ?? 'Sin cuenta'}</Text>
+        <Text style={styles.label}>↳ {toAccount?.name ?? 'Sin cuenta'}</Text>
       </View>
       <Text style={[styles.amount, { color: COLORS.text }]}>
         {transfer.amount.toFixed(2)}€

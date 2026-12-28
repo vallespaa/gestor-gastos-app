@@ -1,6 +1,12 @@
-# Corregir y borrar movimientos
+# Ver, corregir y borrar movimientos
 
-Qué se puede hacer con una transacción, una transferencia o un ajuste ya guardados, y por qué. Lo actualiza el PR que cambie este comportamiento. Cómo se lee el importe: [importes.md](importes.md). Qué pasa al guardar, si algo falla o si se pulsa dos veces: [carga-y-guardado.md](carga-y-guardado.md).
+Cómo se ve una transferencia en la Lista, qué se puede hacer con una transacción, una transferencia o un ajuste ya guardados, y por qué. Lo actualiza el PR que cambie este comportamiento. Cómo se lee el importe: [importes.md](importes.md). Qué pasa al guardar, si algo falla o si se pulsa dos veces: [carga-y-guardado.md](carga-y-guardado.md).
+
+## Una transferencia en la Lista
+
+- Arriba se ve la cuenta de origen y debajo, con «↳», la de destino. De Tarjeta a Efectivo: «Tarjeta» y «↳ Efectivo».
+  **Por qué:** así se lee en el sentido en que se mueve el dinero.
+- Si falta una de las dos, en su sitio pone «Sin cuenta».
 
 ## El detalle
 
