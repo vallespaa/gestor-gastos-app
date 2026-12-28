@@ -856,6 +856,13 @@ describe.each(all)('closing the detail: %s', (_name, kind) => {
     expect(countWrites()).toBe(0);
   });
 
+  it('is not needed before the list is unmounted', async () => {
+    const screen = await openRow(kind);
+    expect(isOpen(screen, kind)).toBe(true);
+    await screen.unmount();
+    expect(screen.toJSON()).toBeNull();
+  });
+
   it('leaves its buttons without effect while it closes', async () => {
     // The closing animation must not end during the test.
     jest.useFakeTimers();

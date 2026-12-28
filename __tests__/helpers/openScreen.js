@@ -161,6 +161,8 @@ export const openScreen = async (Screen, params, ...others) => {
     texts: () => textsIn(renderer.toJSON()),
     input,
     has: (label) => Boolean(find(label)),
+    // As the app would, without the help that closeScreens gives.
+    unmount: () => act(async () => renderer.unmount()),
     type: (name, text) => act(async () => input(name).props.onChangeText(text)),
     pick: (testID, value) =>
       act(async () =>
