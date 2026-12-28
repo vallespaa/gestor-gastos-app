@@ -76,7 +76,7 @@ const kinds = {
     Row: TransferRow,
     list: 'transfers',
     movement: transfer,
-    row: (amount) => `Efectivo↳ Tarjeta${amount}€`,
+    row: (amount) => `Tarjeta↳ Efectivo${amount}€`,
     field: 'Cantidad (€)',
     update: 'ACTUALIZAR TRANSFERENCIA',
     trash: 'Eliminar transferencia',
@@ -241,7 +241,7 @@ describe('the detail of a transfer', () => {
     await screen.press(ofTransfer.update);
 
     expectShown(screen, { card: 130, cash: -10, total: 120 });
-    expect(screen.has('Tarjeta↳ Efectivo30.00€')).toBe(true);
+    expect(screen.has('Efectivo↳ Tarjeta30.00€')).toBe(true);
     await expectStored({
       ...example,
       transfers: [{ ...transfer, fromAccountId: 'a2', toAccountId: 'a1' }],

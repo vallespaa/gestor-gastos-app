@@ -92,16 +92,16 @@ describe.each(missing)('movements with %s account', (_case, id) => {
   });
 
   it.each([
-    ['origin', { fromAccountId: id }, ['Efectivo', '↳ Sin cuenta']],
-    ['destination', { toAccountId: id }, ['Sin cuenta', '↳ Tarjeta']],
+    ['origin', { fromAccountId: id }, 'Sin cuenta↳ Efectivo5.00€'],
+    ['destination', { toAccountId: id }, 'Tarjeta↳ Sin cuenta5.00€'],
     [
       'origin or destination',
       { fromAccountId: id, toAccountId: id },
-      ['Sin cuenta', '↳ Sin cuenta'],
+      'Sin cuenta↳ Sin cuenta5.00€',
     ],
-  ])('shows a transfer without %s', async (_side, change, shown) => {
+  ])('shows a transfer without %s', async (_side, change, row) => {
     const screen = await openList({ transfers: [{ ...transfer, ...change }] });
-    expect(screen.texts()).toEqual(expect.arrayContaining([...shown, '5.00€']));
+    expect(screen.has(row)).toBe(true);
   });
 
   it('says so in a transaction, next to its category', async () => {
@@ -159,9 +159,8 @@ const expectNothingMissing = (screen) => {
 
 it('says nothing when no account or category is missing', async () => {
   const screen = await openList(complete);
-  expect(screen.texts()).toEqual(
-    expect.arrayContaining(['Comida', 'Efectivo', '↳ Tarjeta', 'Tarjeta']),
-  );
+  expect(screen.texts()).toEqual(expect.arrayContaining(['Comida', 'Tarjeta']));
+  expect(screen.has('Tarjeta↳ Efectivo5.00€')).toBe(true);
   expectNothingMissing(screen);
 });
 
