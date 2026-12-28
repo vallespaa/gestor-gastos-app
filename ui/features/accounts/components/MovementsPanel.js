@@ -180,9 +180,6 @@ function Question({ title, question, texts, isBusy, onConfirm, onCancel }) {
 
 // Pregunta si mover unos movimientos a una cuenta o borrarlos. Se cierra con
 // `question` a null. `getTexts` solo se llama con el panel abierto.
-//
-// El Modal de React Native y no react-native-modal, que falla al desmontarse
-// en Android (docs/KNOWN_ISSUES.md).
 export default function MovementsPanel({
   title,
   question,

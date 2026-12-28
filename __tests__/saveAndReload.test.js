@@ -3,6 +3,7 @@ import AccountFormScreen from '../ui/features/accounts/AccountFormScreen';
 import AccountsScreen from '../ui/features/accounts/AccountsScreen';
 import AddExpenseScreen from '../ui/features/add/AddExpenseScreen';
 import CategoryFormScreen from '../ui/features/categories/CategoryFormScreen';
+import MovementDetailModal from '../ui/features/transactions/components/MovementDetailModal';
 import TransactionDetailModal from '../ui/features/transactions/components/TransactionDetailModal';
 import TransactionsScreen from '../ui/features/transactions/TransactionsScreen';
 import TransferFormScreen from '../ui/features/transfers/TransferFormScreen';
@@ -324,7 +325,6 @@ beforeEach(async () => {
   await resetStorage(data);
 });
 afterEach(async () => {
-  jest.useRealTimers();
   await closeScreens();
   jest.restoreAllMocks();
 });
@@ -658,15 +658,17 @@ describe('pressing twice', () => {
   });
 
   it('does nothing in the detail once it is closing', async () => {
-    // The closing animation must not end during the test.
-    jest.useFakeTimers();
     const screen = await openDetail();
     await screen.press('ACTUALIZAR TRANSACCIÓN');
     expect(isDetailOpen(screen)).toBe(false);
     const writesBefore = countWrites();
 
-    await screen.press('ACTUALIZAR TRANSACCIÓN');
-    await screen.press('Eliminar transacción');
+    // iOS keeps drawing the buttons until the window is out of the screen.
+    const window = screen.root
+      .findByType(TransactionDetailModal)
+      .findByType(MovementDetailModal);
+    await settle(window.props.onUpdate);
+    await settle(window.props.onDelete);
     expect(countWrites()).toBe(writesBefore);
     expect(alerts()).toEqual([]);
   });

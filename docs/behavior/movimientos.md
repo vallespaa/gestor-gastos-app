@@ -11,7 +11,9 @@ Qué se puede hacer con una transacción, una transferencia o un ajuste ya guard
 - Un ajuste se corrige por su importe, que es lo que suma o resta a la cuenta, no por el saldo que dejó. El detalle lo dice.
   **Por qué:** ese saldo depende de los demás movimientos, y solo se guarda la diferencia.
 - Un ajuste no tiene nota.
-- Cerrar el detalle sin guardar, también con el botón «atrás» de Android, descarta lo escrito. Al volver a abrirlo se ve lo guardado.
+- El detalle se cierra con el botón «atrás» de Android o tocando fuera, no deslizándolo hacia abajo.
+  **Por qué:** así se cierra igual que las demás ventanas.
+- Cerrarlo sin guardar descarta lo escrito. Al volver a abrirlo se ve lo guardado.
 - Abrir un movimiento no cambia lo guardado. Uno antiguo que hoy no sería válido, o con una cuenta que ya no existe, se puede abrir y borrar, y también guardar una vez corregido.
   **Por qué:** si no, un error antiguo se quedaría para siempre en la Lista.
 - Guardar una transferencia o un ajuste sin tocar la fecha la deja como estaba, con su hora.

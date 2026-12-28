@@ -1,6 +1,7 @@
 import { Alert, Modal, Pressable } from 'react-native';
 import AccountsScreen from '../ui/features/accounts/AccountsScreen';
 import AdjustmentDetailModal from '../ui/features/transactions/components/AdjustmentDetailModal';
+import MovementDetailModal from '../ui/features/transactions/components/MovementDetailModal';
 import TransactionDetailModal from '../ui/features/transactions/components/TransactionDetailModal';
 import TransferDetailModal from '../ui/features/transactions/components/TransferDetailModal';
 import AdjustmentRow from '../ui/features/transactions/components/AdjustmentRow';
@@ -202,7 +203,6 @@ beforeEach(() => {
   globalThis.alert = (message) => warnings.push(message);
 });
 afterEach(async () => {
-  jest.useRealTimers();
   await closeScreens();
   globalThis.alert = realAlert;
   jest.restoreAllMocks();
@@ -864,14 +864,15 @@ describe.each(all)('closing the detail: %s', (_name, kind) => {
   });
 
   it('leaves its buttons without effect while it closes', async () => {
-    // The closing animation must not end during the test.
-    jest.useFakeTimers();
     const screen = await openRow(kind);
     await settle(detailOf(screen, kind).props.onClose);
-    await screen.press(kind.update);
-    await screen.press(kind.trash);
+    // iOS keeps drawing the buttons until the window is out of the screen.
+    const window = detailOf(screen, kind).findByType(MovementDetailModal);
+    await settle(window.props.onUpdate);
+    await settle(window.props.onDelete);
     expect(countWrites()).toBe(0);
     expect(warnings).toEqual([]);
+    expect(Alert.alert).not.toHaveBeenCalled();
   });
 });
 

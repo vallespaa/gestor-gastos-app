@@ -1,5 +1,5 @@
-# Editar y borrar un gasto desde su detalle: se cierra solo y el cambio sigue
-# ahí al reabrir la app.
+# Tocar fuera del detalle de un gasto lo cierra sin guardar. Editarlo y borrarlo
+# desde ahí lo cierra solo, y el cambio sigue al reabrir la app.
 appId: host.exp.exponent
 name: Editar y borrar desde el detalle
 ---
@@ -7,6 +7,20 @@ name: Editar y borrar desde el detalle
 - runFlow: comun/anadir-gasto.yaml
 - tapOn: 'Abrir menú'
 - tapOn: 'Lista'
+
+# Tocar fuera lo cierra y no guarda lo escrito.
+- tapOn: 'Alimentación'
+- tapOn: '12,5'
+- eraseText
+- inputText: '7'
+- hideKeyboard
+- assertVisible: '7'
+- tapOn: 'Cerrar'
+- extendedWaitUntil:
+    notVisible: 'ACTUALIZAR TRANSACCIÓN'
+    timeout: 15000
+- assertVisible: 'Alimentación, gasto, 12\.50 €'
+
 - tapOn: 'Alimentación'
 - tapOn: '12,5'
 - eraseText

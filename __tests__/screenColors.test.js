@@ -35,14 +35,11 @@ const colorsIn = (node) => {
 beforeEach(fillStore);
 afterEach(closeScreens);
 
-// What react-native-modal puts around the backdrop of a detail.
-const BACKDROP = 'transparent';
-
-const changesItsColors = async (screen, ...others) => {
+const changesItsColors = async (screen) => {
   const inTheme = (colors) => {
     const shown = colorsIn(screen.toJSON());
     expect(shown.length).toBeGreaterThan(3);
-    const allowed = [...Object.values(colors), ...CATEGORY_COLORS, ...others];
+    const allowed = [...Object.values(colors), ...CATEGORY_COLORS];
     return shown.filter((color) => !allowed.includes(color));
   };
 
@@ -67,8 +64,7 @@ it.each(WINDOWS)(
     for (const button of path) await screen.press(button);
     expect(screen.texts()).toContain(inside);
 
-    const isDetail = Screen === TransactionsScreen;
-    await changesItsColors(screen, ...(isDetail ? [BACKDROP] : []));
+    await changesItsColors(screen);
     expect(screen.texts()).toContain(inside);
   },
 );
@@ -78,7 +74,7 @@ it('a detail keeps the amount being typed when the colors change', async () => {
   await screen.press('Comida-5.00€');
   await screen.type('Cantidad (€)', '12,');
 
-  await changesItsColors(screen, BACKDROP);
+  await changesItsColors(screen);
   expect(screen.input('Cantidad (€)').props.value).toBe('12,');
 });
 
