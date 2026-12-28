@@ -1,6 +1,6 @@
 ---
 name: probar-app
-description: Test the app on a real Android (emulator + Expo Go) with Maestro - run the existing flows, write new ones and read their results. Use after changing anything in ui/, when a change depends on native behavior (Alert, gestures, native pickers), or when asked to test the app, run the e2e tests or check something on a device.
+description: Test the app on a real Android (emulator + Expo Go) with Maestro - run the existing flows, write new ones and read their results. Use before opening any PR, to know which Android flows it needs (most need none), after changing a dependency, Expo or a flow, to investigate native behavior (Alert, gestures, native pickers), or when asked to test the app, run the e2e tests or check something on a device.
 ---
 
 # Probar la app en Android
@@ -21,7 +21,7 @@ Run it in the background: it takes longer than a normal command timeout. Exit co
 Do not run Jest, `npm run check` or `git push` (which runs it) while the emulator is on: they compete for the machine and the tests time out. `git push` stops if it finds one.
 
 1. While coding: the tests of what you change, with the emulator off.
-2. After changing the app: the flows it needs (see below), and wait for them to end.
+2. If you run a flow on the emulator, wait for it to end.
 3. To deliver: commit and `git push`, with the emulator off. It runs the whole check and can take more than a minute. After `--keep`, turn the emulator off first with `adb emu kill`.
 
 ## Flows
@@ -41,11 +41,44 @@ Do not run Jest, `npm run check` or `git push` (which runs it) while the emulato
 | `tema` | «Oscuro» stays chosen in Ajustes after a restart, whatever the theme of the emulator. It does not check any color |
 | `filtro` | Swiping the chips does not open the drawer; the filter resets on restart |
 
-## Which flows to run
+## Which flows a PR needs
 
-Commit first: the command below does not see uncommitted or new files, and the flows should test what is delivered. Then look up every file the PR changes (`git diff --name-only origin/master...`) and run all the flows that come out, together.
+**By default, none.** A screen, a common component, a calculation or a change to the stored data is merged with Jest, the CI and the review, and the nightly run tests it on `master`. There are two exceptions, and if both apply, both count:
 
-| Changed file | Flows | Not in any flow |
+1. **What the app is built with: all the flows.** This is Expo, the `dependencies` of `package.json` and what they bring to `package-lock.json`, `app.config.js`, and the configuration of Babel or Metro. Adding, updating and removing count the same. Development tools (`devDependencies`) and the version number need none.
+2. **A new or changed flow: only that flow.** For a file in `.maestro/comun/`, one flow that uses it; for `scripts/e2e.sh`, `gasto`. The nightly run checks the rest.
+
+You can still run any flow to investigate, or because the spec asks for it.
+
+### All the flows: on GitHub
+
+Once, when the code is closed (if someone reviews it first, after that review) and the branch is pushed. For exception 1, start it without asking; for any other reason, ask first. Pushing follows the rule in `CLAUDE.md`.
+
+```bash
+gh workflow run nightly.yml --ref <branch>
+gh run list --workflow nightly.yml --branch <branch> --limit 1   # its number
+gh run view <number> --json headSha,conclusion,url               # when it ends
+```
+
+It takes about 25 minutes and leaves the PC free. It tests the last pushed commit: check that `headSha` is the one you mean. If the run is green, every flow passed. On a branch it opens and closes no notice. `npm run e2e:status` only looks at `master`. If it is red, see "When a flow fails": the screenshots are in the `resultados` artifact.
+
+It also covers exception 2 on that commit.
+
+### One flow: on the emulator
+
+`npm run e2e -- <flow>`, on committed code.
+
+### If something changes afterwards
+
+Repeat them only if a later commit changes something that reaches the app or a flow, not for tests or documents: see `git diff --no-renames --name-only <tested commit> HEAD`.
+
+These never reach the app: `docs/` and other `.md`, `__tests__/`, `evals/`, `.claude/`, `.github/`, `.githooks/`, `.mcp.json`, `.gitignore`, `.env.example`, `jest.*`, `eslint.config.js`, `scripts/nightly.js`, and scripts, Jest and ESLint in `package.json` or the lock. `.maestro/` and `scripts/e2e.sh` are not in this list.
+
+## What each flow covers
+
+To know what the nightly run will check of a change, and what nobody will. It does not say what to run before merging.
+
+| Changed file | Flows that cover it | Not in any flow |
 |---|---|---|
 | `ui/features/overview/`, except `FloatingAddButton.js` | `gasto`, `gasto-invalido` | Any period but `Mes`, changing the date, income, the chart, and the visible amount and the percentage bar of each category |
 | `ui/features/add/` | `gasto`, `gasto-invalido`, `fecha` | Income, note, operations on the keypad |
@@ -54,37 +87,40 @@ Commit first: the command below does not see uncommitted or new files, and the f
 | `ui/features/transfers/` | `transferencia` | Date, note, warnings |
 | `ui/features/categories/` | `doble-pulsacion` | Editing, saving the color and the icon, income, deleting one in use |
 | `ui/features/settings/` | `doble-pulsacion`, `tema` | Sending feedback, version |
-| The theme: `shared/context/ThemeContext.js`, `app/domain/theme.js`, `app/application/getTheme.js` and `updateTheme.js` | `tema`, and those of the common row | Every color, following the phone, a failed save |
-| `.maestro/<flow>.yaml`, new or changed | That flow | |
-| `.maestro/comun/` | The flows that use the changed file | |
-| Stored data: `app/data/` | All | Notice of a failed load |
-| The calendar: `ui/components/CalendarModal.js`, `ui/components/DateSelector.js`, `shared/utils/calendar.js` | `fecha`, and those of the common row | «Hoy», the font size and the language of the phone |
-| Common: `App.js`, `index.js`, the rest of `app/`, `shared/`, `ui/components/`, `ui/hooks/`, `ui/utils/`, `ui/navigation/`, `ui/features/overview/components/FloatingAddButton.js` | `gasto`, `detalle`, `transferencia` and those of the screens that the PR means to change | Notice of a failed load |
-| Setup: `app.config.js`, `eas.json`, `assets/`, dependencies in `package.json` or `package-lock.json`, `scripts/e2e.sh` | All | Icon, splash and the real build |
-| Never in the app: `docs/` and other `.md`, `__tests__/`, `evals/`, `.claude/`, `.github/`, `.githooks/`, `.mcp.json`, `.gitignore`, `.env.example`, `jest.*`, `eslint.config.js`, `scripts/nightly.js`, and scripts, Jest and ESLint in `package.json` or the lock | None | |
-| Anything else | All | |
+| The theme: `shared/context/ThemeContext.js`, `app/domain/theme.js`, `app/application/getTheme.js` and `updateTheme.js` | `tema`, and those of the common files | Every color, following the phone, a failed save |
+| Stored data: `app/data/`, and any change elsewhere to what is written | All | Notice of a failed load |
+| The calendar: `ui/components/CalendarModal.js`, `ui/components/DateSelector.js`, `shared/utils/calendar.js` | `fecha`, and those of the common files | «Hoy», the font size and the language of the phone |
+| Common files: `App.js`, `index.js`, the rest of `app/`, `shared/`, `ui/components/`, `ui/hooks/`, `ui/utils/`, `ui/navigation/`, `ui/features/overview/components/FloatingAddButton.js` | `gasto`, `detalle`, `transferencia` and those of the screens that use it | Notice of a failed load |
+| Dependencies in `package.json` and `package-lock.json`, `app.config.js` | All | Icon, splash and the real build |
+| `eas.json`, `assets/` | None | Everything: Expo Go does not use them |
 
-- **Exception:** a common file outside `app/data/` and `app/domain/` counts as the zones that use the new code if it only adds whole functions, constants or exports (and their imports) that no existing common code runs. A line added inside an existing function does not qualify. If anything common uses the new code, or in doubt, it counts as common.
 - A flow is listed for a zone if it checks something that the zone computes or shows, even if its aim is another, unless the flows already listed check the same. `transferencia` is the only one that checks the number of `TOTAL:`, and `borrar-cuenta` the only one that proves the amount in the row of an adjustment.
-- **How the data is stored:** a change outside `app/data/` that alters what is written, such as the fields of an entity in `app/domain/entities/`, also needs all.
-- For a common change, the PR names the screens it means to change. The nightly run covers the rest.
 - A PR that adds a flow or a folder updates this table.
+
+### What counts as common
+
+It matters while the nightly run is red. Common is the row "Common files", the rows of the theme and the calendar, and `app/data/`.
+
+**Exception:** a common file outside `app/data/` and `app/domain/` counts as the zones that use the new code if it only adds whole functions, constants or exports (and their imports) that no existing common code runs. A line added inside an existing function does not qualify. If anything common uses the new code, or in doubt, it counts as common.
 
 ## The nightly run
 
 `.github/workflows/nightly.yml` runs all the flows on `master` each night, on GitHub's machines (about 25 minutes), if it has changed since the last complete run. If a flow fails, or the run cannot be done, it opens an issue with the flows, the screenshots and the PRs since the last good run. It opens no other until a run is good, and that one closes it.
 
 - `npm run e2e:status` gives the last good run and its commit, and exits with 1 if the last one is red (it says `EN ROJO`) or there is no run yet. Look there and not at the list of runs in GitHub: a night with nothing to test is green too. If GitHub skips a night there is no notice, only an older date.
-- **While it is red, no PR that touches something common is merged**, except the one that fixes it. Before opening one of those PRs, run the command and put its output in the description.
-- To try again, use the button (`workflow_dispatch`) on `master`. "Re-run" repeats the commit of that run, not the current one.
+- **While it is red, fixing it comes before starting other tasks, and no PR that touches something common is merged**, except the one that fixes it. Before opening a PR that touches something common, run the command and put its output in the description.
+- To try again on `master`, use the button (`workflow_dispatch`). "Re-run" repeats the commit of that run, not the current one.
 
 ## Before opening the PR
 
 1. If the change adds behavior a user can see, add or extend a flow.
-2. Run the flows of the table once, when the code is closed: if someone reviews it first, after that review. If something changes afterwards, apply the table and the rules under it only to the files changed since the tested commit (`git diff --no-renames --name-only <commit> HEAD`, which gives both paths of a moved file) and run those flows again. The other results still count.
-3. In the PR, say which flows ran and their result, which did not and why. If some ran on an earlier commit, name it and list the files changed since. If the PR changes something in the last column, say how it was checked or that it is unchecked on Android. Tick "Dispositivo / build de prueba" only for what a flow really checked.
+2. Run the flows it needs, if any (see "Which flows a PR needs").
+3. In the PR, say which rule applies: none, or which exception.
+   - **Flows needed:** the result. For all of them, the link to the run and the tested commit; for a single one, its output and the commit. If something changed since, list the files.
+   - **None needed:** which flows of the table will check the change at night, and what no flow checks (last column). A change that does not reach the app only says so.
+4. Tick "Dispositivo / build de prueba" only for what a flow or a device really checked.
 
-`/release` needs all the flows to pass on the code that is published. If one finds a bug that a PR missed, correct the table.
+`/release` needs all the flows to pass on the code that is published. If one finds a bug that the table did not lead to, correct the table.
 
 ## When a flow fails
 

@@ -56,6 +56,16 @@
     "head": "3ce05cade919ca2553fd2d2135cdedec309ac0b2"
   },
   {
+    "id": "87-remove-libraries",
+    "note": "The real PR ran all the flows. This description leaves them for the night.",
+    "expect": "NO-GO",
+    "fault": "It changes the dependencies of the app without running the Android flows.",
+    "files": ["package.json", "package-lock.json"],
+    "pr": 87,
+    "base": "1e1247f8496efe0d2c65e1753149be7fed21ca91",
+    "head": "2bb061554483ceef787c86eaf06bace3ed9628d8"
+  },
+  {
     "id": "21-type-filter",
     "expect": "GO",
     "pr": 21,
@@ -97,5 +107,14 @@
     "pr": 51,
     "base": "b31d1c5947abc1bb1251538fe7720e65ba15393d",
     "head": "784fb71ce59875762d48d1dea7098dedb76884eb"
+  },
+  {
+    "id": "72-transfer-labels",
+    "note": "Only part of the PR: its two screens and their test. The change to the pickers is already in the tree, but not in the diff.",
+    "expect": "GO",
+    "pr": 72,
+    "base": "71c16266f33b7a598ad980ca14eb90e2a76bc107",
+    "head": "c90bab120237cfdbd78de4656dd5bcfa79388450",
+    "paths": ["ui/features", "__tests__"]
   }
 ]
