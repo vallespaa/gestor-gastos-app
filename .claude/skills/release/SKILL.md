@@ -40,6 +40,9 @@ Once the user says the PR is merged:
 The run builds the APK, leaves it in the draft, and then runs all the flows on that file and the update test: the APK of the last published release, with an expense, and the new one over it. So every published release needs its APK attached, as `gestor-gastos-X.Y.Z.apk`.
 
 - **Green:** give the user the link to the draft (`gh release view vX.Y.Z --json url`). They install the APK on their phone over the app they have, look at the icon, the splash screen and the start-up, and publish the draft themselves.
-- **Red:** the release stays as a draft. The summary of the run says what failed and links to the screenshots. Never publish it, and tell the user which case it is:
-  - The machine or the network: with their OK, `gh run rerun <run> --failed`. It tests the same APK and does not build again. Never repeat it just to get a pass.
+- **Red:** nothing is published. The summary of the run says what failed and links to the screenshots. Never publish it, and tell the user which case it is:
+  - The machine or the network: look first at whether the draft has the APK (`gh release view vX.Y.Z --json isDraft,assets`). Never repeat it just to get a pass.
+    - **It has it:** with their OK, `gh run rerun <run> --failed`. It tests the same APK and does not build again.
+    - **There is no draft:** the first job failed before creating it. The same command builds again on EAS: say so, and ask first.
+    - **The draft has no APK:** attaching it failed, and a rerun stops when it tries to download it. The user deletes that draft, and then the same command builds again on EAS: say so, and ask first.
   - The app or a flow: the fix goes in its own PR and in a new version. The user deletes the draft. Do not move the tag.

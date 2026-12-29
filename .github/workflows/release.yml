@@ -3,8 +3,9 @@
 # GitHub release as a DRAFT, with the CHANGELOG section and the APK attached.
 # The second one tests that same file on an emulator. Nothing here publishes the
 # draft: the owner does, after opening the APK on their phone.
-# To test again, "Re-run failed jobs". "Re-run all jobs" does not build again
-# either: it takes the APK of the draft.
+# To test again, "Re-run failed jobs". Once the draft has the APK, nothing builds
+# it again, "Re-run all jobs" included. Before that, a rerun builds again on EAS,
+# and a draft left without its APK has to be deleted first.
 # Needs the EXPO_TOKEN repository secret.
 name: Release
 on:
