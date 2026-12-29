@@ -6,8 +6,6 @@
 name: Test APK
 on:
   workflow_dispatch:
-  push: # TEMPORARY, for #36
-    branches: [feature/issue-36]
 # Do not add the pull_request or pull_request_target events: only code of the
 # repository runs here.
 permissions: {}
