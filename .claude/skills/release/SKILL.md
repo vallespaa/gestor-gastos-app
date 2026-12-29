@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Release
 
-A release is two passes: prepare a release PR, then tag `master` after the user merges it. Pushing the tag runs `.github/workflows/release.yml`, which checks the code, builds the Android APK on EAS (profile `preview`) and publishes a GitHub release with the CHANGELOG section. Never run `eas` yourself.
+A release is two passes: prepare a release PR, then tag `master` after the user merges it. Pushing the tag runs `.github/workflows/release.yml`, which checks the code, builds the Android APK on EAS (profile `preview`), creates a **draft** GitHub release with the CHANGELOG section and the APK attached, and tests that file. The owner publishes the draft. Never publish it or run `eas` yourself.
 
 ## 1. Prepare the release PR
 
@@ -34,3 +34,12 @@ Once the user says the PR is merged:
 2. Check that this is the code the flows tested: `node scripts/nightly.js same-code <tested commit>`. If the exit code is not 0, something else has changed, such as the app, its dependencies or a flow in `.maestro/`, new or edited: run `npm ci` with the emulator off and all the flows again on `master`, with the same rules. If `npm ci` or a flow fails, do not tag.
 3. Ask before pushing, then run `git tag -a vX.Y.Z -m "vX.Y.Z"` and `git push origin vX.Y.Z`.
 4. Give the user the Actions run link (`gh run list --workflow release.yml --limit 1`). The workflow fails early if the tag doesn't match `package.json` or the CHANGELOG has no section for the version.
+
+## 3. Test the APK and publish
+
+The run builds the APK, leaves it in the draft, and then runs all the flows on that file and the update test: the APK of the last published release, with an expense, and the new one over it. So every published release needs its APK attached, as `gestor-gastos-X.Y.Z.apk`.
+
+- **Green:** give the user the link to the draft (`gh release view vX.Y.Z --json url`). They install the APK on their phone over the app they have, look at the icon, the splash screen and the start-up, and publish the draft themselves.
+- **Red:** the release stays as a draft. The summary of the run says what failed and links to the screenshots. Never publish it, and tell the user which case it is:
+  - The machine or the network: with their OK, `gh run rerun <run> --failed`. It tests the same APK and does not build again. Never repeat it just to get a pass.
+  - The app or a flow: the fix goes in its own PR and in a new version. The user deletes the draft. Do not move the tag.

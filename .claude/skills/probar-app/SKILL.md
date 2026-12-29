@@ -12,9 +12,25 @@ npm run e2e                    # all flows, about 35 minutes
 npm run e2e:status             # last good nightly run, and whether it is red
 npm run e2e -- gasto filtro    # only these
 npm run e2e -- --keep gasto    # leave the emulator and Metro running, to explore
+npm run e2e -- --apk app.apk   # the flows on that APK (all, or add their names)
+npm run e2e -- --apk new.apk --update-from old.apk    # only the update test
 ```
 
 Run it in the background: it takes longer than a normal command timeout. Exit code 0 means everything passed, 1 that a flow failed, 2 that the setup failed (the message says why).
+
+## On an APK
+
+`--apk` runs the same flows on an APK, without Expo Go, Metro or root. **It uninstalls the app from the device and deletes its data**, before and after, and says it first. Like every run, it only uses the `gestor` emulator unless `ANDROID_SERIAL` chooses another device; on one of those that already has the app, it waits 10 seconds so that you can stop it.
+
+**The update test** (`--update-from`) installs the old APK, adds an expense, installs the new one over it, and checks that it opens and the expense is still there. Both need the same signature. If a version does not keep the earlier data on purpose, its PR changes what `.maestro/actualizar/despues.yaml` expects.
+
+To build and test an APK of a branch on GitHub, without EAS:
+
+```bash
+gh workflow run test-apk.yml --ref <branch>
+```
+
+It leaves the file in the `apk-prueba` artifact. It only works on an emulator (`x86_64`), and it is signed with a public test key, so it cannot replace the published app. When a version is published, `release.yml` runs the flows and the update test on the APK of the draft (see the `release` skill).
 
 ## Never with the tests
 
@@ -46,7 +62,7 @@ Do not run Jest, `npm run check` or `git push` (which runs it) while the emulato
 **By default, none.** A screen, a common component, a calculation or a change to the stored data is merged with Jest, the CI and the review, and the nightly run tests it on `master`. There are two exceptions, and if both apply, both count:
 
 1. **What the app is built with: all the flows.** This is Expo, the `dependencies` of `package.json` and what they bring to `package-lock.json`, `app.config.js`, and the configuration of Babel or Metro. Adding, updating and removing count the same. Development tools (`devDependencies`) and the version number need none.
-2. **A new or changed flow: only that flow.** For a file in `.maestro/comun/`, one flow that uses it; for `scripts/e2e.sh`, `gasto`. The nightly run checks the rest.
+2. **A new or changed flow: only that flow.** For a file in `.maestro/comun/`, one flow that uses it; for `scripts/e2e.sh`, `gasto`. The nightly run checks the rest, except `.maestro/actualizar/`: that one needs the update test.
 
 You can still run any flow to investigate, or because the spec asks for it.
 
@@ -91,8 +107,9 @@ To know what the nightly run will check of a change, and what nobody will. It do
 | Stored data: `app/data/`, and any change elsewhere to what is written | All | Notice of a failed load |
 | The calendar: `ui/components/CalendarModal.js`, `ui/components/DateSelector.js`, `shared/utils/calendar.js` | `fecha`, and those of the common files | «Hoy», the font size and the language of the phone |
 | Common files: `App.js`, `index.js`, the rest of `app/`, `shared/`, `ui/components/`, `ui/hooks/`, `ui/utils/`, `ui/navigation/`, `ui/features/overview/components/FloatingAddButton.js` | `gasto`, `detalle`, `transferencia` and those of the screens that use it | Notice of a failed load |
-| Dependencies in `package.json` and `package-lock.json`, `app.config.js` | All | Icon, splash and the real build |
-| `eas.json`, `assets/` | None | Everything: Expo Go does not use them |
+| Dependencies in `package.json` and `package-lock.json`, `app.config.js` | All | Icon, splash and, until a version is published, the real build |
+| `eas.json`, `assets/` | None at night: Expo Go does not use them. All of them on the APK of a version, before it is published | Icon and splash |
+| `.maestro/actualizar/` | None: the update test, when a version is published | |
 
 - A flow is listed for a zone if it checks something that the zone computes or shows, even if its aim is another, unless the flows already listed check the same. `transferencia` is the only one that checks the number of `TOTAL:`, and `borrar-cuenta` the only one that proves the amount in the row of an adjustment.
 - A PR that adds a flow or a folder updates this table.
@@ -138,8 +155,9 @@ It matters while the nightly run is red. Common is the row "Common files", the r
 
 ## Limits
 
-- It runs in Expo Go without developer mode, not in the APK that is released. Icon, splash, permissions and the real build still need a device.
-- Emptying the data needs root, so for now it only works on the `gestor` emulator, not on a phone.
+- By default, and each night, it runs in Expo Go without developer mode, not in the APK that is released.
+- On the APK, the flows check that the release build installs, opens and does the same as in Expo Go, with its own native libraries, and that it keeps the data of the earlier version. Only for `x86_64`: a phone runs the `arm64-v8a` part of the same file. The icon, the splash screen, how the start-up looks, permissions, and how it goes on a real phone are still only seen on one.
+- In Expo Go, emptying the data needs root, so it only works on the `gestor` emulator, not on a phone. An APK does not need it.
 - Without developer mode, Expo Go caches the app code. The script clears that cache once per run, so run it again after every code change; with `--keep`, the app that stays open does not pick up edits.
 - One run at a time per machine, and memory is tight: do not start a second emulator.
 - During a run, animations and system error dialogs are off, so the flows do not check them. They are restored at the end, except with `--keep`.

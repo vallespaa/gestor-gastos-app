@@ -33,7 +33,8 @@ ui/ (screens, components, hooks)
 - `ui/utils/askToDelete.js` — the native question before deleting; resolves with the first answer only.
 - `docs/behavior/` — what the app does and why, in Spanish, one file per area.
 - `.githooks/pre-push` — runs `npm run check` before each push. `npm ci` sets `core.hooksPath` for the whole repository, worktrees included; a branch without the file pushes with no check.
-- `.maestro/`, `scripts/e2e.sh` — end-to-end flows on Android and the script that runs them (`npm run e2e`).
+- `.maestro/`, `scripts/e2e.sh` — end-to-end flows on Android and the script that runs them (`npm run e2e`), in Expo Go or on an APK. The flows are the same: the script gives them `APP_ID` and `APP_URL`, and `comun/abrir.yaml` opens one or the other. `.maestro/actualizar/` is the update test, apart from the flows because the script installs the new APK in the middle.
+- `.github/workflows/apk-flows.yml` — those flows, and the update test, on an APK built by another workflow: `release.yml` (on EAS, for each version tag) or `test-apk.yml` (on GitHub, from a branch, started by hand, with a public test key). `.github/actions/android-emulator` is the emulator that they share with the nightly run.
 - `.github/workflows/nightly.yml`, `scripts/nightly.js` — all those flows on `master` each night, or on another branch when started by hand. The script decides whether to run, opens and closes the notice, and says whether a run counts to publish. The history is the one GitHub Actions keeps; the script finds the job and the step by name.
 
 ## Data flow of a mutation

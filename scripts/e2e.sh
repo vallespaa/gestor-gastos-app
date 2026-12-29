@@ -21,6 +21,7 @@ cd "$(dirname "$0")/.." || exit 1
 
 AVD=${E2E_AVD:-gestor}
 PORT=${E2E_PORT:-8090}
+OPEN_TIMEOUT=${E2E_OPEN_TIMEOUT:-90} # seconds
 OUT=e2e-results
 APK_ID=com.vallespaa.gestorgastosapp
 SDK=${ANDROID_HOME:-$HOME/Android/sdk}
@@ -206,7 +207,7 @@ prepare_apk() {
   echo "e2e: abriendo la app…"
   adb logcat -c 2>/dev/null
   adb shell am start -n "$APK_ID/.MainActivity" >/dev/null
-  wait_for 90 on_screen 'No hay datos para mostrar' && return
+  wait_for "$OPEN_TIMEOUT" on_screen 'No hay datos para mostrar' && return
   adb exec-out screencap -p >"$OUT/no-abre.png"
   adb logcat -d >"$OUT/no-abre.log" 2>/dev/null
   die "la app no abre (mira $OUT/no-abre.png y $OUT/no-abre.log)"
@@ -266,7 +267,7 @@ EOF
   for _ in 1 2 3; do
     reset_app
     adb shell "am start -a android.intent.action.VIEW -d '$APP_URL' host.exp.exponent" >/dev/null
-    wait_for 90 on_screen 'No hay datos para mostrar' && { opened=1; break; }
+    wait_for "$OPEN_TIMEOUT" on_screen 'No hay datos para mostrar' && { opened=1; break; }
   done
   if [ "$opened" = 0 ]; then
     adb exec-out screencap -p >"$OUT/no-abre.png"

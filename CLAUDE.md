@@ -6,7 +6,7 @@ Personal expense/income tracker for mobile (Expo 53 / React Native 0.79, plain J
 - `npm start` / `npm run android|ios|web` — dev server (`web` serves on `http://localhost:8081`)
 - `npm run check` — **must pass before declaring any work done**: ESLint (Prettier enforced as an error) + Jest. `git push` and the CI run the same command. **Never run it, or Jest, with the Android emulator on**: the tests time out.
 - `npm test` — Jest only (`jest-expo`, AsyncStorage mocked in `jest.setup.js`, time zone fixed to Madrid in `jest.globalSetup.js`, or another one per file with `helpers/timeZoneEnvironment.js`; tests live in `__tests__/`, in-memory repositories for use-case tests in `__tests__/helpers/`)
-- `npm run e2e` — Maestro flows (`.maestro/`) in Expo Go on the Android emulator; all of them take about 35 minutes. Most PRs need none: GitHub runs all on `master` each night, and `/release` needs all. Use the `probar-app` skill.
+- `npm run e2e` — Maestro flows (`.maestro/`) in Expo Go on the Android emulator; all of them take about 35 minutes. Most PRs need none: GitHub runs all on `master` each night, and `/release` needs all. Use the `probar-app` skill. `npm run e2e -- --apk <file>` runs them on an APK instead, and deletes the app and its data from that device.
 - `npm run lint` / `npm run lint:fix` — ESLint alone
 - No build script. Builds go through EAS (`eas.json`); never run `eas` commands without asking.
 
@@ -47,5 +47,5 @@ English, short, imperative commit messages, optionally with a Conventional Commi
 
 ## Releases
 - Don't edit `docs/CHANGELOG.md` or the version in feature PRs. For user-visible changes, add a Spanish `Changelog:` line to the PR description (see `.github/pull_request_template.md`).
-- `/release` drafts the changelog from those lines, bumps the version and opens a release PR. After it is merged, pushing the `vX.Y.Z` tag runs `.github/workflows/release.yml`: checks, an Android APK on EAS (profile `preview`) and a GitHub release. It needs the `EXPO_TOKEN` repository secret.
+- `/release` drafts the changelog from those lines, bumps the version and opens a release PR. After it is merged, pushing the `vX.Y.Z` tag runs `.github/workflows/release.yml`: checks, an Android APK on EAS (profile `preview`), a **draft** GitHub release with that APK attached, and all the flows and the update test on it. The owner opens the APK on their phone and publishes the draft; nothing else does. It needs the `EXPO_TOKEN` repository secret.
 - The version lives only in `package.json`; `app.config.js` reads it. EAS manages the Android build number remotely.
