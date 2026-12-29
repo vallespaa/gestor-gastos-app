@@ -214,6 +214,18 @@ describe('pre-push hook', () => {
       expect(checksRun()).toBeNull();
     });
 
+    it('if a stack is pushed from a lower layer, and says from where to do it', () => {
+      git('branch', 'layer-1');
+      git('checkout', '-q', '-b', 'layer-2');
+      commit('two');
+      git('checkout', '-q', 'layer-1');
+      saveStacks(['layer-1', 'layer-2']);
+      const result = push('layer-1', 'layer-2');
+      expectStopped(result, /layer-2.*no es el commit actual/);
+      expect(result.output).toMatch(/gh stack top/);
+      expect(checksRun()).toBeNull();
+    });
+
     it('if the older branch is of another stack, or the list is broken', () => {
       git('branch', 'old', 'HEAD~1');
       saveStacks(['main'], ['old', 'other']);

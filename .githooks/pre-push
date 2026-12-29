@@ -35,7 +35,8 @@ while read -r ref commit remote_ref _; do
   # An annotated tag has its own id: compare the commit it points to.
   [ "$(git rev-parse "$commit^{commit}")" = "$head" ] || is_layer_below "$ref" "$commit" "$remote_ref" ||
     stop "$ref no es el commit actual, y los tests comprobarían otra cosa." \
-      'Cambia a esa rama o commit y súbelo desde ahí.'
+      'Cambia a esa rama o commit y súbelo desde ahí.' \
+      'Una pila de gh stack se sube desde su última capa (gh stack top), que debe contener las demás (gh stack rebase --upstack).'
 done
 [ "$pushing" = 1 ] || exit 0
 
