@@ -1,5 +1,5 @@
 # Editar un ajuste con signo negativo y borrarlo desde su detalle.
-appId: host.exp.exponent
+appId: ${APP_ID}
 name: Editar y borrar un ajuste
 ---
 - runFlow: comun/abrir-limpia.yaml

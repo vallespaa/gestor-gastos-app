@@ -1,0 +1,15 @@
+# Abre la app sin borrar datos: en Expo Go con el enlace de Metro, y el APK
+# como cualquier app. scripts/e2e.sh da APP_ID y APP_URL, vacía con un APK.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: ${APP_URL != ''}
+    commands:
+      - openLink: ${APP_URL}
+- runFlow:
+    when:
+      true: ${APP_URL == ''}
+    commands:
+      - launchApp:
+          stopApp: false

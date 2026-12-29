@@ -1,6 +1,6 @@
 # Un balance con separador de miles se guarda bien, y uno ambiguo avisa y no
 # guarda nada.
-appId: host.exp.exponent
+appId: ${APP_ID}
 name: Balance con separador de miles
 ---
 - runFlow: comun/abrir-limpia.yaml

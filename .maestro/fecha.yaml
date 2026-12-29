@@ -2,7 +2,7 @@
 # fuera cierran solo el calendario, y el día elegido sigue al reabrir la app.
 # No depende del día, la zona ni el idioma del móvil: el 10 y el 15 están en
 # todos los meses, y de otro año la fecha se ve siempre entera.
-appId: host.exp.exponent
+appId: ${APP_ID}
 name: Elegir la fecha en el calendario
 ---
 - runFlow: comun/abrir-limpia.yaml

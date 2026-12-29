@@ -1,0 +1,95 @@
+# Runs all the Android flows on an APK that another workflow has built and left
+# as an artifact, and the update test if it is asked for. Used by release.yml
+# and test-apk.yml. It gets no secrets and cannot write: it runs the app.
+name: APK flows
+on:
+  workflow_call:
+    inputs:
+      artifact:
+        description: Name of the artifact with the APK, the only file in it
+        required: true
+        type: string
+      sha256:
+        description: Hash of the APK, to test exactly that file
+        required: true
+        type: string
+      update:
+        description: Also update to it from the last published release
+        default: false
+        type: boolean
+permissions: {}
+jobs:
+  flows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    env:
+      SHA256: ${{ inputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.artifact }}
+          path: apk/new
+      - name: Check that it is the same file
+        run: |
+          mv apk/new/*.apk apk/new.apk
+          echo "$SHA256  apk/new.apk" | sha256sum -c
+
+      - name: Start the emulator and install Maestro
+        id: device
+        uses: ./.github/actions/android-emulator
+        timeout-minutes: 20
+
+      - name: Run all the flows
+        timeout-minutes: 90
+        run: |
+          set -o pipefail
+          scripts/e2e.sh --apk apk/new.apk 2>&1 | tee -a "$RUNNER_TEMP/output.txt"
+
+      # Also after a flow has failed: one run says everything that is wrong.
+      - name: Update from the last published version
+        if: ${{ !cancelled() && inputs.update && steps.device.outcome == 'success' }}
+        timeout-minutes: 20
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -o pipefail
+          {
+            # Not the tag itself, if this is repeated once it is published.
+            previous=$(gh release list --exclude-drafts --exclude-pre-releases --limit 100 \
+              --json tagName --jq '[.[].tagName | select(. != env.TAG)][0] // empty')
+            [ -n "$previous" ] || { echo 'e2e: no hay ninguna versión publicada anterior'; exit 1; }
+            echo "Versión anterior: $previous"
+            gh release download "$previous" --pattern 'gestor-gastos-[0-9]*.apk' --output apk/old.apk ||
+              { echo "e2e: la versión $previous no tiene el APK adjunto"; exit 1; }
+            scripts/e2e.sh --apk apk/new.apk --update-from apk/old.apk
+          } 2>&1 | tee -a "$RUNNER_TEMP/output.txt"
+
+      - id: results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: resultados
+          path: e2e-results/
+          overwrite: true
+
+      - name: Say what failed
+        if: failure()
+        env:
+          ARTIFACT: ${{ steps.results.outputs.artifact-url }}
+        run: |
+          touch "$RUNNER_TEMP/output.txt"
+          failed=$(sed -n 's/^  FALLA  \([^ ]*\) .*/\1/p' "$RUNNER_TEMP/output.txt" | paste -sd ' ')
+          echo "::error::El APK no ha pasado las pruebas. Fallan: ${failed:-la preparación}"
+          {
+            echo '## El APK no ha pasado las pruebas'
+            echo '```'
+            grep -vE '^  OK ' "$RUNNER_TEMP/output.txt" | tail -60
+            echo '```'
+            echo "[Capturas y registros](${ARTIFACT:-$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID})"
+          } >> "$GITHUB_STEP_SUMMARY"

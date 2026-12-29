@@ -1,5 +1,5 @@
 # Deslizar los chips no abre el menú lateral, y el filtro no se recuerda.
-appId: host.exp.exponent
+appId: ${APP_ID}
 name: Filtrar movimientos por tipo
 ---
 - runFlow: comun/abrir-limpia.yaml

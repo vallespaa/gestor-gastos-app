@@ -1,20 +1,30 @@
-# Runs when a version tag (v0.6.0, …) is pushed: checks the code, builds an
-# installable Android APK on EAS (profile "preview") and publishes a GitHub
-# release with the CHANGELOG section and the APK link.
+# Runs when a version tag (v0.8.0, …) is pushed. The first job checks the code,
+# builds an installable Android APK on EAS (profile "preview") and creates the
+# GitHub release as a DRAFT, with the CHANGELOG section and the APK attached.
+# The second one tests that same file on an emulator. Nothing here publishes the
+# draft: the owner does, after opening the APK on their phone.
+# To test again, "Re-run failed jobs". Once the draft has the APK, nothing builds
+# it again, "Re-run all jobs" included. Before that, a rerun builds again on EAS,
+# and a draft left without its APK has to be deleted first.
 # Needs the EXPO_TOKEN repository secret.
 name: Release
 on:
   push:
     tags: ['v*']
-permissions:
-  contents: write
+permissions: {}
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
+    permissions:
+      contents: write
+    outputs:
+      sha256: ${{ steps.apk.outputs.sha256 }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -28,6 +38,7 @@ jobs:
             exit 1
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "APK=gestor-gastos-$VERSION.apk" >> "$GITHUB_ENV"
 
       - name: Extract release notes from CHANGELOG
         run: |
@@ -40,22 +51,71 @@ jobs:
             echo "::error::docs/CHANGELOG.md has no section for $VERSION"
             exit 1
           fi
+          # The address that it will have once published: a draft has another.
+          printf '\n### Descarga\n\n- [APK para Android](%s)\n' \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$APK" >> notes.md
 
       - run: npm run check
 
-      - uses: expo/expo-github-action@v9
+      - id: earlier
+        name: Take the APK of the release, if an earlier attempt built it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir apk
+          exists=$(gh release list --limit 100 --json tagName --jq 'any(.[]; .tagName == env.GITHUB_REF_NAME)')
+          if [ "$exists" = true ]; then
+            gh release download "$GITHUB_REF_NAME" --pattern "$APK" --dir apk
+          fi
+          echo "exists=$exists" >> "$GITHUB_OUTPUT"
+
+      - uses: expo/expo-github-action@fff17c9d151baaa36bea7a3c408ba2345fd38b7e # v9.0.3
+        if: steps.earlier.outputs.exists != 'true'
         with:
           eas-version: latest
           packager: npm
           token: ${{ secrets.EXPO_TOKEN }}
 
       - name: Build Android APK on EAS
+        if: steps.earlier.outputs.exists != 'true'
         run: |
           eas build --platform android --profile preview --non-interactive --json > build.json
-          APK_URL=$(jq -r '.[0].artifacts.buildUrl' build.json)
-          printf '\n### Descarga\n\n- [APK para Android](%s)\n' "$APK_URL" >> notes.md
+          curl -sSfL --retry 3 -o "apk/$APK" "$(jq -er '.[0].artifacts.buildUrl' build.json)"
 
-      - name: Publish GitHub release
+      # The key of the test APKs (test-apk.yml) is public: anyone could sign an
+      # update with it.
+      - id: apk
+        name: Check that it does not have the test key
+        run: |
+          signer=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
+          "$signer" verify --print-certs "apk/$APK" > certs.txt
+          grep 'certificate DN' certs.txt
+          if grep -q 'CN=Android Debug' certs.txt; then
+            echo '::error::The APK has the public test key'
+            exit 1
+          fi
+          echo "sha256=$(sha256sum "apk/$APK" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Create the draft release with the APK
+        if: steps.earlier.outputs.exists != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md
+        run: gh release create "$GITHUB_REF_NAME" "apk/$APK" --draft --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+
+      # The other job cannot read a draft without permission to write.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk-release
+          path: apk/
+          if-no-files-found: error
+          overwrite: true
+
+  test:
+    needs: release
+    permissions:
+      contents: read
+    uses: ./.github/workflows/apk-flows.yml
+    with:
+      artifact: apk-release
+      sha256: ${{ needs.release.outputs.sha256 }}
+      update: true

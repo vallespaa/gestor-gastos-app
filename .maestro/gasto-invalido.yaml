@@ -1,5 +1,5 @@
 # Sin cantidad, sale el aviso nativo y no se guarda nada.
-appId: host.exp.exponent
+appId: ${APP_ID}
 name: Rechazar un gasto sin cantidad
 ---
 - runFlow: comun/abrir-limpia.yaml
@@ -8,5 +8,8 @@ name: Rechazar un gasto sin cantidad
 - assertVisible: 'Por favor ingresa una cantidad mayor que 0\.'
 - takeScreenshot: gasto-invalido
 - tapOn: 'OK'
+# Sin esperar a que se vaya el aviso, «atrás» se puede perder con él.
+- assertNotVisible: 'Por favor ingresa una cantidad mayor que 0\.'
+- assertVisible: 'Añadir'
 - back
 - assertVisible: 'No hay datos para mostrar\.'

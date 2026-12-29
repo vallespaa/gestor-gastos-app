@@ -1,0 +1,68 @@
+# Builds a release APK of a branch here, without EAS or secrets, and runs all
+# the Android flows on it. Only started by hand:
+#   gh workflow run test-apk.yml --ref <branch>
+# It is signed with the public debug key of the Expo template, so it cannot be
+# installed over the published app, and it is only for the emulator (x86_64).
+name: Test APK
+on:
+  workflow_dispatch:
+# Do not add the pull_request or pull_request_target events: only code of the
+# repository runs here.
+permissions: {}
+concurrency:
+  group: test-apk-${{ github.ref }}
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      sha256: ${{ steps.apk.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Build the APK
+        env:
+          CI: 1
+          EXPO_NO_TELEMETRY: 1
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          npx expo prebuild --platform android --no-install
+          cd android
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+
+      - id: apk
+        name: Check that it has the test key and name it
+        run: |
+          mkdir apk
+          file="apk/gestor-gastos-PRUEBA-${GITHUB_SHA::7}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$file"
+          signer=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
+          "$signer" verify --print-certs "$file" | tee certs.txt
+          grep -q 'CN=Android Debug' certs.txt
+          echo "sha256=$(sha256sum "$file" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk-prueba
+          path: apk/
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+
+  test:
+    needs: build
+    permissions:
+      contents: read
+    uses: ./.github/workflows/apk-flows.yml
+    with:
+      artifact: apk-prueba
+      sha256: ${{ needs.build.outputs.sha256 }}

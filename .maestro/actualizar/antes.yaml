@@ -1,0 +1,10 @@
+# Primera parte de la prueba de actualizar: un gasto en la versión anterior.
+# Después scripts/e2e.sh instala encima el APK nuevo, sin borrar nada.
+appId: ${APP_ID}
+name: Antes de actualizar
+---
+- runFlow: ../comun/abrir-limpia.yaml
+- runFlow: ../comun/anadir-gasto.yaml
+- runFlow: ../comun/reabrir.yaml
+- assertVisible: '-12\.50€'
+- takeScreenshot: antes-de-actualizar
