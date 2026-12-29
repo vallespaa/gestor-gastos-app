@@ -181,6 +181,7 @@ is_installed() { # is_installed <file>: the device has exactly that APK
     [ "$(adb shell sha256sum "$path" | cut -d' ' -f1)" = "$(sha256sum <"$1" | cut -d' ' -f1)" ]
 }
 
+install_error() { grep . "$OUT/instalar.txt" | tail -1 | sed 's/^.*Failure/Failure/'; }
 # Installs an APK from nothing. An earlier one can have another signature.
 install_clean() {
   local found
@@ -197,7 +198,7 @@ install_clean() {
     adb uninstall "$APK_ID" >/dev/null || die "no se puede quitar la app que había"
   fi
   installed_apk=1
-  adb install "$1" >"$OUT/instalar.txt" 2>&1 || die "no se instala $1: $(tail -1 "$OUT/instalar.txt")"
+  adb install "$1" >"$OUT/instalar.txt" 2>&1 || die "no se instala $1: $(install_error)"
   is_installed "$1" || die "lo instalado no es $1, o no es esta app"
 }
 
@@ -297,7 +298,7 @@ failed() {
 update_test() {
   run_flow .maestro/actualizar/antes.yaml actualizar/antes || return
   adb install -r "$apk" >"$OUT/instalar.txt" 2>&1 ||
-    { why="no se instala encima: $(tail -1 "$OUT/instalar.txt")"; return 1; }
+    { why="no se instala encima: $(install_error)"; return 1; }
   is_installed "$apk" || { why="lo instalado no es $apk"; return 1; }
   run_flow .maestro/actualizar/despues.yaml actualizar/despues
 }

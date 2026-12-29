@@ -34,7 +34,7 @@ case "$*" in
   'uninstall '*) rm -f "$installed" "$LAB/data" ;;
   'install '*)
     for file; do :; done
-    grep -q 'other key' "$file" && [ -f "$installed" ] && { echo 'Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE]'; exit 1; }
+    grep -q 'other key' "$file" && [ -f "$installed" ] && { echo 'adb: failed to install x: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE]'; echo; exit 1; }
     [ -f "$LAB/lies" ] && file="$LAB/lies"
     [ "$2" = -r ] && [ -f "$LAB/ignores" ] && exit 0
     cp "$file" "$installed" ;;
@@ -265,7 +265,11 @@ describe('the update test', () => {
 
   it.each([
     ['loses the data', 'forgets', ''],
-    ['cannot be installed over it', 'other key', 'UPDATE_INCOMPATIBLE'],
+    [
+      'cannot be installed over it',
+      'other key',
+      'encima: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE]',
+    ],
   ])('fails if the new one %s', (_case, apk, reason) => {
     write('new.apk', apk);
     const { status, output } = update();
