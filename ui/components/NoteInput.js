@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, Modal, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import AppModal from './AppModal';
 import TextInput from './ThemedTextInput';
 import Text from './ThemedText';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -25,9 +26,8 @@ export default function NoteInput({ note, onChangeNote }) {
         <MaterialIcons name="create" size={24} color={COLORS.text} />
       </Pressable>
 
-      <Modal
+      <AppModal
         visible={showModal}
-        transparent
         animationType="slide"
         onRequestClose={() => setShowModal(false)}
       >
@@ -59,7 +59,7 @@ export default function NoteInput({ note, onChangeNote }) {
             </Text>
           </Pressable>
         </View>
-      </Modal>
+      </AppModal>
     </>
   );
 }

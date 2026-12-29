@@ -24,6 +24,14 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => BARS,
 }));
 jest.mock('react-native-pie-chart', () => 'PieChart');
+// Its part for Android needs native code
+jest.mock('@react-native-picker/picker', () => {
+  function Picker() {
+    return null;
+  }
+  Picker.Item = Picker;
+  return { Picker };
+});
 
 const runOn = (os) => jest.replaceProperty(Platform, 'OS', os);
 

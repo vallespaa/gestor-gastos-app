@@ -1,4 +1,5 @@
-import { Dimensions, Modal, Pressable, ScrollView, View } from 'react-native';
+import { Dimensions, Pressable, ScrollView, View } from 'react-native';
+import AppModal from '../../../components/AppModal';
 import Text from '../../../components/ThemedText';
 import { MaterialIcons } from '@expo/vector-icons';
 import {
@@ -28,9 +29,8 @@ export default function MovementDetailModal({
   const COLORS = useColors();
   const styles = useStyles();
   return (
-    <Modal
+    <AppModal
       visible={isVisible}
-      transparent
       animationType="slide"
       onRequestClose={onClose}
     >
@@ -72,7 +72,7 @@ export default function MovementDetailModal({
           </View>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import AppModal from './AppModal';
 import Text from './ThemedText';
 import { MaterialIcons } from '@expo/vector-icons';
 import { addMonths, addYears, isSameDay } from 'date-fns';
@@ -146,16 +147,11 @@ function Calendar({ date, onSelect, onClose }) {
 // Se abre también encima de un detalle, y «atrás» cierra solo el de arriba.
 export default function CalendarModal({ isVisible, date, onSelect, onClose }) {
   return (
-    <Modal
-      visible={isVisible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-    >
+    <AppModal visible={isVisible} animationType="fade" onRequestClose={onClose}>
       {isVisible && (
         <Calendar date={date} onSelect={onSelect} onClose={onClose} />
       )}
-    </Modal>
+    </AppModal>
   );
 }
 

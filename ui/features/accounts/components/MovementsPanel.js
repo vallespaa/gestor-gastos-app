@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import AppModal from '../../../components/AppModal';
 import Text from '../../../components/ThemedText';
 import { MOVEMENTS } from '../../../../app/application/deleteAccount';
 import { sayAmount } from '../../../utils/sayAmount';
@@ -190,9 +191,8 @@ export default function MovementsPanel({
 }) {
   const styles = useStyles();
   return (
-    <Modal
+    <AppModal
       visible={question !== null}
-      transparent
       animationType="slide"
       onRequestClose={onCancel}
     >
@@ -218,7 +218,7 @@ export default function MovementsPanel({
           )}
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

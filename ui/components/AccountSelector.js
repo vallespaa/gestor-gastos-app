@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, Modal, View, FlatList } from 'react-native';
+import { Pressable, View, FlatList } from 'react-native';
+import AppModal from './AppModal';
 import Text from './ThemedText';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LOAD_STATUS } from '../../shared/context/useStoredList';
@@ -68,9 +69,8 @@ export default function AccountSelector({
         />
       </Pressable>
 
-      <Modal
+      <AppModal
         visible={showModal}
-        transparent
         animationType="slide"
         onRequestClose={() => setShowModal(false)}
       >
@@ -100,7 +100,7 @@ export default function AccountSelector({
             <Text style={styles.closeButtonText}>Cerrar</Text>
           </Pressable>
         </View>
-      </Modal>
+      </AppModal>
     </>
   );
 }
