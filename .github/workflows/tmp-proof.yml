@@ -1,0 +1,107 @@
+# TEMPORARY, for #36: broken APKs must leave the tests in red. Removed before
+# the pull request is merged.
+name: TMP proof
+on:
+  push:
+    branches: [feature/issue-36]
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    outputs:
+      good: ${{ steps.hash.outputs.good }}
+      crash: ${{ steps.hash.outputs.crash }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64" CI=1
+          npx expo prebuild --platform android --no-install
+          build() {
+            (cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64)
+            mkdir -p "$1"
+            cp android/app/build/outputs/apk/release/app-release.apk "$1/$1.apk"
+          }
+          build good
+          cp index.js original.js
+          # Another APK of the same code, with another hash.
+          echo "console.log('again');" >> index.js
+          build good2
+          cp original.js index.js
+          echo "throw new Error('broken on purpose');" >> index.js
+          build crash
+          cp original.js index.js
+          echo "require('@react-native-async-storage/async-storage').default.clear();" >> index.js
+          build forgets
+          sha256sum */*.apk
+      - id: hash
+        run: |
+          for n in good crash; do echo "$n=$(sha256sum $n/$n.apk | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"; done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tmp-crash
+          path: crash/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tmp-all
+          path: |
+            good/
+            good2/
+            crash/
+            forgets/
+
+  # Must be RED: it does not open, and its key is not the one of 0.7.0.
+  crash:
+    needs: build
+    permissions:
+      contents: read
+    uses: ./.github/workflows/apk-flows.yml
+    with:
+      artifact: tmp-crash
+      sha256: ${{ needs.build.outputs.crash }}
+      update: true
+
+  # Must be GREEN: it checks the exit code of each case.
+  update:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tmp-all
+          path: apk
+      - uses: ./.github/actions/android-emulator
+        timeout-minutes: 20
+      - run: |
+          find apk -name '*.apk'
+          expect() {
+            code=0
+            scripts/e2e.sh --apk "apk/$2/$2.apk" --update-from apk/good/good.apk || code=$?
+            echo "RESULT good -> $2: exit $code, expected $1"
+            [ "$code" = "$1" ] || bad=1
+          }
+          bad=0
+          expect 0 good2
+          expect 1 forgets
+          expect 1 crash
+          exit $bad
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tmp-update-results
+          path: e2e-results/
