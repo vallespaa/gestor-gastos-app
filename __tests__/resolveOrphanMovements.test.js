@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Alert, Modal, Pressable, StyleSheet, Text } from 'react-native';
+import { Alert, Modal, StyleSheet, Text } from 'react-native';
 import AccountsScreen from '../ui/features/accounts/AccountsScreen';
 import MovementsPanel from '../ui/features/accounts/components/MovementsPanel';
 import TransactionsScreen from '../ui/features/transactions/TransactionsScreen';
@@ -9,6 +9,7 @@ import {
   openScreen,
   settle,
 } from './helpers/openScreen';
+import { PressableType } from './helpers/pressable';
 import {
   breakReads,
   breakReadsOnceWritten,
@@ -416,7 +417,7 @@ describe('asking', () => {
     await screen.pressWithoutWaiting(RESOLVE, RESOLVE);
     await expect(screen.press(RESOLVE)).rejects.toThrow('is disabled');
     const button = screen.root
-      .findAllByType(Pressable)
+      .findAllByType(PressableType)
       .find((node) => node.findAllByType(Text)[0]?.props.children === RESOLVE);
     expect(button.props.accessibilityRole).toBe('button');
     expect(

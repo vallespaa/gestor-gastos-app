@@ -1,12 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-  Alert,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-} from 'react-native';
+import { Alert, Modal, ScrollView, StyleSheet, Text } from 'react-native';
 import { LIGHT_COLORS } from '../shared/styles/global';
 import AccountFormScreen from '../ui/features/accounts/AccountFormScreen';
 import AccountsScreen from '../ui/features/accounts/AccountsScreen';
@@ -14,6 +7,7 @@ import DeleteAccountModal from '../ui/features/accounts/components/DeleteAccount
 import OverviewScreen from '../ui/features/overview/OverviewScreen';
 import TransactionsScreen from '../ui/features/transactions/TransactionsScreen';
 import { closeScreens, openScreen, settle } from './helpers/openScreen';
+import { PressableType } from './helpers/pressable';
 import {
   breakReads,
   breakReadsOnceWritten,
@@ -158,7 +152,7 @@ const pressOutside = (screen) =>
 const panelButtons = (screen) =>
   screen.root
     .findByType(DeleteAccountModal)
-    .findAllByType(Pressable)
+    .findAllByType(PressableType)
     .filter((button) => button.findAllByType(Text).length > 0)
     .map((button) => ({
       ...button.props,
