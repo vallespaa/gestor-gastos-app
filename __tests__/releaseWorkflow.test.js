@@ -171,6 +171,24 @@ describe('the test key', () => {
     );
   });
 
+  it.each([
+    ['Android Debug', 0],
+    ['Somebody', 1],
+  ])('is the only one of the test APK: with %s it gives %i', (name, status) => {
+    signWith(name);
+    fs.rmSync(inLab('apk'), { recursive: true });
+    write('android/app/build/outputs/apk/release/app-release.apk', 'x');
+    env.GITHUB_SHA = 'abcdef0123';
+    const step = getStep(
+      getJob(TEST_APK, 'build'),
+      'Check that it has the test key and name it',
+    );
+    expect(runStep(step).status).toBe(status);
+    expect(fs.readdirSync(inLab('apk'))).toEqual([
+      'gestor-gastos-PRUEBA-abcdef0.apk',
+    ]);
+  });
+
   it('never comes from the test workflow: only from EAS or the draft', () => {
     expect(withoutComments(RELEASE)).not.toMatch(
       /test-apk|apk-prueba|PRUEBA|download-artifact|gradlew|prebuild/,

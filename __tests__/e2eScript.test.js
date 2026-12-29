@@ -36,6 +36,7 @@ case "$*" in
     for file; do :; done
     grep -q 'other key' "$file" && [ -f "$installed" ] && { echo 'Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE]'; exit 1; }
     [ -f "$LAB/lies" ] && file="$LAB/lies"
+    [ "$2" = -r ] && [ -f "$LAB/ignores" ] && exit 0
     cp "$file" "$installed" ;;
   *uiautomator*) grep -q broken "$installed" || echo 'No hay datos para mostrar' ;;
 esac`;
@@ -271,6 +272,13 @@ describe('the update test', () => {
     expect(status).toBe(1);
     expect(output).toContain('  FALLA  actualizar');
     expect(output).toContain(reason);
+  });
+
+  it('fails if the old one is still there after installing', () => {
+    write('ignores');
+    const { status, output } = update();
+    expect(status).toBe(1);
+    expect(output).toContain('lo instalado no es');
   });
 
   it('fails if the expense could not be added', () => {
