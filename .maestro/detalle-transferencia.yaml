@@ -1,7 +1,7 @@
 # Editar y borrar una transferencia desde su detalle. «Atrás» lo cierra sin
 # guardar. Con el teclado abierto, un solo toque basta para eliminar y para
 # actualizar, y cancelar el borrado conserva lo escrito.
-appId: host.exp.exponent
+appId: ${APP_ID}
 name: Editar y borrar una transferencia
 ---
 - runFlow: comun/abrir-limpia.yaml

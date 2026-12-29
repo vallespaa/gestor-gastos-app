@@ -1,6 +1,6 @@
 # Al borrar una cuenta con movimientos se pueden borrar con ella, sin cambiar el
 # saldo de las demás, o mover a otra. Las dos cosas siguen al reabrir la app.
-appId: host.exp.exponent
+appId: ${APP_ID}
 name: Borrar cuentas
 ---
 - runFlow: comun/abrir-limpia.yaml

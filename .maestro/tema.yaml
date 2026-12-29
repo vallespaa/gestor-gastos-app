@@ -1,6 +1,6 @@
 # «Oscuro» sigue elegido al reabrir la app. No depende del tema del emulador, ni
 # comprueba los colores: eso se mira en las capturas.
-appId: host.exp.exponent
+appId: ${APP_ID}
 name: Elegir el tema
 ---
 - runFlow: comun/abrir-limpia.yaml

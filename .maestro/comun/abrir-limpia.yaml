@@ -1,8 +1,8 @@
 # Abre la app recién instalada. scripts/e2e.sh borra antes sus datos.
-appId: host.exp.exponent
+appId: ${APP_ID}
 ---
 - stopApp
-- openLink: ${APP_URL}
+- runFlow: abrir.yaml
 - extendedWaitUntil:
     visible: 'No hay datos para mostrar\.'
     timeout: 60000

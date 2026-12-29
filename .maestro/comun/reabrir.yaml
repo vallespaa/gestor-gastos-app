@@ -1,6 +1,6 @@
 # Cierra la app del todo y la vuelve a abrir, sin borrar datos.
 # A veces Expo Go vuelve al escritorio sin cargar el enlace: se reintenta.
-appId: host.exp.exponent
+appId: ${APP_ID}
 ---
 - pressKey: Home
 - stopApp
@@ -9,7 +9,7 @@ appId: host.exp.exponent
     while:
       notVisible: 'Abrir menú'
     commands:
-      - openLink: ${APP_URL}
+      - runFlow: abrir.yaml
       - extendedWaitUntil:
           visible: 'Abrir menú'
           timeout: 25000

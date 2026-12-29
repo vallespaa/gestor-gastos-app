@@ -1,5 +1,5 @@
 # Sin cantidad, sale el aviso nativo y no se guarda nada.
-appId: host.exp.exponent
+appId: ${APP_ID}
 name: Rechazar un gasto sin cantidad
 ---
 - runFlow: comun/abrir-limpia.yaml

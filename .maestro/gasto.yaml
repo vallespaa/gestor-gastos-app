@@ -1,6 +1,6 @@
 # Un gasto con coma decimal llega bien al saldo, a la lista y a la cuenta,
 # y sigue ahí al reabrir la app. El lector de pantalla recibe cada fila entera.
-appId: host.exp.exponent
+appId: ${APP_ID}
 name: Añadir un gasto con decimales
 ---
 - runFlow: comun/abrir-limpia.yaml

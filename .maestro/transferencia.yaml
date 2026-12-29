@@ -1,5 +1,5 @@
 # Una transferencia con coma decimal mueve el dinero sin cambiar el total.
-appId: host.exp.exponent
+appId: ${APP_ID}
 name: Transferir con decimales
 ---
 - runFlow: comun/abrir-limpia.yaml

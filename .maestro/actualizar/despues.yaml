@@ -1,0 +1,16 @@
+# Segunda parte de la prueba de actualizar: la versión nueva abre y el gasto
+# sigue ahí. Si una versión no conserva los datos a propósito, su PR cambia lo
+# que espera este flujo.
+appId: ${APP_ID}
+name: Después de actualizar
+---
+- runFlow: ../comun/reabrir.yaml
+- assertVisible: '-12\.50€'
+- tapOn: 'Abrir menú'
+- tapOn: 'Lista'
+- assertVisible: 'Alimentación, gasto, 12\.50 €'
+- runFlow: ../comun/ir-a-cuentas.yaml
+- assertVisible:
+    id: 'saldo-Tarjeta'
+    text: '-12\.50 €'
+- takeScreenshot: despues-de-actualizar

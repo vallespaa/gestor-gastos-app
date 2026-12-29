@@ -1,5 +1,5 @@
 # Gasto de 12,50 € en Alimentación con la cuenta Tarjeta. Empieza en «Mes».
-appId: host.exp.exponent
+appId: ${APP_ID}
 ---
 - tapOn: 'Añadir movimiento'
 - tapOn:
