@@ -61,7 +61,7 @@ const applyToSystem = (theme) => {
       theme === THEMES.SYSTEM ? 'light dark' : theme;
     return;
   }
-  Appearance.setColorScheme(theme === THEMES.SYSTEM ? null : theme);
+  Appearance.setColorScheme(theme === THEMES.SYSTEM ? 'unspecified' : theme);
 };
 
 // Guarda de una en una, para que la última elegida sea la que queda aunque la
