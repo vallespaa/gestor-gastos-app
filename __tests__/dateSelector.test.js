@@ -5,6 +5,11 @@ import DateSelector from '../ui/components/DateSelector';
 import { LIGHT_COLORS } from '../shared/styles/global';
 import { PressableType } from './helpers/pressable';
 
+jest.mock(
+  'react-native-safe-area-context',
+  () => require('react-native-safe-area-context/jest/mock').default,
+);
+
 const NOW = new Date(2026, 11, 26, 18, 30);
 const DATE = new Date(2026, 11, 9, 9, 8, 7, 6);
 

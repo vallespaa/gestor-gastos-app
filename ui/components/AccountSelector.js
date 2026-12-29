@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Pressable, View, FlatList } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppModal from './AppModal';
 import Text from './ThemedText';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -19,6 +20,7 @@ export default function AccountSelector({
 }) {
   const COLORS = useColors();
   const styles = useStyles();
+  const { bottom } = useSafeAreaInsets();
   const [showModal, setShowModal] = useState(false);
 
   const handleSelect = (id) => {
@@ -71,16 +73,22 @@ export default function AccountSelector({
 
       <AppModal
         visible={showModal}
+        background={styles.background}
         animationType="slide"
         onRequestClose={() => setShowModal(false)}
       >
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Cerrar"
-          style={styles.backdrop}
+          style={styles.outside}
           onPress={() => setShowModal(false)}
         />
-        <View style={[styles.modalContainer, { bottom: 0 }]}>
+        <View
+          style={[
+            styles.modalContainer,
+            { bottom: 0, paddingBottom: SPACING.md + bottom },
+          ]}
+        >
           <Text style={styles.modalTitle}>Selecciona una cuenta</Text>
           {load.status === LOAD_STATUS.READY ? (
             <FlatList
@@ -121,13 +129,16 @@ const useStyles = createThemedStyles((COLORS) => ({
     color: COLORS.text,
     textAlign: 'right',
   },
-  backdrop: {
-    flex: 1,
+  background: {
     backgroundColor: COLORS.overlay,
+  },
+  outside: {
+    flex: 1,
   },
   modalContainer: {
     position: 'absolute',
     width: '100%',
+    maxHeight: '100%',
     backgroundColor: COLORS.surface,
     padding: SPACING.md,
     borderTopLeftRadius: BORDER_RADIUS.lg,

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppModal from '../../../components/AppModal';
 import Text from '../../../components/ThemedText';
 import { MOVEMENTS } from '../../../../app/application/deleteAccount';
@@ -190,20 +191,22 @@ export default function MovementsPanel({
   onCancel,
 }) {
   const styles = useStyles();
+  const { bottom } = useSafeAreaInsets();
   return (
     <AppModal
       visible={question !== null}
+      background={styles.background}
       animationType="slide"
       onRequestClose={onCancel}
     >
-      <View style={styles.backdrop}>
+      <View style={styles.area}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Cerrar"
           style={styles.outside}
           onPress={onCancel}
         />
-        <View style={styles.panel}>
+        <View style={[styles.panel, { paddingBottom: bottom }]}>
           {/* Con datos nuevos se empieza de cero, sin nada elegido */}
           {question && (
             <Question
@@ -223,10 +226,12 @@ export default function MovementsPanel({
 }
 
 const useStyles = createThemedStyles((COLORS) => ({
-  backdrop: {
+  background: {
+    backgroundColor: COLORS.overlay,
+  },
+  area: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: COLORS.overlay,
   },
   outside: {
     flex: 1,

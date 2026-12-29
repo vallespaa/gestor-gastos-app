@@ -1,4 +1,5 @@
 import { Dimensions, Pressable, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppModal from '../../../components/AppModal';
 import Text from '../../../components/ThemedText';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -28,20 +29,30 @@ export default function MovementDetailModal({
 }) {
   const COLORS = useColors();
   const styles = useStyles();
+  const { bottom } = useSafeAreaInsets();
   return (
     <AppModal
       visible={isVisible}
+      background={styles.background}
       animationType="slide"
       onRequestClose={onClose}
     >
-      <View style={styles.backdrop}>
+      <View style={styles.area}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Cerrar"
           style={styles.outside}
           onPress={onClose}
         />
-        <View style={styles.container}>
+        <View
+          style={[
+            styles.container,
+            {
+              minHeight: screenHeight * 0.5 + bottom,
+              paddingBottom: SPACING.md + bottom,
+            },
+          ]}
+        >
           <ScrollView
             style={styles.fields}
             contentContainerStyle={styles.content}
@@ -96,10 +107,12 @@ export const useDetailStyles = createThemedStyles((COLORS) => ({
 }));
 
 const useStyles = createThemedStyles((COLORS) => ({
-  backdrop: {
+  background: {
+    backgroundColor: COLORS.detailOverlay,
+  },
+  area: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: COLORS.detailOverlay,
   },
   outside: {
     flex: 1,
@@ -107,7 +120,6 @@ const useStyles = createThemedStyles((COLORS) => ({
   container: {
     // Crece si los campos no caben, y con el teclado abierto se desplazan: si
     // no, en un móvil pequeño los botones taparían las notas.
-    minHeight: screenHeight * 0.5,
     maxHeight: '100%',
     padding: SPACING.md,
     backgroundColor: COLORS.surface,

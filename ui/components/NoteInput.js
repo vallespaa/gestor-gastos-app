@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppModal from './AppModal';
 import TextInput from './ThemedTextInput';
 import Text from './ThemedText';
@@ -13,6 +14,7 @@ import { SPACING, BORDER_RADIUS, FONT_SIZES } from '../../shared/styles/global';
 export default function NoteInput({ note, onChangeNote }) {
   const COLORS = useColors();
   const styles = useStyles();
+  const { bottom } = useSafeAreaInsets();
   const [showModal, setShowModal] = useState(false);
 
   return (
@@ -28,16 +30,22 @@ export default function NoteInput({ note, onChangeNote }) {
 
       <AppModal
         visible={showModal}
+        background={styles.background}
         animationType="slide"
         onRequestClose={() => setShowModal(false)}
       >
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Cerrar"
-          style={styles.backdrop}
+          style={styles.outside}
           onPress={() => setShowModal(false)}
         />
-        <View style={[styles.modalContainer, { bottom: 0 }]}>
+        <View
+          style={[
+            styles.modalContainer,
+            { bottom: 0, paddingBottom: SPACING.md + bottom },
+          ]}
+        >
           <Text style={styles.modalTitle}>Escribe una nota</Text>
           <TextInput
             style={styles.input}
@@ -70,13 +78,16 @@ const useStyles = createThemedStyles((COLORS) => ({
     alignItems: 'center',
   },
   pressed: { opacity: 0.5 },
-  backdrop: {
-    flex: 1,
+  background: {
     backgroundColor: COLORS.overlay,
+  },
+  outside: {
+    flex: 1,
   },
   modalContainer: {
     position: 'absolute',
     width: '100%',
+    maxHeight: '100%',
     backgroundColor: COLORS.surface,
     padding: SPACING.md,
     borderTopLeftRadius: BORDER_RADIUS.lg,
