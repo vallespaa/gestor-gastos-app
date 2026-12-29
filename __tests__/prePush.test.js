@@ -44,6 +44,17 @@ const addHook = () => {
   git('add', '.');
   commit('hook');
 };
+// Where `gh stack` keeps the stacks of a repository.
+const saveStacks = (...stacks) =>
+  fs.writeFileSync(
+    path.join(repo, '.git', 'gh-stack'),
+    JSON.stringify({
+      stacks: stacks.map((names) => ({
+        trunk: { branch: 'main' },
+        branches: names.map((branch) => ({ branch })),
+      })),
+    }),
+  );
 const prepare = (cwd) =>
   spawnSync('sh', ['-c', packageJson.scripts.prepare], { cwd, env });
 
@@ -108,6 +119,38 @@ describe('pre-push hook', () => {
       expect(remoteRef('refs/tags/v1')).toBe(git('rev-parse', 'v1'));
     });
 
+    it('the layers of a stack from the top one, checking once', () => {
+      git('checkout', '-q', '-b', 'layer-1');
+      commit('one');
+      git('checkout', '-q', '-b', 'layer-2');
+      commit('two');
+      saveStacks(['layer-1', 'layer-2']);
+      expect(push('layer-1', 'layer-2').ok).toBe(true);
+      expect(checksRun()).toBe('run check\n');
+      expect(remoteRef('refs/heads/layer-1')).toBe(git('rev-parse', 'HEAD~1'));
+    });
+
+    it('the layers of a stack from another worktree', () => {
+      git('branch', 'layer-1');
+      git('worktree', 'add', '-q', file('other'), '-b', 'layer-2');
+      saveStacks(['layer-1', 'layer-2']);
+      repo = file('other');
+      commit('two');
+      expect(push('layer-1', 'layer-2').ok).toBe(true);
+      expect(checksRun()).toBe('run check\n');
+      expect(remoteRef('refs/heads/layer-1')).toBe(git('rev-parse', 'HEAD~1'));
+    });
+
+    it('a lower layer that is the current commit, with the upper one behind', () => {
+      git('checkout', '-q', '-b', 'layer-1');
+      git('branch', 'layer-2');
+      commit('fix that layer-2 does not have');
+      saveStacks(['layer-1', 'layer-2']);
+      expect(push('layer-1').ok).toBe(true);
+      expect(checksRun()).toBe('run check\n');
+      expect(remoteRef('refs/heads/layer-1')).toBe(git('rev-parse', 'HEAD'));
+    });
+
     it('without giving the check any GIT_ variable', () => {
       env.GIT_AUTHOR_NAME = 'Someone';
       git('worktree', 'add', '-q', file('other'), '-b', 'other');
@@ -156,6 +199,68 @@ describe('pre-push hook', () => {
       git('branch', 'old', 'HEAD~1');
       expectStopped(push('main', 'old'), /old.*no es el commit actual/);
       expectStopped(push('old', 'main'), /old.*no es el commit actual/);
+      expect(checksRun()).toBeNull();
+    });
+
+    it('if a layer of the stack is not part of the current commit', () => {
+      git('checkout', '-q', '-b', 'layer-1');
+      git('checkout', '-q', '-b', 'layer-2');
+      commit('two');
+      git('checkout', '-q', 'layer-1');
+      commit('fix that layer-2 does not have');
+      git('checkout', '-q', 'layer-2');
+      saveStacks(['layer-1', 'layer-2']);
+      expectStopped(push('layer-1', 'layer-2'), /layer-1.*no es el commit/);
+      expect(checksRun()).toBeNull();
+    });
+
+    it('if a stack is pushed from a lower layer, and says from where to do it', () => {
+      git('branch', 'layer-1');
+      git('checkout', '-q', '-b', 'layer-2');
+      commit('two');
+      git('checkout', '-q', 'layer-1');
+      saveStacks(['layer-1', 'layer-2']);
+      const result = push('layer-1', 'layer-2');
+      expectStopped(result, /layer-2.*no es el commit actual/);
+      expect(result.output).toMatch(/gh stack top/);
+      expect(checksRun()).toBeNull();
+    });
+
+    it('if the older branch is of another stack, or the list is broken', () => {
+      git('branch', 'old', 'HEAD~1');
+      saveStacks(['main'], ['old', 'other']);
+      expectStopped(push('main', 'old'), /old.*no es el commit actual/);
+      fs.writeFileSync(path.join(repo, '.git', 'gh-stack'), 'broken');
+      expectStopped(push('main', 'old'), /old.*no es el commit actual/);
+      expect(checksRun()).toBeNull();
+    });
+
+    it('if the older branch is in no stack, or is the base of this one', () => {
+      git('branch', 'old');
+      git('checkout', '-q', '-b', 'layer-1');
+      commit('one');
+      saveStacks(['layer-1']);
+      expectStopped(push('layer-1', 'old'), /old.*no es el commit actual/);
+      expectStopped(push('layer-1', 'main'), /main.*no es el commit actual/);
+      expect(checksRun()).toBeNull();
+    });
+
+    it('if a lower layer goes to a branch with another name', () => {
+      git('branch', 'layer-1');
+      git('checkout', '-q', '-b', 'layer-2');
+      commit('two');
+      saveStacks(['layer-1', 'layer-2']);
+      expectStopped(push('layer-1:main'), /layer-1.*no es el commit actual/);
+      expect(checksRun()).toBeNull();
+    });
+
+    it('if there is no current branch to look for its stack', () => {
+      git('branch', 'layer-1');
+      git('checkout', '-q', '-b', 'layer-2');
+      commit('two');
+      saveStacks(['layer-1', 'layer-2']);
+      git('checkout', '-q', '--detach');
+      expectStopped(push('layer-1'), /layer-1.*no es el commit actual/);
       expect(checksRun()).toBeNull();
     });
 

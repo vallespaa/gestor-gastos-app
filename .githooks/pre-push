@@ -9,17 +9,34 @@ stop() { printf 'pre-push: %s\n' "$@" >&2; exit 1; }
 # test runs in a temporary folder would act on this repository.
 unset "${!GIT_@}"
 
+# A stack (`gh stack`) pushes all its layers at once. A lower layer is part of the
+# current commit, and the CI checks each one on its own. It must keep its name.
+is_layer_below() {
+  local branch=${1#refs/heads/} commit=$2 remote_ref=$3 catalog
+  [ "$remote_ref" = "$1" ] || return 1
+  git merge-base --is-ancestor "$commit" "$head" || return 1
+  catalog=$(git rev-parse --git-common-dir)/gh-stack
+  [ -f "$catalog" ] || return 1
+  node -e '
+    const [, catalog, current, branch] = process.argv;
+    const { stacks } = JSON.parse(require("fs").readFileSync(catalog, "utf8"));
+    const has = (stack, name) => stack.branches.some((b) => b.branch === name);
+    process.exit(stacks.some((s) => has(s, current) && has(s, branch)) ? 0 : 1);
+  ' "$catalog" "$(git branch --show-current)" "$branch" 2>/dev/null
+}
+
 # Git gives a line for each branch or tag: local name and commit, then remote.
 # Deleting one has a commit of only zeros.
 head=$(git rev-parse HEAD) || stop 'no se puede leer el commit actual.'
 pushing=0
-while read -r ref commit _; do
+while read -r ref commit remote_ref _; do
   [[ $commit =~ ^0+$ ]] && continue
   pushing=1
   # An annotated tag has its own id: compare the commit it points to.
-  [ "$(git rev-parse "$commit^{commit}")" = "$head" ] ||
+  [ "$(git rev-parse "$commit^{commit}")" = "$head" ] || is_layer_below "$ref" "$commit" "$remote_ref" ||
     stop "$ref no es el commit actual, y los tests comprobarían otra cosa." \
-      'Cambia a esa rama o commit y súbelo desde ahí.'
+      'Cambia a esa rama o commit y súbelo desde ahí.' \
+      'Una pila de gh stack se sube desde su última capa (gh stack top), que debe contener las demás (gh stack rebase --upstack).'
 done
 [ "$pushing" = 1 ] || exit 0
 
