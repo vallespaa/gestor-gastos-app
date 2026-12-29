@@ -12,6 +12,7 @@ import { fillStore, WINDOWS } from './helpers/scenes';
 // On Android a window takes the whole screen, bars included, and it does not
 // shrink for the keyboard. How it really looks is only seen on a device.
 const BARS = { top: 24, bottom: 48, left: 0, right: 0 };
+const mockInsets = { current: BARS };
 const SCREEN_HEIGHT = 800;
 const KEYBOARD_TOP = 500;
 
@@ -21,7 +22,7 @@ jest.mock('@react-navigation/native', () => ({
 }));
 jest.mock('react-native-safe-area-context', () => ({
   ...require('react-native-safe-area-context/jest/mock').default,
-  useSafeAreaInsets: () => BARS,
+  useSafeAreaInsets: () => mockInsets.current,
 }));
 jest.mock('react-native-pie-chart', () => 'PieChart');
 // Its part for Android needs native code
@@ -33,9 +34,10 @@ jest.mock('@react-native-picker/picker', () => {
   return { Picker };
 });
 
-const runOn = (os) => jest.replaceProperty(Platform, 'OS', os);
-
-beforeEach(fillStore);
+beforeEach(async () => {
+  mockInsets.current = BARS;
+  await fillStore();
+});
 afterEach(async () => {
   await closeScreens();
   jest.restoreAllMocks();
@@ -52,61 +54,62 @@ const openWindows = async ([, Screen, path, inside, params = {}]) => {
   return windows;
 };
 const styleOf = (node) => StyleSheet.flatten(node.props.style) ?? {};
-// The first one drawn, around everything else
-const outerView = (window) =>
-  window.findAll(({ type }) => type === 'View', { deep: false })[0];
+const viewsIn = (node) => node.findAll(({ type }) => type === 'View');
+const textsIn = (node) => node.findAll(({ type }) => type === 'Text');
 const keyboard = (name, screenY) =>
   act(async () =>
     DeviceEventEmitter.emit(name, { duration: 0, endCoordinates: { screenY } }),
   );
+// What leaves the space of the bar below free
+const paddedIn = (window) =>
+  viewsIn(window).find((view) => styleOf(view).paddingBottom >= BARS.bottom);
 
-describe.each(WINDOWS)('the window of %s, on Android', (...scene) => {
-  beforeEach(() => runOn('android'));
-
-  it('leaves both bars free, without a background over them', async () => {
+describe.each(WINDOWS)('the window of %s', (...scene) => {
+  it('has only its background over the bars', async () => {
     for (const window of await openWindows(scene)) {
-      const style = styleOf(outerView(window));
-      expect(style).toMatchObject({ paddingTop: 24, paddingBottom: 48 });
-      expect(style.backgroundColor).toBeUndefined();
+      const [background, content] = viewsIn(window);
+      expect(styleOf(background)).toMatchObject(StyleSheet.absoluteFill);
+      expect(styleOf(background).backgroundColor).toBeTruthy();
+      expect(background.children).toEqual([]);
+
+      expect(styleOf(content).paddingTop).toBe(BARS.top);
+      expect(textsIn(window).length).toBeGreaterThan(0);
+      expect(textsIn(paddedIn(window))).toHaveLength(textsIn(window).length);
     }
   });
 
   it('stays above the keyboard, and goes back when it closes', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
     for (const window of await openWindows(scene)) {
-      const space = window.findByType(KeyboardAvoidingView);
-      const outer = () =>
-        space.findAll(({ type }) => type === 'View', { deep: false })[0];
+      const space = () => viewsIn(window.findByType(KeyboardAvoidingView))[0];
       await act(async () =>
-        outer().props.onLayout({
+        space().props.onLayout({
           persist: () => {},
           nativeEvent: {
             layout: {
               x: 0,
               y: BARS.top,
               width: 400,
-              height: SCREEN_HEIGHT - BARS.top - BARS.bottom,
+              height: SCREEN_HEIGHT - BARS.top,
             },
           },
         }),
       );
       await keyboard('keyboardDidShow', KEYBOARD_TOP);
-      // Only what the keyboard covers: the bar below is already left free
-      expect(styleOf(outer()).paddingBottom).toBe(
-        SCREEN_HEIGHT - BARS.bottom - KEYBOARD_TOP,
+      // With the space of the bar, which the keyboard also covers: no gap left
+      expect(styleOf(space()).paddingBottom + BARS.bottom).toBe(
+        SCREEN_HEIGHT - KEYBOARD_TOP,
       );
       await keyboard('keyboardDidHide', SCREEN_HEIGHT);
-      expect(styleOf(outer()).paddingBottom).toBe(0);
+      expect(styleOf(space()).paddingBottom).toBe(0);
+    }
+  });
+
+  it('leaves no space where there are no bars, as on web', async () => {
+    mockInsets.current = { top: 0, bottom: 0, left: 0, right: 0 };
+    for (const window of await openWindows(scene)) {
+      expect(styleOf(viewsIn(window)[1]).paddingTop).toBe(0);
+      expect(paddedIn(window)).toBeUndefined();
     }
   });
 });
-
-it.each(WINDOWS)(
-  'the window of %s does not change on web',
-  async (...scene) => {
-    runOn('web');
-    for (const window of await openWindows(scene)) {
-      expect(window.findAllByType(KeyboardAvoidingView)).toHaveLength(0);
-      expect(styleOf(outerView(window)).paddingTop).toBeUndefined();
-    }
-  },
-);
