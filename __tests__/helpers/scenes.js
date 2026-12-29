@@ -42,7 +42,7 @@ const store = {
   ],
 };
 
-const TRANSFER_ROW = 'Efectivo↳ Tarjeta3.00€';
+const TRANSFER_ROW = 'Tarjeta↳ Efectivo3.00€';
 
 export const fillStore = async () => {
   await AsyncStorage.clear();
