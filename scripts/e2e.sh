@@ -219,9 +219,11 @@ prepare_expo_go() {
     die "falta Expo Go para SDK 55 en el dispositivo: https://expo.dev/go"
 
   # 2. Metro for this checkout. --no-dev hides Expo Go's developer menu, which
-  #    covers the app on first launch. CI=1: no prompts and no reloads.
+  #    covers the app on first launch. CI=1: no prompts and no reloads. Without
+  #    ipv4first it would only listen on ::1, and all this asks on 127.0.0.1.
   echo "e2e: arrancando Metro en el puerto $PORT…"
-  CI=1 EXPO_OFFLINE=1 EXPO_NO_TELEMETRY=1 setsid npx expo start --go --localhost \
+  NODE_OPTIONS=--dns-result-order=ipv4first CI=1 EXPO_OFFLINE=1 \
+    EXPO_NO_TELEMETRY=1 setsid npx expo start --go --localhost \
     --no-dev --port "$PORT" >"$OUT/metro.log" 2>&1 </dev/null 9>&- &
   metro_pid=$!
   wait_for 90 curl -sf -m 2 -o /dev/null "http://127.0.0.1:$PORT/status" ||
