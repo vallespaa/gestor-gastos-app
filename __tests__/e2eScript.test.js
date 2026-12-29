@@ -17,7 +17,10 @@ const EXPECTED_FLOWS = fs
 const ADB = `
 echo "adb $*" >> "$LAB/calls"
 installed="$LAB/installed"
-[ "$1" = -s ] && shift 2
+# As the real one: -s, or else the variable, if the script exports it.
+target=\${ANDROID_SERIAL:-none}
+[ "$1" = -s ] && { target=$2; shift 2; }
+echo "$target $*" >> "$LAB/targets"
 case "$*" in
   devices) cat "$LAB/devices" ;;
   'emu avd name') cat "$LAB/avd" ;;
@@ -46,6 +49,7 @@ esac`;
 const MAESTRO = `
 for flow; do :; done
 name=$(basename "$flow" .yaml)
+echo "$2 maestro" >> "$LAB/targets"
 echo "maestro $name $4 $5 $6 $7 data=$([ -f "$LAB/data" ] && echo yes || echo no)" >> "$LAB/calls"
 grep -q forgets "$LAB/installed" && rm -f "$LAB/data"
 [ "$name" = "$(cat "$LAB/fails" 2>/dev/null)" ] && { echo 'Assertion is false: "x" is visible'; exit 1; }
@@ -200,6 +204,54 @@ describe('the device', () => {
     run('--apk', 'new.apk', 'gasto');
     expect(callsTo('emulator')[0]).toContain('-avd gestor');
     expect(calls().join('\n')).not.toContain('PIXEL');
+  });
+
+  // Those of the whole computer, or that only ask which emulator it is.
+  const NOT_FOR_A_DEVICE = /^\S+ (start-server|devices|emu avd name)$/;
+  const FULL_RUN = ['--apk', 'new.apk', 'gasto'];
+  const UPDATE = ['--apk', 'new.apk', '--update-from', 'old.apk'];
+  const EMULATOR = 'emulator-5554\tdevice\n';
+  const PHONE = 'PIXEL\tdevice\n';
+
+  it.each([
+    ['the emulator that is on', EMULATOR, undefined, 'emulator-5554'],
+    ['the one it starts, not a phone', PHONE, undefined, 'emulator-5554'],
+    [
+      'the emulator, with a phone',
+      PHONE + EMULATOR,
+      undefined,
+      'emulator-5554',
+    ],
+    ['the chosen one', PHONE + EMULATOR, 'PIXEL', 'PIXEL'],
+  ])('is always %s', (_case, devices, chosen, expected) => {
+    write('devices', `List of devices attached\n${devices}`);
+    if (chosen) env.ANDROID_SERIAL = chosen;
+    [FULL_RUN, UPDATE].forEach((args) => {
+      write('installed', 'mine');
+      write('targets');
+      expect(run(...args).status).toBe(0);
+      const targets = fs
+        .readFileSync(inLab('targets'), 'utf8')
+        .trim()
+        .split('\n')
+        .filter((call) => !NOT_FOR_A_DEVICE.test(call));
+      // What deletes or installs is among them.
+      [
+        `uninstall ${PACKAGE}`,
+        `shell pm clear ${PACKAGE}`,
+        `install ${inLab(args === UPDATE ? 'old.apk' : 'new.apk')}`,
+        ...(args === UPDATE ? [`install -r ${inLab('new.apk')}`] : []),
+        'shell settings put global',
+        'maestro',
+      ].forEach((call) =>
+        expect(
+          targets.some((target) => target.startsWith(`${expected} ${call}`)),
+        ).toBe(true),
+      );
+      expect(
+        targets.filter((target) => !target.startsWith(`${expected} `)),
+      ).toEqual([]);
+    });
   });
 
   it('is left alone if it does not say whether it has the app', () => {
