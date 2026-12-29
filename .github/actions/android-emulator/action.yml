@@ -1,0 +1,47 @@
+# The emulator of scripts/e2e.sh, on, and Maestro. For the workflows that run
+# the Android flows: it needs the repository checked out.
+name: Android emulator
+description: Installs Maestro, and creates and starts the test emulator
+runs:
+  using: composite
+  steps:
+    - name: Install Maestro
+      shell: bash
+      env:
+        MAESTRO_VERSION: 2.14.0
+        MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+      run: |
+        cd "$RUNNER_TEMP"
+        curl -sSfL --retry 3 -o maestro.zip "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+        echo "$MAESTRO_SHA256  maestro.zip" | sha256sum -c
+        unzip -q maestro.zip
+        echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+        echo "JAVA_17_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+
+    - name: Create the emulator
+      shell: bash
+      run: |
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
+        tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+        image='system-images;android-35;google_apis;x86_64'
+        yes | "$tools/sdkmanager" --licenses >/dev/null || true
+        "$tools/sdkmanager" --install platform-tools emulator "$image" >/dev/null
+        # Fixed, because the two tools do not look in the same folder by default.
+        export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+        echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+        mkdir -p "$ANDROID_AVD_HOME"
+        echo no | "$tools/avdmanager" create avd --name gestor --package "$image" --device pixel_6
+        config="$ANDROID_AVD_HOME/gestor.avd/config.ini"
+        sed -i -E '/^(hw\.ramSize|hw\.cpu\.ncore|hw\.keyboard|hw\.gpu\.(enabled|mode)) *=/d' "$config"
+        printf '%s\n' hw.ramSize=4096 hw.cpu.ncore=4 hw.keyboard=no hw.gpu.enabled=yes hw.gpu.mode=swangle >> "$config"
+
+    - name: Start the emulator
+      shell: bash
+      run: |
+        export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+        mkdir -p e2e-results
+        nohup emulator -avd gestor -no-window -no-snapshot -no-audio -no-boot-anim -port 5554 > e2e-results/emulator.log 2>&1 &
+        adb -s emulator-5554 wait-for-device
+        until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done
