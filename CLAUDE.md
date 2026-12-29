@@ -1,6 +1,6 @@
 # Gestor de Gastos
 
-Personal expense/income tracker for mobile (Expo 53 / React Native 0.79, plain JavaScript, no TypeScript). The UI is in Spanish. Data lives on-device in AsyncStorage; there is no backend.
+Personal expense/income tracker for mobile (Expo 54 / React Native 0.81, plain JavaScript, no TypeScript). The UI is in Spanish. Data lives on-device in AsyncStorage; there is no backend.
 
 ## Commands
 - `npm start` / `npm run android|ios|web` — dev server (`web` serves on `http://localhost:8081`)
@@ -23,7 +23,7 @@ Personal expense/income tracker for mobile (Expo 53 / React Native 0.79, plain J
 
 ## MCP servers (`.mcp.json`)
 - `playwright` — drives Firefox to check the web build.
-- `context7` — up-to-date docs for React Navigation 7, Reanimated 3, date-fns 4, etc. Use it before relying on memory of a library API.
+- `context7` — up-to-date docs for React Navigation 7, Reanimated 4, date-fns 4, etc. Use it before relying on memory of a library API.
 
 ## Architecture
 Layers: `ui/` → `app/application` (one use case per file) → `app/domain` ← `app/data` (AsyncStorage repositories). Details and a "how to add a feature" checklist: @docs/ARCHITECTURE.md
