@@ -9,7 +9,6 @@ export default {
     orientation: 'portrait',
     icon: './assets/ios-light.png',
     userInterfaceStyle: 'automatic',
-    newArchEnabled: true,
     splash: {
       image: './assets/splash-icon.png',
       resizeMode: 'contain',
@@ -33,7 +32,6 @@ export default {
         monochromeImage: './assets/adaptive-icon.png',
         backgroundColor: '#3B82F6',
       },
-      edgeToEdgeEnabled: true,
       package: 'com.vallespaa.gestorgastosapp',
     },
     web: {
