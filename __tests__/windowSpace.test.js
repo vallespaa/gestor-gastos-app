@@ -75,6 +75,9 @@ describe.each(WINDOWS)('the window of %s', (...scene) => {
       expect(styleOf(content).paddingTop).toBe(BARS.top);
       expect(textsIn(window).length).toBeGreaterThan(0);
       expect(textsIn(paddedIn(window))).toHaveLength(textsIn(window).length);
+      // Or a long list would grow over the bar above
+      const { maxHeight, flex } = styleOf(paddedIn(window));
+      expect(maxHeight ?? flex).toBeTruthy();
     }
   });
 
