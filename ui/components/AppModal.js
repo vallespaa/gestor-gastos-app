@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // Al cerrarse el teclado, Android da el alto sin las barras, y
 // KeyboardAvoidingView dejaría un hueco. Con esto se apaga entonces.
 const useIsKeyboardOpen = () => {
-  const [isOpen, setIsOpen] = useState(Keyboard.isVisible);
+  const [isOpen, setIsOpen] = useState(false);
   useEffect(() => {
     const listeners = [
       Keyboard.addListener('keyboardDidShow', () => setIsOpen(true)),
