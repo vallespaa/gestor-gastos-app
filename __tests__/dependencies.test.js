@@ -23,3 +23,15 @@ describe('banned dependencies', () => {
     expect(installed).toEqual([]);
   });
 });
+
+// React Navigation accepts any 4.x and npm would take the last one. Before 4.2.7
+// the menu breaks the app when a finger moves it, and since 4.2.13 it does not
+// show in Expo Go 58 (see docs/KNOWN_ISSUES.md).
+it('keeps a version of the side menu library that works', () => {
+  const installed = Object.entries(packageLock.packages)
+    .filter(([path]) =>
+      path.endsWith('node_modules/react-native-drawer-layout'),
+    )
+    .map(([, { version }]) => version);
+  expect(installed).toEqual(['4.2.12']);
+});
