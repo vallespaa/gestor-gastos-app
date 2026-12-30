@@ -98,14 +98,19 @@ describe.each(WINDOWS)('the window of %s', (...scene) => {
           },
         }),
       );
-      await keyboard('keyboardDidShow', KEYBOARD_TOP);
-      // With the space of the bar, which the keyboard also covers: no gap left
-      expect(styleOf(space()).paddingBottom + BARS.bottom).toBe(
-        SCREEN_HEIGHT - KEYBOARD_TOP,
-      );
-      // Android gives here the height without the bars, not a position
-      await keyboard('keyboardDidHide', SCREEN_HEIGHT - BARS.top - BARS.bottom);
-      expect(styleOf(space()).paddingBottom).toBe(0);
+      for (const _ of ['once', 'and again']) {
+        await keyboard('keyboardDidShow', KEYBOARD_TOP);
+        // With the space of the bar, which the keyboard also covers: no gap left
+        expect(styleOf(space()).paddingBottom + BARS.bottom).toBe(
+          SCREEN_HEIGHT - KEYBOARD_TOP,
+        );
+        // Android gives here the height without the bars, not a position
+        await keyboard(
+          'keyboardDidHide',
+          SCREEN_HEIGHT - BARS.top - BARS.bottom,
+        );
+        expect(styleOf(space()).paddingBottom).toBe(0);
+      }
     }
   });
 
