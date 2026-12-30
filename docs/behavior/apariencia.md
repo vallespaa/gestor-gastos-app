@@ -12,7 +12,7 @@ Cómo se elige el tema claro u oscuro, qué cambia con él, y por qué. Lo actua
 - El teclado sigue el tema del móvil: no es de la app. La barra de abajo de Android también. Con gestos se ve siempre; con tres botones se ven mal si los dos temas son distintos (ver [KNOWN_ISSUES.md](../KNOWN_ISSUES.md)).
 - El fondo oscuro de detrás de una ventana tapa también la barra de estado, con los mismos iconos encima, y la de abajo. El contenido no: empieza debajo de una, sus botones quedan encima de la otra, y con el teclado abierto siguen a la vista.
   **Por qué:** así dibujan las ventanas las versiones nuevas de React Native, y un botón debajo de una barra o del teclado no se puede pulsar.
-- Si el tema cambia con un detalle o una ventana abiertos, los iconos de la barra de estado cambian al cerrarlos.
+- Si el tema cambia con un detalle o una ventana abiertos, los iconos de la barra de estado cambian a la vez que la app.
 
 ## Guardarlo
 
