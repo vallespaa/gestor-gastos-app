@@ -1,5 +1,6 @@
 import {
   DeviceEventEmitter,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -36,6 +37,11 @@ jest.mock('@react-native-picker/picker', () => {
 
 beforeEach(async () => {
   mockInsets.current = BARS;
+  // As on a device: called on its own, without Keyboard, it is an error there
+  jest.spyOn(Keyboard, 'isVisible').mockImplementation(function () {
+    if (this !== Keyboard) throw new TypeError('isVisible without Keyboard');
+    return false;
+  });
   await fillStore();
 });
 afterEach(async () => {
