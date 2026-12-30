@@ -13,6 +13,10 @@ jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({
   default: () => require('./helpers/phoneTheme').usePhoneScheme(),
 }));
 jest.mock('react-native-pie-chart', () => () => null);
+// Gesture Handler asks it for things that only exist on a device
+jest.mock('react-native-worklets', () =>
+  require('react-native-worklets/src/mock'),
+);
 jest.mock('react-native-reanimated', () =>
   require('react-native-reanimated/mock'),
 );
