@@ -49,6 +49,12 @@ const NATIVE_TEXTS = {
   importNames: ['Text', 'TextInput'],
   message: 'Usa ui/components/ThemedText o ThemedTextInput: ya llevan color.',
 };
+const NATIVE_MODAL = {
+  name: 'react-native',
+  importNames: ['Modal'],
+  message:
+    'Usa ui/components/AppModal: deja libres las barras y el sitio del teclado.',
+};
 const PALETTES = {
   group: ['**/styles/global'],
   importNames: ['LIGHT_COLORS', 'DARK_COLORS'],
@@ -81,14 +87,28 @@ export default [
     rules: {
       'no-restricted-imports': [
         'error',
-        { paths: [NATIVE_TEXTS], patterns: [PALETTES] },
+        { paths: [NATIVE_TEXTS, NATIVE_MODAL], patterns: [PALETTES] },
       ],
     },
   },
   // Los que envuelven a los de React Native
   {
     files: ['ui/components/ThemedText.js', 'ui/components/ThemedTextInput.js'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [PALETTES] }] },
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { paths: [NATIVE_MODAL], patterns: [PALETTES] },
+      ],
+    },
+  },
+  {
+    files: ['ui/components/AppModal.js'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { paths: [NATIVE_TEXTS], patterns: [PALETTES] },
+      ],
+    },
   },
   {
     plugins: {

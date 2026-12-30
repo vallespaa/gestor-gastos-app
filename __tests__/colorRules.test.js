@@ -23,6 +23,7 @@ const lint = (file, lines) => {
 const BAD = [
   "import { View, Text } from 'react-native';",
   "import { TextInput } from 'react-native';",
+  "import { Modal } from 'react-native';",
   "export const a = { borderTopWidth: 1, value: '#fff' };",
   "export const b = { value: '#1A1A1A' };",
   "export const c = { value: 'rgba(0,0,0,0.4)' };",
@@ -61,7 +62,7 @@ const GOOD = [
   "export const i = (x, a) => ({ color: a ? a : x === 'GASTOS' ? a : x });",
 ];
 
-it('rejects loose colors, and texts and icons without one', () => {
+it('rejects loose colors, texts and icons without one, and loose windows', () => {
   expect(lint('ui/components/Example.js', BAD)).toEqual(BAD);
 });
 

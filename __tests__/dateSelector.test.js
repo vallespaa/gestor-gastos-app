@@ -1,8 +1,14 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, Text, View } from 'react-native';
 import { act, create } from 'react-test-renderer';
 import DateSelector from '../ui/components/DateSelector';
 import { LIGHT_COLORS } from '../shared/styles/global';
+import { PressableType } from './helpers/pressable';
+
+jest.mock(
+  'react-native-safe-area-context',
+  () => require('react-native-safe-area-context/jest/mock').default,
+);
 
 const NOW = new Date(2026, 11, 26, 18, 30);
 const DATE = new Date(2026, 11, 9, 9, 8, 7, 6);
@@ -16,7 +22,7 @@ function Host() {
   return <DateSelector date={date} setDate={setDate} />;
 }
 
-const buttons = () => renderer.root.findAllByType(Pressable);
+const buttons = () => renderer.root.findAllByType(PressableType);
 const button = (label) =>
   buttons().find(
     (candidate) =>
@@ -39,7 +45,7 @@ const shows = (...titles) => {
 };
 const days = () =>
   modal()
-    .findAllByType(Pressable)
+    .findAllByType(PressableType)
     .filter(({ props }) => / de \d{4}$/.test(props.accessibilityLabel));
 const dayStyle = (label) =>
   StyleSheet.flatten(button(label).findByType(Text).props.style);

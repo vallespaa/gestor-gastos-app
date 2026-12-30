@@ -1,4 +1,4 @@
-import { Alert, Modal, Pressable } from 'react-native';
+import { Alert, Modal } from 'react-native';
 import AccountsScreen from '../ui/features/accounts/AccountsScreen';
 import AdjustmentDetailModal from '../ui/features/transactions/components/AdjustmentDetailModal';
 import MovementDetailModal from '../ui/features/transactions/components/MovementDetailModal';
@@ -9,6 +9,7 @@ import TransferRow from '../ui/features/transactions/components/TransferRow';
 import TransactionsScreen from '../ui/features/transactions/TransactionsScreen';
 import DateSelector from '../ui/components/DateSelector';
 import { closeScreens, openScreen, settle } from './helpers/openScreen';
+import { PressableType } from './helpers/pressable';
 import {
   breakReadsOnceWritten,
   countWrites,
@@ -143,7 +144,7 @@ const rowsOf = (screen, { row }, amount) => {
       ? node.replace(/\p{Co}/gu, '')
       : node.children.map(text).join('');
   return list
-    .findAllByType(Pressable)
+    .findAllByType(PressableType)
     .filter((button) => text(button) === label);
 };
 const pressRow = (screen, kind, index, amount = kind.movement.amount) => {
@@ -458,7 +459,7 @@ describe('an old movement', () => {
         const row = screen.root
           .findByType(TransactionsScreen)
           .findByType(kind.Row);
-        await settle(() => row.findByType(Pressable).props.onPress());
+        await settle(() => row.findByType(PressableType).props.onPress());
         return screen;
       };
 

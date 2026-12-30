@@ -216,12 +216,14 @@ prepare_apk() {
 
 prepare_expo_go() {
   adb shell pm path host.exp.exponent >/dev/null ||
-    die "falta Expo Go para SDK 53 en el dispositivo: https://expo.dev/go"
+    die "falta Expo Go para SDK 55 en el dispositivo: https://expo.dev/go"
 
   # 2. Metro for this checkout. --no-dev hides Expo Go's developer menu, which
-  #    covers the app on first launch. CI=1: no prompts and no reloads.
+  #    covers the app on first launch. CI=1: no prompts and no reloads. Without
+  #    ipv4first it would only listen on ::1, and all this asks on 127.0.0.1.
   echo "e2e: arrancando Metro en el puerto $PORT…"
-  CI=1 EXPO_OFFLINE=1 EXPO_NO_TELEMETRY=1 setsid npx expo start --go --localhost \
+  NODE_OPTIONS=--dns-result-order=ipv4first CI=1 EXPO_OFFLINE=1 \
+    EXPO_NO_TELEMETRY=1 setsid npx expo start --go --localhost \
     --no-dev --port "$PORT" >"$OUT/metro.log" 2>&1 </dev/null 9>&- &
   metro_pid=$!
   wait_for 90 curl -sf -m 2 -o /dev/null "http://127.0.0.1:$PORT/status" ||
@@ -229,7 +231,8 @@ prepare_expo_go() {
 
   # 3. Expo Go: root access, and mark its first-run menu as already seen. That
   #    menu covers the app, swallows taps and is often missing from the
-  #    accessibility tree, so the flows cannot dismiss it reliably.
+  #    accessibility tree, so the flows cannot dismiss it reliably. Also hide its
+  #    floating button, which covers «Guardar».
   adb root >/dev/null 2>&1
   wait_for 30 booted
   [ "$(adb shell id -u | tr -d '\r')" = 0 ] ||
@@ -241,14 +244,19 @@ prepare_expo_go() {
   adb shell 'cd /data/data/host.exp.exponent && rm -rf files/.expo-internal databases/updates.db*'
   adb shell sh -s <<'EOF'
 data=/data/data/host.exp.exponent
-prefs=$data/shared_prefs/host.exp.exponent.SharedPreferences.xml
-grep -q 'is_onboarding_finished" value="true"' $prefs 2>/dev/null && exit 0
 owner=$(stat -c %u:%g $data)
 mkdir -p $data/shared_prefs
-echo '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="is_onboarding_finished" value="true" /></map>' > $prefs
-chown $owner $data/shared_prefs $prefs
+set_flag() { # set_flag <file> <name> <value>
+  prefs=$data/shared_prefs/$1.xml
+  grep -q "$2\" value=\"$3\"" $prefs 2>/dev/null && return
+  echo "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"$2\" value=\"$3\" /></map>" > $prefs
+  chown $owner $prefs
+  chmod 660 $prefs
+}
+set_flag host.exp.exponent.SharedPreferences is_onboarding_finished true
+set_flag expo.modules.devmenu.sharedpreferences showFab false
+chown $owner $data/shared_prefs
 chmod 771 $data/shared_prefs
-chmod 660 $prefs
 restorecon -R $data/shared_prefs 2>/dev/null
 EOF
   adb reverse "tcp:$PORT" "tcp:$PORT" >/dev/null || die "falla adb reverse"

@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AppModal from './AppModal';
 import Text from './ThemedText';
 import { MaterialIcons } from '@expo/vector-icons';
 import { addMonths, addYears, isSameDay } from 'date-fns';
@@ -76,15 +78,16 @@ function Day({ day, isSelected, isToday, onPress }) {
 // hoy al día, aunque la app lleve abierta desde ayer.
 function Calendar({ date, onSelect, onClose }) {
   const styles = useStyles();
+  const { bottom } = useSafeAreaInsets();
   const [month, setMonth] = useState(() => startOfShownMonth(date));
   const [today] = useState(() => new Date());
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingBottom: SPACING.md + bottom }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Cerrar calendario"
-        style={styles.backdrop}
+        style={StyleSheet.absoluteFill}
         onPress={onClose}
       />
       <View style={styles.card}>
@@ -145,17 +148,18 @@ function Calendar({ date, onSelect, onClose }) {
 
 // Se abre también encima de un detalle, y «atrás» cierra solo el de arriba.
 export default function CalendarModal({ isVisible, date, onSelect, onClose }) {
+  const styles = useStyles();
   return (
-    <Modal
+    <AppModal
       visible={isVisible}
-      transparent
+      background={styles.background}
       animationType="fade"
       onRequestClose={onClose}
     >
       {isVisible && (
         <Calendar date={date} onSelect={onSelect} onClose={onClose} />
       )}
-    </Modal>
+    </AppModal>
   );
 }
 
@@ -165,8 +169,7 @@ const useStyles = createThemedStyles((COLORS) => ({
     justifyContent: 'center',
     padding: SPACING.md,
   },
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
+  background: {
     backgroundColor: COLORS.calendarOverlay,
     opacity: 0.4,
   },

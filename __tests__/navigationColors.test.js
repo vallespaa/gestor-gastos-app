@@ -4,6 +4,7 @@ import 'react-native-gesture-handler/jestSetup';
 import App from '../App';
 import { DARK_COLORS, LIGHT_COLORS } from '../shared/styles/global';
 import { controlsIn, nameOf, problemsIn } from './helpers/accessibility';
+import { iconsIn, missingIn } from './helpers/icons';
 import { resetPhone, setPhone } from './helpers/phoneTheme';
 import { resetStorage } from './helpers/storageFaults';
 
@@ -13,6 +14,10 @@ jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({
   default: () => require('./helpers/phoneTheme').usePhoneScheme(),
 }));
 jest.mock('react-native-pie-chart', () => () => null);
+// Reanimated needs it, also for its mock
+jest.mock('react-native-worklets', () =>
+  require('react-native-worklets/src/mock'),
+);
 jest.mock('react-native-reanimated', () =>
   require('react-native-reanimated/mock'),
 );
@@ -118,6 +123,13 @@ it('so do the headers of the screens that open over it', async () => {
     color: DARK_COLORS.text,
     titleColor: DARK_COLORS.text,
   });
+});
+
+it('every icon of the menu exists', () => {
+  expect(iconsIn(renderer.root).map(({ name }) => name)).toEqual(
+    expect.arrayContaining(['view-agenda', 'calendar-view-day', 'settings']),
+  );
+  expect(missingIn(renderer.root)).toEqual([]);
 });
 
 describe('for a screen reader', () => {
