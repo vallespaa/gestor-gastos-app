@@ -72,6 +72,17 @@ export default [
     ],
   },
   ...expoConfig,
+  // Reglas nuevas de react-hooks 7, para React Compiler, que no se usa. Se quejan
+  // de código que funciona; las demás siguen puestas.
+  {
+    rules: {
+      'react-hooks/globals': 'off',
+      'react-hooks/immutability': 'off',
+      'react-hooks/purity': 'off',
+      'react-hooks/refs': 'off',
+      'react-hooks/set-state-in-effect': 'off',
+    },
+  },
   {
     files: ['__tests__/**', 'jest.setup.js'],
     languageOptions: { globals: { ...globals.jest } },
