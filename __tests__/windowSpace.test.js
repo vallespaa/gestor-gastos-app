@@ -98,7 +98,7 @@ describe.each(WINDOWS)('the window of %s', (...scene) => {
           },
         }),
       );
-      for (const _ of ['once', 'and again']) {
+      for (let time = 1; time <= 2; time += 1) {
         await keyboard('keyboardDidShow', KEYBOARD_TOP);
         // With the space of the bar, which the keyboard also covers: no gap left
         expect(styleOf(space()).paddingBottom + BARS.bottom).toBe(
