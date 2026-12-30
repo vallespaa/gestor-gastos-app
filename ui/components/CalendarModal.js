@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomSpace } from '../hooks/useBottomSpace';
 import AppModal from './AppModal';
 import Text from './ThemedText';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -78,7 +78,7 @@ function Day({ day, isSelected, isToday, onPress }) {
 // hoy al día, aunque la app lleve abierta desde ayer.
 function Calendar({ date, onSelect, onClose }) {
   const styles = useStyles();
-  const { bottom } = useSafeAreaInsets();
+  const bottom = useBottomSpace();
   const [month, setMonth] = useState(() => startOfShownMonth(date));
   const [today] = useState(() => new Date());
 
