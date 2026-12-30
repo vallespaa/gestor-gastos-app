@@ -46,9 +46,9 @@ jobs:
     permissions:
       contents: read
     env:
-      # The last Expo Go for SDK 55.
-      EXPO_GO_VERSION: 55.0.7
-      EXPO_GO_SHA256: 6368eec8973ebb011c6f4f9d32afebe3fc64dd3125f2c0b529767e88dccf64ab
+      # The last Expo Go for SDK 57.
+      EXPO_GO_VERSION: 57.0.9
+      EXPO_GO_SHA256: 14c18828a3d04e43922245920bd941b978fd1c7a5aec88a0188032f0bb4972ce
     outputs:
       failed: ${{ steps.flows.outputs.failed }}
       complete: ${{ steps.flows.outputs.complete }}

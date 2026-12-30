@@ -216,7 +216,7 @@ prepare_apk() {
 
 prepare_expo_go() {
   adb shell pm path host.exp.exponent >/dev/null ||
-    die "falta Expo Go para SDK 55 en el dispositivo: https://expo.dev/go"
+    die "falta Expo Go para SDK 57 en el dispositivo: https://expo.dev/go"
 
   # 2. Metro for this checkout. --no-dev hides Expo Go's developer menu, which
   #    covers the app on first launch. CI=1: no prompts and no reloads. Without

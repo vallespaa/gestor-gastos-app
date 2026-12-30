@@ -1,4 +1,6 @@
-const Environment = require('react-native/jest/react-native-env');
+// The one of the other tests, wherever each version keeps it
+const { testEnvironment } = require('jest-expo/jest-preset');
+const Environment = require(testEnvironment);
 
 // Runs one test file in another time zone: `@time-zone America/Santiago` in its
 // first comment. The one of the tests (jest.globalSetup.js) comes back at the
