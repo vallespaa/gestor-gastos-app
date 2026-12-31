@@ -1,6 +1,6 @@
 # Gestor de Gastos
 
-Personal expense/income tracker for mobile (Expo 57 / React Native 0.86, plain JavaScript, no TypeScript). The UI is in Spanish. Data lives on-device in AsyncStorage; there is no backend.
+Personal expense/income tracker for mobile (Expo 58 / React Native 0.88, plain JavaScript, no TypeScript). The UI is in Spanish. Data lives on-device in AsyncStorage; there is no backend.
 
 ## Commands
 - `npm start` / `npm run android|ios|web` — dev server (`web` serves on `http://localhost:8081`)

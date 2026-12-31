@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, View, FlatList } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomSpace } from '../hooks/useBottomSpace';
 import AppModal from './AppModal';
 import Text from './ThemedText';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -20,7 +20,7 @@ export default function AccountSelector({
 }) {
   const COLORS = useColors();
   const styles = useStyles();
-  const { bottom } = useSafeAreaInsets();
+  const bottom = useBottomSpace();
   const [showModal, setShowModal] = useState(false);
 
   const handleSelect = (id) => {

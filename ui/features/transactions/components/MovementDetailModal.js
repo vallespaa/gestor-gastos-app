@@ -1,5 +1,5 @@
 import { Dimensions, Pressable, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomSpace } from '../../../hooks/useBottomSpace';
 import AppModal from '../../../components/AppModal';
 import Text from '../../../components/ThemedText';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -29,7 +29,7 @@ export default function MovementDetailModal({
 }) {
   const COLORS = useColors();
   const styles = useStyles();
-  const { bottom } = useSafeAreaInsets();
+  const bottom = useBottomSpace();
   return (
     <AppModal
       visible={isVisible}

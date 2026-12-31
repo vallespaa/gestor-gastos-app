@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomSpace } from '../hooks/useBottomSpace';
 import AppModal from './AppModal';
 import TextInput from './ThemedTextInput';
 import Text from './ThemedText';
@@ -14,7 +14,7 @@ import { SPACING, BORDER_RADIUS, FONT_SIZES } from '../../shared/styles/global';
 export default function NoteInput({ note, onChangeNote }) {
   const COLORS = useColors();
   const styles = useStyles();
-  const { bottom } = useSafeAreaInsets();
+  const bottom = useBottomSpace();
   const [showModal, setShowModal] = useState(false);
 
   return (

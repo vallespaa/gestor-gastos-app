@@ -7,6 +7,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { act } from 'react-test-renderer';
+import { LIGHT_COLORS } from '../shared/styles/global';
 import { closeScreens, openScreen } from './helpers/openScreen';
 import { fillStore, WINDOWS } from './helpers/scenes';
 
@@ -49,8 +50,9 @@ afterEach(async () => {
   jest.restoreAllMocks();
 });
 
+let screen;
 const openWindows = async ([, Screen, path, inside, params = {}]) => {
-  const screen = await openScreen(Screen, params);
+  screen = await openScreen(Screen, params);
   for (const button of path) await screen.press(button);
   expect(screen.texts()).toContain(inside);
   const windows = screen.root
@@ -59,12 +61,20 @@ const openWindows = async ([, Screen, path, inside, params = {}]) => {
   expect(windows.length).toBeGreaterThan(0);
   return windows;
 };
+// Everything is drawn again, as when the bars change on a device
+const changeBars = (bars) => {
+  mockInsets.current = { ...BARS, ...bars };
+  return screen.setColors({ ...LIGHT_COLORS });
+};
 const styleOf = (node) => StyleSheet.flatten(node.props.style) ?? {};
 const viewsIn = (node) => node.findAll(({ type }) => type === 'View');
 const textsIn = (node) => node.findAll(({ type }) => type === 'Text');
-const keyboard = (name, screenY) =>
+const keyboard = (name, screenY, height = 0) =>
   act(async () =>
-    DeviceEventEmitter.emit(name, { duration: 0, endCoordinates: { screenY } }),
+    DeviceEventEmitter.emit(name, {
+      duration: 0,
+      endCoordinates: { screenY, height },
+    }),
   );
 // What leaves the space of the bar below free
 const paddedIn = (window) =>
@@ -117,6 +127,23 @@ describe.each(WINDOWS)('the window of %s', (...scene) => {
         );
         expect(styleOf(space()).paddingBottom).toBe(0);
       }
+    }
+  });
+
+  // Measured there: 24 of the bar and 268 of the keyboard
+  it('does not count the keyboard as part of the bar in Expo Go 58', async () => {
+    mockInsets.current = { ...BARS, bottom: 24 };
+    for (const window of await openWindows(scene)) {
+      const paddings = () =>
+        viewsIn(window).map((view) => styleOf(view).paddingBottom);
+      const closed = paddings();
+      await changeBars({ bottom: 292 });
+      await keyboard('keyboardDidShow', 597, 268);
+      expect(paddings()).toEqual(closed);
+
+      await changeBars({ bottom: 24 });
+      await keyboard('keyboardDidHide', 866);
+      expect(paddings()).toEqual(closed);
     }
   });
 

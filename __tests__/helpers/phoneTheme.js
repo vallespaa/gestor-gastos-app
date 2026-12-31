@@ -27,12 +27,12 @@ export const resetPhone = (scheme = 'light') => {
   phone = scheme;
   asked = null;
   Appearance.setColorScheme = jest.fn((next) => {
-    // The native part takes nothing else: null, valid until React Native 0.81,
-    // is an error.
-    if (!['light', 'dark', 'unspecified'].includes(next)) {
+    // What React Native 0.88 asks for. null is an error in the native part, and
+    // 'unspecified' is going to disappear.
+    if (!['light', 'dark', 'auto'].includes(next)) {
       throw new TypeError(`setColorScheme(${next})`);
     }
-    asked = next === 'unspecified' ? null : next;
+    asked = next === 'auto' ? null : next;
     notify();
   });
 };

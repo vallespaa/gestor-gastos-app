@@ -14,7 +14,7 @@ jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({
   default: () => require('./helpers/phoneTheme').usePhoneScheme(),
 }));
 jest.mock('react-native-pie-chart', () => () => null);
-// Reanimated needs it, also for its mock
+// Gesture Handler asks it for things that only exist on a device
 jest.mock('react-native-worklets', () =>
   require('react-native-worklets/src/mock'),
 );

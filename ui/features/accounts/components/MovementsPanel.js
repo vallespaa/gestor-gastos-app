@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomSpace } from '../../../hooks/useBottomSpace';
 import AppModal from '../../../components/AppModal';
 import Text from '../../../components/ThemedText';
 import { MOVEMENTS } from '../../../../app/application/deleteAccount';
@@ -191,7 +191,7 @@ export default function MovementsPanel({
   onCancel,
 }) {
   const styles = useStyles();
-  const { bottom } = useSafeAreaInsets();
+  const bottom = useBottomSpace();
   return (
     <AppModal
       visible={question !== null}
