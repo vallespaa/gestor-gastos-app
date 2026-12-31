@@ -4,18 +4,7 @@ What is planned for the app, in order. Each task has its own issue, and its spec
 
 ---
 
-## 🔜 [0.8.0] Base
-
-1. Remove the libraries the app no longer uses (#82)
-2. Replace `react-native-modal` with React Native's `Modal` (#83)
-3. Test the real APK before publishing a version (#36)
-4. Update Expo and React Native, one version at a time (#75)
-
-The APK test comes before the update because the new Expo versions change how the APK is built, and the Android flows only use Expo Go.
-
----
-
-## [0.9.0] Data
+## 🔜 [0.9.0] Data
 
 - Whole cents and local storage with SQLite, `expo-sqlite` (#52)
 - Internal values in English, such as `INGRESOS` and `GASTOS` (with #52)

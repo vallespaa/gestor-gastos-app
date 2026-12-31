@@ -99,3 +99,20 @@ Todas las modificaciones importantes de este proyecto se documentarán en este a
 - La app ya no dice que un cambio no se ha guardado cuando solo ha fallado al volver a cargar los datos, y avisa si no se guarda una transferencia o la edición o el borrado de una transacción.
 - La lista ya no se rompe con movimientos sin cuenta o sin categoría.
 - Los nombres de cuentas y categorías ya no salen cortados al elegirlos, y las transferencias indican la cuenta de origen y la de destino.
+
+---
+
+## [0.8.0] - 2026-12-31
+
+### Cambiado
+
+- En la Lista, una transferencia muestra arriba la cuenta de origen y debajo la de destino.
+- El detalle de un movimiento ya no se cierra al deslizarlo hacia abajo: se cierra con «atrás» o tocando fuera, como las demás ventanas.
+- Con una ventana abierta, el fondo oscuro cubre también la barra de estado.
+- El icono de Wifi tiene un dibujo nuevo.
+- La app usa Expo 58 (antes, Expo 53).
+
+### Corregido
+
+- El ejemplo del nombre en «Nueva categoría» ya no sale cortado en dos líneas.
+- Si el móvil cambia entre claro y oscuro con una ventana abierta, los iconos de la barra de estado cambian a la vez.
